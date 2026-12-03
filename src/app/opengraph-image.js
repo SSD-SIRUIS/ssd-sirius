@@ -23,14 +23,14 @@ export default function Image() {
         }}
       >
         <div style={{ display: "flex", fontSize: 30, color: "#8a8f98", letterSpacing: 2 }}>
-          SSD SIRIUS · BAMAKO · PARIS
+          SSD SIRIUS · BAMAKO · AFRIQUE DE L’OUEST
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>
           <div style={{ fontSize: 76, fontWeight: 600, lineHeight: 1.05, letterSpacing: -2 }}>
-            Applications mobiles, plateformes web et paiements Mobile Money.
+            Des outils qui travaillent.
           </div>
           <div style={{ fontSize: 32, color: "#8a8f98", marginTop: 32 }}>
-            Flash Market · Picasso Resolve · MaliLink
+            Logiciels de gestion, boutiques en ligne, plateformes web. Essayez-les en direct.
           </div>
         </div>
         <div style={{ display: "flex", fontSize: 28, color: "#8a8f98" }}>sirius-mali.tech</div>

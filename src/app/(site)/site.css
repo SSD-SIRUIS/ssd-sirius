@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   SSD Sirius — système visuel (refonte de décembre 2026)
+   Blanc dominant, noir profond pour les moments forts, un seul accent bleu.
+   Typographie : SF Pro sur les appareils Apple, Inter ailleurs.
+   ------------------------------------------------------------------ */
+
+@theme {
+  --font-sans: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, var(--font-inter), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+
+  --color-encre: #0b0b0f;
+  --color-gris: #6e6e73;
+  --color-gris-clair: #a1a1a6;
+  --color-ligne: #e8e8ed;
+  --color-doux: #f5f5f7;
+  --color-nuit: #050507;
+
+  --color-bleu: #0a5cff;
+  --color-bleu-fonce: #0640c4;
+  --color-bleu-nuit: #061a4d;
+  --color-bleu-pale: #eaf1ff;
+
+  --color-succes: #12a150;
+  --color-alerte: #e5484d;
+  --color-attention: #f59e0b;
+
+  --ease-apple: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-sortie: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-pulsation: pulsation 2.4s var(--ease-sortie) infinite;
+  @keyframes pulsation {
+    0% { transform: scale(0.6); opacity: 0.9; }
+    100% { transform: scale(2.6); opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background: #fff;
+    color: var(--color-encre);
+  }
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  body { font-family: var(--font-sans); letter-spacing: -0.011em; }
+  ::selection { background: var(--color-bleu); color: #fff; }
+  :focus-visible { outline: 2px solid var(--color-bleu); outline-offset: 3px; border-radius: 6px; }
+  button { cursor: pointer; }
+  img { user-select: none; -webkit-user-drag: none; }
+}
+
+@layer components {
+  .titre-geant { font-size: clamp(48px, 9vw, 128px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 700; }
+  .titre-section { font-size: clamp(40px, 6.2vw, 88px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 700; }
+  .titre-moyen { font-size: clamp(28px, 3.6vw, 48px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 650; }
+  .chapeau { font-size: clamp(19px, 1.7vw, 24px); line-height: 1.45; letter-spacing: -0.015em; color: var(--color-gris); }
+  .surtitre { font-size: 14px; font-weight: 600; letter-spacing: 0.01em; color: var(--color-bleu); }
+
+  .bouton {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 24px; border-radius: 999px;
+    font-size: 17px; font-weight: 550; letter-spacing: -0.01em;
+    transition: transform 0.4s var(--ease-sortie), background-color 0.25s, box-shadow 0.4s var(--ease-sortie);
+  }
+  .bouton:active { transform: scale(0.97); }
+  .bouton-bleu { background: var(--color-bleu); color: #fff; box-shadow: 0 8px 24px -10px rgb(10 92 255 / 0.7); }
+  .bouton-bleu:hover { background: var(--color-bleu-fonce); box-shadow: 0 14px 32px -12px rgb(10 92 255 / 0.8); }
+  .bouton-noir { background: var(--color-encre); color: #fff; }
+  .bouton-noir:hover { background: #2a2a30; }
+  .bouton-blanc { background: #fff; color: var(--color-encre); }
+  .bouton-blanc:hover { background: #ececf0; }
+  .bouton-contour { box-shadow: inset 0 0 0 1px var(--color-ligne); color: var(--color-encre); background: #fff; }
+  .bouton-contour:hover { box-shadow: inset 0 0 0 1px var(--color-gris-clair); }
+
+  .lien-fleche { display: inline-flex; align-items: center; gap: 6px; color: var(--color-bleu); font-weight: 550; }
+  .lien-fleche:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  .conteneur { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
+
+  /* Fenêtres des démonstrations */
+  .demo-defile { overflow-y: auto; scrollbar-width: thin; scrollbar-color: #d2d2d7 transparent; }
+  .chiffres { font-variant-numeric: tabular-nums; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

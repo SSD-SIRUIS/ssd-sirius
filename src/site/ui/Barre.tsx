@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { Marque } from "./Marque";
+import { NAVIGATION, lienWhatsapp } from "./liens";
+
+export default function Barre() {
+  const chemin = usePathname();
+  const [ouvert, setOuvert] = useState(false);
+  const [defile, setDefile] = useState(false);
+
+  useEffect(() => setOuvert(false), [chemin]);
+  useEffect(() => {
+    const surDefilement = () => setDefile(window.scrollY > 8);
+    surDefilement();
+    window.addEventListener("scroll", surDefilement, { passive: true });
+    return () => window.removeEventListener("scroll", surDefilement);
+  }, []);
+  useEffect(() => {
+    if (!ouvert) return;
+    const avant = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    const echap = (e: KeyboardEvent) => e.key === "Escape" && setOuvert(false);
+    window.addEventListener("keydown", echap);
+    return () => {
+      document.documentElement.style.overflow = avant;
+      window.removeEventListener("keydown", echap);
+    };
+  }, [ouvert]);
+
+  return (
+    <>
+      <a
+        href="#contenu"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2"
+      >
+        Aller au contenu
+      </a>
+      <header
+        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500 ${
+          defile || ouvert
+            ? "bg-white/75 shadow-[0_1px_0_rgb(0_0_0/0.06)] backdrop-blur-2xl backdrop-saturate-[1.8]"
+            : "bg-transparent"
+        }`}
+      >
+        <nav className="conteneur flex h-14 items-center justify-between" aria-label="Navigation principale">
+          <Link href="/" aria-label="SSD Sirius, accueil" className="flex min-h-11 items-center">
+            <Marque />
+          </Link>
+          <ul className="hidden items-center gap-1 md:flex">
+            {NAVIGATION.map((l) => {
+              const actif = l.href !== "/#demos" && chemin.startsWith(l.href);
+              return (
+                <li key={l.href}>
+                  <Link
+                    href={l.href}
+                    className={`rounded-full px-4 py-2 text-[14px] transition-colors ${
+                      actif ? "text-encre" : "text-encre/70 hover:text-encre"
+                    }`}
+                  >
+                    {l.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="flex items-center gap-2">
+            <a href={lienWhatsapp()} target="_blank" rel="noopener" className="bouton bouton-bleu !min-h-9 !px-4 !text-[14px]">
+              Discuter
+            </a>
+            <button
+              type="button"
+              className="grid size-11 place-items-center rounded-full md:hidden"
+              aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
+              aria-expanded={ouvert}
+              onClick={() => setOuvert((v) => !v)}
+            >
+              <span className="relative block h-3 w-5">
+                <span
+                  className={`absolute left-0 h-[1.5px] w-5 bg-encre transition-transform duration-300 ${ouvert ? "top-1.5 rotate-45" : "top-0"}`}
+                />
+                <span
+                  className={`absolute left-0 h-[1.5px] w-5 bg-encre transition-transform duration-300 ${ouvert ? "top-1.5 -rotate-45" : "top-3"}`}
+                />
+              </span>
+            </button>
+          </div>
+        </nav>
+        <AnimatePresence>
+          {ouvert && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "100svh" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.45, ease: [0.32, 0.72, 0, 1] }}
+              className="overflow-hidden bg-white/95 backdrop-blur-2xl md:hidden"
+            >
+              <ul className="conteneur pt-6">
+                {[{ href: "/", label: "Accueil" }, ...NAVIGATION].map((l, i) => (
+                  <motion.li
+                    key={l.href}
+                    initial={{ opacity: 0, y: -8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.05 + i * 0.04, duration: 0.4 }}
+                  >
+                    <Link href={l.href} className="block py-3 text-[30px] font-semibold tracking-[-0.03em]">
+                      {l.label}
+                    </Link>
+                  </motion.li>
+                ))}
+              </ul>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </header>
+    </>
+  );
+}

@@ -1,11 +1,12 @@
 import { getProjectSlugs } from "@/lib/content";
 import { SITE } from "@/data/site";
+import { CIBLES } from "@/site/accueil/profils";
 
 export default async function sitemap() {
   const base = SITE.url.replace(/\/$/, "");
   const now = new Date();
 
-  const routes = ["", "/services", "/realisations", "/garanties", "/a-propos", "/contact", "/mentions-legales"].map(
+  const routes = ["", "/realisations", "/a-propos", "/contact", "/demo/gestion", "/demo/boutique", "/demo/institution", ...CIBLES.map((c) => `/pour/${c.slug}`), "/mentions-legales"].map(
     (path) => ({
       url: `${base}${path}`,
       lastModified: now,

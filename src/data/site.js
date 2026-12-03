@@ -4,34 +4,15 @@
 export const SITE = {
   name: "SSD Sirius",
   legalName: "SSD Sirius Solutions Digitales",
-  tagline: "Conçu au Mali. Pensé pour l'Afrique.",
+  tagline: "Basés au Mali, au service de l'Afrique de l'Ouest.",
   promise:
     "Du besoin à la mise en production : logiciels métier, applications mobiles, plateformes web et intégrations sur mesure.",
   description:
-    "SSD Sirius Solutions Digitales conçoit et développe des logiciels métier, des applications mobiles, des plateformes web et des automatisations sur mesure pour les entreprises au Mali et en Afrique.",
+    "SSD Sirius Solutions Digitales conçoit et développe des logiciels métier, des applications mobiles, des plateformes web et des automatisations sur mesure pour les entreprises et les institutions d'Afrique de l'Ouest.",
   // Domaine public officiel. Surchargeable via NEXT_PUBLIC_SITE_URL au build.
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://sirius-mali.tech",
   locale: "fr_FR",
 };
-
-// Hero de la page d’accueil — titre en deux tons : la phrase forte,
-// puis la suite en gris.
-export const HERO = {
-  announce: { tag: "Nouveau", label: "BAMA, notre nouvelle app sur l’App Store et Google Play", href: "/realisations/bama" },
-  strong: "Des logiciels sur mesure pour vos métiers.",
-  soft: "Applications mobiles, plateformes web, outils de gestion et automatisations : nous concevons vos solutions numériques au Mali et pour l’Afrique.",
-  note: "Ni devis à remplir, ni dossier à monter. Parlez-nous de votre projet, on s’occupe du reste.",
-};
-
-// Les trois temps d’un projet, illustrés en fil de fer sous le hero.
-export const FIGURES = [
-  { variant: "layers", label: "FIG 0.1 — Conception" },
-  { variant: "modules", label: "FIG 0.2 — Développement" },
-  { variant: "releases", label: "FIG 0.3 — Publication" },
-];
-
-// Technologies réellement utilisées sur nos projets (Flash Market, MaliLink).
-export const TECH = ["React Native", "Next.js", "Expo", "Supabase", "PostgreSQL", "Google Cloud", "Mobile Money"];
 
 // Message de conversion : pas de devis ni d'estimation à remplir.
 // Le visiteur nous parle de son projet, on s'occupe du reste.
@@ -48,46 +29,13 @@ export const MEETING = {
   bookingHint: "Choisissez l'horaire qui vous arrange, le lien visio arrive automatiquement.",
 };
 
-// Engagements concrets mis en avant sur la home.
-export const ENGAGEMENTS = [
-  {
-    icon: "Rocket",
-    title: "Des premiers résultats dès la 1re semaine",
-    text: "Une version démontrable de votre projet et un premier retour concret dès les premiers jours.",
-  },
-  {
-    icon: "RefreshCw",
-    title: "Un suivi régulier",
-    text: "Un point d'avancement journalier ou hebdomadaire selon le projet, avec un interlocuteur dédié.",
-  },
-  {
-    icon: "PenTool",
-    title: "Des solutions 100 % sur mesure",
-    text: "On part de votre métier et de vos objectifs, jamais d'un template générique.",
-  },
-  {
-    icon: "BadgeCheck",
-    title: "La publication sur les stores incluse",
-    text: "Mise en ligne sur l'App Store et le Google Play Store gérée entièrement par nos soins.",
-  },
-  {
-    icon: "Database",
-    title: "Toute la technique gérée",
-    text: "Base de données, API, paiements, hébergement et maintenance : c'est notre part.",
-  },
-  {
-    icon: "Clock",
-    title: "Votre application livrée en moins d'un mois",
-    text: "Vous n'avez qu'à valider et à lancer votre activité. Avec Sirius, c'est carré.",
-  },
-];
-
 export const CONTACT = {
   email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "contact@sirius-mali.tech",
-  // Numéro principal : appels + WhatsApp
-  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "+33 6 98 43 36 02",
-  // Second numéro joignable
-  phoneAlt: process.env.NEXT_PUBLIC_CONTACT_PHONE_ALT || "+33 7 51 41 90 26",
+  // Numéro principal : le numéro malien, affiché en premier (décision du 04/12/2026)
+  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE || "+223 72 96 65 46",
+  // Numéros joignables en France (le premier porte WhatsApp)
+  phoneAlt: process.env.NEXT_PUBLIC_CONTACT_PHONE_ALT || "+33 6 98 43 36 02",
+  phoneAlt2: "+33 7 51 41 90 26",
   // Format international sans « + » ni espaces, pour les liens wa.me
   whatsapp: process.env.NEXT_PUBLIC_CONTACT_WHATSAPP || "33698433602",
   cities: ["Bamako, Mali", "Paris, France"],
@@ -170,16 +118,7 @@ export const SOCIAL = {
 export const STATS = [
   { label: "Application livrée sur les stores", value: "iOS + Android", icon: "Smartphone" },
   { label: "Paiement Mobile Money", value: "Multi-pays", icon: "Wallet" },
-  { label: "Délai de mise en ligne", value: "< 1 mois", icon: "Clock" },
   { label: "Technique prise en charge", value: "100 %", icon: "Database" },
-];
-
-export const NAV = [
-  { href: "/services", label: "Services" },
-  { href: "/realisations", label: "Réalisations" },
-  { href: "/garanties", label: "Engagements" },
-  { href: "/a-propos", label: "À propos" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export function whatsappLink(message) {

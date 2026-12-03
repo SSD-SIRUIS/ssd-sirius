@@ -26,7 +26,11 @@ const nextConfig = {
       source: `/realisations/${slug}`,
       destination: "/realisations",
       permanent: true,
-    }));
+    })).concat([
+      // Pages fusionnées dans l'accueil lors de la refonte de décembre 2026.
+      { source: "/services", destination: "/#demos", permanent: true },
+      { source: "/garanties", destination: "/a-propos", permanent: true },
+    ]);
   },
   images: {
     // Supabase Storage + placeholders distants éventuels

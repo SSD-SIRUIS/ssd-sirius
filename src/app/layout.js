@@ -1,7 +1,4 @@
 import { Inter, Geist_Mono } from "next/font/google";
-import "./globals.css";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 import { themeInitScript } from "@/components/ThemeToggle";
 import { SITE, CONTACT, SOCIAL } from "@/data/site";
 
@@ -13,17 +10,17 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-// Chasse fixe pour les étiquettes techniques (FIG 0.1, identifiants, légendes).
+// Chasse fixe pour les chiffres et identifiants (démos, journaux).
 const mono = Geist_Mono({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-mono",
+  variable: "--font-geist-mono",
 });
 
 export const metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.legalName} — Solutions digitales sur mesure au Mali`,
+    default: `${SITE.legalName} — Logiciels, applications et plateformes pour l’Afrique de l’Ouest`,
     template: `%s — ${SITE.name}`,
   },
   description: SITE.description,
@@ -86,7 +83,7 @@ export default function RootLayout({ children }) {
         email: CONTACT.email,
         telephone: CONTACT.phone,
         address: { "@type": "PostalAddress", addressLocality: "Bamako", addressCountry: "ML" },
-        areaServed: ["ML", "CI", "SN", "FR"],
+        areaServed: ["ML", "SN", "CI", "GN", "BF", "NE"],
         knowsAbout: [
           "Développement d'applications mobiles",
           "Développement web",
@@ -107,7 +104,7 @@ export default function RootLayout({ children }) {
   };
 
   return (
-    <html lang="fr" className={`${inter.variable} ${mono.variable}`} data-theme="dark" suppressHydrationWarning>
+    <html lang="fr" className={`${inter.variable} ${mono.variable}`} data-theme="light" suppressHydrationWarning>
       <head>
         {/* Applique le thème mémorisé avant le premier rendu (évite le flash) */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
@@ -117,11 +114,7 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <div className="app-shell">
-          <Header />
-          <main id="contenu">{children}</main>
-          <Footer />
-        </div>
+        {children}
       </body>
     </html>
   );
