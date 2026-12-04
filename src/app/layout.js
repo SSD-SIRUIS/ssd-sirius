@@ -1,6 +1,7 @@
 import { Inter, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { themeInitScript } from "@/components/ThemeToggle";
-import { SITE, CONTACT, SOCIAL } from "@/data/site";
+import { SITE, CONTACT, SOCIAL, LEGAL, TEAM } from "@/data/site";
+import { EXPERTISES } from "@/site/contenu";
 
 // Inter : la typographie de référence de l esthétique retenue.
 // Police variable : toutes les graisses intermédiaires (510, 590…) sont disponibles.
@@ -29,19 +30,22 @@ const mono = Geist_Mono({
 export const metadata = {
   metadataBase: new URL(SITE.url),
   title: {
-    default: `${SITE.legalName} — Studio d’ingénierie numérique : plateformes, applications et logiciels`,
-    template: `%s — ${SITE.name}`,
+    default: "Développement logiciel et applications au Mali | Sirius",
+    template: "%s | Sirius",
   },
   description: SITE.description,
+  // Expressions prioritaires de l'audit SEO (04/12/2026), à confirmer avec Search Console.
   keywords: [
-    "agence digitale Mali",
+    "développement logiciel Mali",
+    "agence développement web Mali",
     "développement application mobile Mali",
-    "création application Bamako",
-    "création site web Bamako",
-    "intégration Mobile Money",
-    "paiement Orange Money application",
-    "développeur React Native Mali",
-    "solutions digitales Mali",
+    "création site e-commerce Mali",
+    "logiciel gestion entreprise Mali",
+    "intégration Mobile Money Mali",
+    "développement plateforme web",
+    "développement logiciel sur mesure Bamako",
+    "automatisation entreprise",
+    "développement API",
   ],
   applicationName: SITE.legalName,
   category: "technology",
@@ -51,13 +55,13 @@ export const metadata = {
     type: "website",
     locale: SITE.locale,
     siteName: SITE.legalName,
-    title: `${SITE.legalName} — Studio d’ingénierie numérique`,
+    title: "Développement logiciel et applications au Mali | Sirius",
     description: SITE.description,
     url: SITE.url,
   },
   twitter: {
     card: "summary_large_image",
-    title: SITE.legalName,
+    title: "Développement logiciel et applications au Mali | Sirius",
     description: SITE.description,
   },
   robots: {
@@ -81,24 +85,48 @@ export default function RootLayout({ children }) {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
+        // ProfessionalService est à la fois une Organization et un LocalBusiness.
+        // Nom, adresse et téléphone identiques à ceux du site et de la fiche Google.
+        "@type": "ProfessionalService",
         "@id": `${SITE.url}/#organization`,
         name: SITE.legalName,
-        alternateName: SITE.name,
+        alternateName: ["SSD Sirius", "Sirius"],
         url: SITE.url,
         logo: `${SITE.url}/logo.svg`,
         description: SITE.description,
         slogan: SITE.tagline,
         email: CONTACT.email,
         telephone: CONTACT.phone,
-        address: { "@type": "PostalAddress", addressLocality: "Bamako", addressCountry: "ML" },
-        areaServed: ["ML", "SN", "CI", "GN", "BF", "NE"],
-        knowsAbout: [
-          "Développement d'applications mobiles",
-          "Développement web",
-          "Intégration Mobile Money",
-          "Intelligence artificielle",
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Bamako",
+          addressRegion: "District de Bamako",
+          streetAddress: LEGAL.address.split(",").slice(0, 2).join(",").trim(),
+          addressCountry: "ML",
+        },
+        geo: { "@type": "GeoCoordinates", latitude: 12.65, longitude: -8.0 },
+        areaServed: [
+          { "@type": "City", name: "Bamako" },
+          { "@type": "Country", name: "Mali" },
+          ...["Sénégal", "Côte d'Ivoire", "Guinée", "Burkina Faso", "Niger"].map((name) => ({ "@type": "Country", name })),
         ],
+        founder: TEAM.map((m) => ({ "@type": "Person", name: m.name, jobTitle: m.role, ...(m.linkedin ? { sameAs: m.linkedin } : {}) })),
+        knowsAbout: [
+          "Développement logiciel sur mesure",
+          "Développement d'applications mobiles",
+          "Développement de plateformes web",
+          "Logiciels de gestion",
+          "Intégration Mobile Money",
+          "Développement d'API et automatisation",
+        ],
+        hasOfferCatalog: {
+          "@type": "OfferCatalog",
+          name: "Services de développement logiciel",
+          itemListElement: EXPERTISES.map((e) => ({
+            "@type": "Offer",
+            itemOffered: { "@type": "Service", name: e.titre, url: `${SITE.url}/expertises/${e.id}`, description: e.impact },
+          })),
+        },
         ...(sameAs.length ? { sameAs } : {}),
       },
       {

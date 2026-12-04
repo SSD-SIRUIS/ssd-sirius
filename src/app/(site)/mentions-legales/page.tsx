@@ -1,12 +1,13 @@
+import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import { CONTACT, LEGAL, SITE } from "@/data/site";
 
-export const metadata: Metadata = {
-  title: "Mentions légales",
+export const metadata: Metadata = balises({
+  titre: "Mentions légales | Sirius",
   description: "Mentions légales et politique de confidentialité de SSD Sirius Solutions Digitales.",
-  alternates: { canonical: "/mentions-legales" },
-  robots: { index: false, follow: true },
-};
+  chemin: "/mentions-legales",
+  index: false,
+});
 
 function Bloc({ titre, id, children }: { titre: string; id?: string; children: React.ReactNode }) {
   return (

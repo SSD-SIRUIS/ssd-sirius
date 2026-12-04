@@ -1,3 +1,4 @@
+import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MapPin, Phone, Video } from "lucide-react";
 import { getSettings } from "@/lib/content";
@@ -8,11 +9,12 @@ import FormulaireContact from "@/site/contact/FormulaireContact";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Parlez-nous de votre projet : plateforme web, application mobile, logiciel métier, e-commerce ou intégration. SSD Sirius, studio d'ingénierie numérique à Bamako.",
-  alternates: { canonical: "/contact" },
-};
+export const metadata: Metadata = balises({
+  titre: "Contacter Sirius – Développement logiciel au Mali",
+  description:
+    "Parlez-nous de votre projet d'application mobile, de plateforme web ou de logiciel de gestion : formulaire, téléphone ou WhatsApp. Équipe basée à Bamako.",
+  chemin: "/contact",
+});
 
 function LogoWhatsapp({ className = "size-5" }: { className?: string }) {
   return (

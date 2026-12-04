@@ -32,13 +32,16 @@ const flashShot = (file, tone, label) => ({
 export const PROJECTS = [
   {
     slug: "flash-market",
-    headline: "Une application complète, publiée sur iOS et Android",
+    seo_description: "Flash Market, application marketplace iOS et Android développée par Sirius : annonces, boutiques de professionnels, messagerie et paiement Mobile Money.",
+    seo_title: "Flash Market – Application marketplace développée par Sirius",
+    seo_h1: "Application marketplace développée par Sirius",
+    headline: "Acheter, vendre et trouver un professionnel au Mali, depuis une seule application",
     card_tone: "linear-gradient(140deg, #22a653 0%, #0f6b33 100%)",
     title: "Flash Market",
     client_name: "",
     own_product: true,
     type: "application",
-    category: "Marketplace mobile",
+    category: "Application marketplace",
     featured: true,
     flagship: true,
     status: "published",
@@ -55,15 +58,15 @@ export const PROJECTS = [
     },
     credits: ["Sidi Oumar GANO", "Mohamed Lamine"],
     summary:
-      "La marketplace mobile pensée pour acheter, vendre et trouver des professionnels au Mali. Conçue et développée intégralement par SSD Sirius.",
+      "Flash Market est une application marketplace pour iOS et Android : petites annonces, boutiques de professionnels, messagerie et paiement Mobile Money. Un produit conçu, développé et publié par Sirius.",
     context:
       "Flash Market met en relation particuliers, vendeurs et professionnels dans une expérience simple, rapide et adaptée aux usages locaux : interface en français, prix en FCFA, et échanges qui se poursuivent dans l'application ou via les coordonnées du vendeur.",
     problem:
       "Acheter et vendre localement passait par des canaux dispersés, sans recherche fiable, sans tri par proximité et sans vitrine durable pour les professionnels. Il fallait réunir la découverte, la mise en relation et la gestion d'une activité dans une seule application, utilisable sur des connexions modestes.",
     solution:
-      "SSD Sirius a conçu, développé et publié Flash Market de bout en bout : application React Native / Expo en TypeScript, back-end Supabase (PostgreSQL, Auth, Realtime, Storage), politiques RLS pour isoler les données privées, notifications push, géolocalisation, interface d'administration et pages publiques — jusqu'aux builds et mises à jour EAS.",
+      "Nous avons conçu et développé l'application de bout en bout : une seule base de code pour iOS et Android, la recherche par proximité, la messagerie en temps réel, l'espace professionnel (boutique, commandes, devis, statistiques), le paiement Mobile Money pour mettre une annonce en avant et l'interface d'administration. Nous assurons aussi la publication sur l'App Store et Google Play, puis les mises à jour.",
     description:
-      "Flash Market démontre toute la palette technique de SSD Sirius sur le développement d'application : une base de code unique pour iOS et Android, un back-end complet avec sécurité au niveau des lignes, du temps réel, du paiement mobile pour la promotion d'annonces, et une chaîne de publication maîtrisée jusqu'aux stores.",
+      "Les acheteurs trouvent une annonce près de chez eux et contactent le vendeur sans quitter l'application. Les professionnels disposent d'une vitrine durable, reçoivent commandes et demandes de devis, et suivent leurs statistiques. La mise en avant des annonces se paie en Orange Money, au Mali et en Côte d'Ivoire.",
     highlights: [
       {
         icon: "Smartphone",
@@ -180,13 +183,16 @@ export const PROJECTS = [
   // ------------------------------------------------------------------
   {
     slug: "picasso-resolve",
-    headline: "Des photos produit professionnelles à partir d’une simple photo",
+    seo_description: "Picasso Resolve transforme une photo de produit en visuels prêts pour une boutique en ligne, grâce à l'IA. Un service conçu et développé par Sirius.",
+    seo_title: "Picasso Resolve – Photos produit par IA",
+    seo_h1: "Création de photos produit par intelligence artificielle",
+    headline: "Des photos produit de qualité studio à partir d’une simple photo",
     card_tone: "linear-gradient(140deg, #8f7aea 0%, #211b4e 100%)",
     title: "Picasso Resolve",
     client_name: "",
     own_product: true,
     type: "plateforme",
-    category: "SaaS & intelligence artificielle",
+    category: "Création de photos produit par IA",
     featured: true,
     status: "published",
     sort_order: 4,
@@ -197,15 +203,15 @@ export const PROJECTS = [
     cover_url: "/realisations/picasso-resolve/02-vue-principale.jpg",
     platforms: ["Web"],
     summary:
-      "Un studio photo par intelligence artificielle : à partir d’une photo de produit brute, Picasso Resolve génère des visuels prêts pour une fiche e-commerce. Conçu et développé par SSD Sirius.",
+      "Picasso Resolve transforme une simple photo de produit en visuels prêts pour une boutique en ligne, grâce à l’intelligence artificielle. Un service en ligne conçu et développé par Sirius.",
     context:
       "Une boutique en ligne vend d’abord par ses photos. Les e-commerçants ont besoin de visuels cohérents pour chaque référence, sans organiser un shooting à chaque nouveau produit.",
     problem:
       "Produire plusieurs mises en scène de qualité demande du matériel, un photographe, parfois des modèles, et une direction artistique difficile à reproduire à grande échelle.",
     solution:
-      "SSD Sirius a conçu et développé Picasso Resolve de bout en bout : l’utilisateur importe une photo de son produit, l’intelligence artificielle l’analyse, propose plusieurs directions visuelles (studio, mise en scène, lifestyle) et génère un lot d’images téléchargeables en haute définition.",
+      "Nous avons conçu et développé Picasso Resolve de bout en bout : l’utilisateur importe une photo de son produit, l’intelligence artificielle l’analyse, propose plusieurs directions visuelles (studio, mise en scène, lifestyle) et génère un lot d’images téléchargeables en haute définition.",
     description:
-      "De la page de présentation au studio de génération, en passant par les comptes et le système de crédits, Picasso Resolve est un produit SaaS complet, en ligne et utilisable aujourd’hui.",
+      "Une boutique en ligne obtient plusieurs visuels cohérents pour une même fiche produit (studio, mise en scène, lifestyle) sans organiser de séance photo. Le service comprend la page de présentation, les comptes utilisateurs, le studio de génération et un système de crédits.",
     highlights: [
       {
         icon: "Camera",
@@ -235,7 +241,7 @@ export const PROJECTS = [
       {
         icon: "Wallet",
         title: "Système de crédits",
-        text: "Chaque génération consomme des crédits : un modèle SaaS complet, facturation comprise.",
+        text: "Chaque génération consomme des crédits, rattachés au compte de l’utilisateur.",
       },
     ],
     features: [
@@ -255,24 +261,27 @@ export const PROJECTS = [
     techGroups: [
       { label: "Application web", items: ["Next.js", "React"] },
       { label: "Intelligence artificielle", items: ["Gemini", "Replicate"] },
-      { label: "Modèle SaaS", items: ["Comptes utilisateurs", "Système de crédits"] },
+      { label: "Service en ligne", items: ["Comptes utilisateurs", "Système de crédits"] },
     ],
     technologies: ["Next.js", "Intelligence artificielle", "Gemini", "Replicate"],
     metrics: [
-      { label: "Produit", value: "SaaS complet" },
+      { label: "Produit", value: "Service en ligne avec comptes et crédits" },
       { label: "Parcours", value: "Photo brute → visuels e-commerce" },
     ],
   },
 
   {
     slug: "malilink",
-    headline: "La plateforme qui connecte les talents maliens aux recruteurs",
+    seo_description: "MaliLink, plateforme d'emploi et de recrutement au Mali : inscription par téléphone, documents réutilisables et employeurs vérifiés. Développée par Sirius.",
+    seo_title: "MaliLink – Plateforme d'emploi et de recrutement au Mali",
+    seo_h1: "Plateforme d'emploi et de recrutement au Mali",
+    headline: "Une plateforme d'emploi et de recrutement au Mali",
     card_tone: "linear-gradient(140deg, #1c6a4a 0%, #0a1d2f 100%)",
     title: "MaliLink",
     client_name: "",
     own_product: true,
     type: "plateforme",
-    category: "Plateforme d'emploi",
+    category: "Plateforme de recrutement",
     featured: true,
     status: "published",
     sort_order: 5,
@@ -283,15 +292,15 @@ export const PROJECTS = [
     cover_url: "/realisations/malilink/01-accueil.jpg",
     platforms: ["Web", "Mobile & desktop"],
     summary:
-      "La plateforme d'emploi qui connecte les talents maliens — et la diaspora — aux entreprises qui recrutent. Conçue et développée par SSD Sirius.",
+      "MaliLink met en relation les candidats du Mali et de la diaspora avec les entreprises qui recrutent : inscription par téléphone, documents déposés une seule fois, employeurs vérifiés. Une plateforme conçue et développée par Sirius.",
     context:
       "Au Mali, chercher un emploi passe encore largement par le bouche-à-oreille, les groupes de discussion et des annonces dispersées. MaliLink rassemble l'offre et la demande sur une plateforme unique, en français, ouverte aux candidats du pays comme de la diaspora.",
     problem:
-      "Trois obstacles à lever : des offres éparpillées et invérifiables, un dossier de candidature à reconstituer à chaque fois (CV, diplômes, acte de naissance), et une inscription qui suppose une adresse e-mail que tout le monde n'utilise pas au quotidien.",
+      "Trois obstacles à lever : des offres éparpillées et difficiles à vérifier, un dossier de candidature à reconstituer à chaque fois (CV, diplômes, acte de naissance), et une inscription qui suppose une adresse e-mail que tout le monde n'utilise pas au quotidien.",
     solution:
-      "SSD Sirius a conçu et développé MaliLink de bout en bout : une inscription par numéro de téléphone (l'e-mail reste optionnel), un coffre-fort de documents réutilisable qui rend chaque candidature instantanée, des employeurs vérifiés par NIF et RCCM, et une recherche filtrée par région, secteur et type de contrat — diaspora incluse.",
+      "Nous avons conçu et développé MaliLink de bout en bout : une inscription par numéro de téléphone (l'e-mail reste optionnel), un coffre-fort de documents réutilisable qui rend chaque candidature instantanée, des employeurs vérifiés par NIF et RCCM, et une recherche filtrée par région, secteur et type de contrat — diaspora incluse.",
     description:
-      "L'architecture sépare l'interface et les données : un front Next.js prérendu pour la vitesse, et une API dédiée, chacun déployé comme un service indépendant sur Google Cloud Run. Les deux peuvent évoluer et monter en charge séparément.",
+      "Les candidats s'inscrivent avec leur numéro de téléphone, déposent leurs documents une fois et postulent en un clic. Les recruteurs, vérifiés par NIF et RCCM, publient leurs offres et reçoivent des candidatures complètes. L'interface et l'API sont deux services indépendants : la plateforme peut évoluer sans être reconstruite.",
     highlights: [
       {
         icon: "Smartphone",
@@ -375,13 +384,16 @@ export const PROJECTS = [
 
   {
     slug: "bama",
-    headline: "La place de marché de Bamako, dans votre poche",
+    seo_description: "BAMA, application e-commerce et de livraison à Bamako développée par Sirius : boutiques vérifiées, paiement Orange Money et remise contre un code.",
+    seo_title: "BAMA – Application e-commerce et livraison au Mali",
+    seo_h1: "Application e-commerce et livraison au Mali",
+    headline: "Une application e-commerce et de livraison à Bamako",
     card_tone: "linear-gradient(140deg, #12c8c0 0%, #0b1e33 100%)",
     title: "BAMA",
     client_name: "BAMA",
     own_product: false,
     type: "application",
-    category: "Marketplace e-commerce",
+    category: "E-commerce et livraison",
     featured: true,
     status: "published",
     sort_order: 2,
@@ -402,15 +414,15 @@ export const PROJECTS = [
     },
     credits: ["Sidi Oumar GANO", "Mohamed Lamine"],
     summary:
-      "La marketplace de Bamako qui réunit boutiques et restaurants vérifiés, paiement local et livraison sécurisée.",
+      "BAMA réunit les boutiques et les restaurants vérifiés de Bamako dans une application : commande, paiement par Orange Money, carte ou espèces, et livraison remise contre un code.",
     context:
       "BAMA rassemble les commerces de proximité et les restaurants de Bamako dans une expérience pensée pour les usages locaux : catalogue, commande, paiement et livraison au même endroit.",
     problem:
       "Acheter auprès de commerces locaux restait dispersé entre réseaux sociaux, appels et paiements difficiles à sécuriser. Il fallait une place de marché simple, fiable et accessible depuis le téléphone.",
     solution:
-      "SSD Sirius a conçu et développé BAMA comme une plateforme e-commerce mobile : boutiques et restaurants vérifiés, panier, messagerie, paiement par Orange Money, carte ou espèces, suivi de commande et remise protégée par un code à 4 chiffres.",
+      "Nous avons conçu et développé BAMA comme une plateforme e-commerce mobile : boutiques et restaurants vérifiés, panier, messagerie, paiement par Orange Money, carte ou espèces, suivi de commande et remise protégée par un code à 4 chiffres.",
     description:
-      "BAMA est une marketplace locale qui permet d'acheter auprès de vendeurs vérifiés à Bamako. Le projet a été livré en environ deux semaines et l'application est désormais disponible sur Google Play et l'App Store.",
+      "Les clients commandent auprès de commerces vérifiés et suivent leur livraison étape par étape. Les vendeurs reçoivent leurs commandes et leurs gains en Mobile Money. La première version a été développée en environ deux semaines, pour un périmètre défini avec le client ; l'application est disponible sur Google Play et l'App Store.",
     highlights: [
       { icon: "BadgeCheck", title: "Vendeurs vérifiés", text: "Chaque boutique et chaque restaurant est contrôlé avant de pouvoir vendre sur la plateforme." },
       { icon: "Wallet", title: "Paiement adapté au Mali", text: "Orange Money, carte bancaire ou espèces à la livraison selon les possibilités du vendeur." },
@@ -471,7 +483,7 @@ export const PROJECTS = [
     ],
     technologies: ["Application mobile", "E-commerce", "Mobile Money"],
     metrics: [
-      { label: "Réalisation", value: "Environ 2 semaines" },
+      { label: "Première version", value: "Environ 2 semaines" },
       { label: "Disponibilité", value: "Google Play + App Store" },
       { label: "Zone de lancement", value: "Bamako, Mali" },
     ],
@@ -479,13 +491,16 @@ export const PROJECTS = [
 
   {
     slug: "mk-auto",
+    seo_description: "MK Auto, plateforme de vente automobile développée par Sirius : véhicules inspectés au Canada, livrés au Mali, au Sénégal et en Côte d'Ivoire.",
+    seo_title: "MK Auto – Plateforme de vente automobile",
+    seo_h1: "Plateforme de vente automobile",
     headline: "L’importation de véhicules du Canada vers l’Afrique de l’Ouest",
     card_tone: "linear-gradient(140deg, #17130e 0%, #050607 100%)",
     title: "MK Auto",
     client_name: "MK AUTO",
     own_product: false,
     type: "site",
-    category: "Vente de véhicules",
+    category: "Plateforme automobile",
     featured: false,
     status: "published",
     sort_order: 3,
@@ -498,15 +513,15 @@ export const PROJECTS = [
     payment: null,
     credits: ["Sirius Mali"],
     summary:
-      "Une plateforme web dédiée à l’importation de véhicules d’occasion depuis le Canada vers le Mali, le Sénégal et la Côte d’Ivoire.",
+      "MK Auto est une plateforme de vente automobile : des véhicules d’occasion inspectés au Canada, livrés au Mali, au Sénégal et en Côte d’Ivoire.",
     context:
       "MK AUTO accompagne les acheteurs ouest-africains dans la recherche et l’importation de véhicules inspectés au Canada, avec une présentation claire du service et des destinations desservies.",
     problem:
       "Importer un véhicule depuis l’Amérique du Nord demande de la confiance, des informations accessibles et un interlocuteur direct pour suivre le projet jusqu’à la livraison.",
     solution:
-      "SSD Sirius a conçu le site MK AUTO comme une vitrine automobile et un point d’entrée commercial : catalogue de véhicules, parcours d’explication, couverture géographique, prise de contact et échange direct par WhatsApp.",
+      "Nous avons conçu le site MK AUTO comme une vitrine automobile et un point d’entrée commercial : catalogue de véhicules, parcours d’explication, couverture géographique, prise de contact et échange direct par WhatsApp.",
     description:
-      "MK AUTO présente une offre d’importation automobile pensée pour l’Afrique de l’Ouest. Le site met en avant les véhicules disponibles, l’inspection au Canada et la livraison au Mali, au Sénégal et en Côte d’Ivoire.",
+      "Le site présente les véhicules disponibles, explique chaque étape de l’importation, de l’inspection au Canada jusqu’à la livraison, et oriente chaque visiteur vers un contact direct par WhatsApp ou par formulaire.",
     highlights: [
       { icon: "ShoppingCart", title: "Catalogue automobile", text: "Une vitrine claire pour présenter les véhicules disponibles et faciliter la prise de décision." },
       { icon: "ShieldCheck", title: "Véhicules inspectés", text: "Le service met en avant des véhicules contrôlés avant leur expédition." },

@@ -11,8 +11,8 @@ export default function Pied() {
         <div>
           <Marque className="text-encre" />
           <p className="mt-3 max-w-xs leading-relaxed">
-            Studio d&apos;ingénierie numérique : plateformes web, applications mobiles et logiciels métier pour les
-            organisations. Basés à Bamako, au service de l&apos;Afrique de l&apos;Ouest.
+            Développement de logiciels sur mesure : applications mobiles, plateformes web et logiciels de gestion.
+            Basés à Bamako, au service de l&apos;Afrique de l&apos;Ouest.
           </p>
         </div>
         <div>

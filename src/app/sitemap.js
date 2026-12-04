@@ -1,13 +1,13 @@
 import { chargerVitrine } from "@/site/realisations/vitrine";
 import { EXPERTISES } from "@/site/contenu";
 import { SITE } from "@/data/site";
-import { CIBLES } from "@/site/accueil/profils";
 
+// Les pages en noindex (/pour/*, mentions légales) n'y figurent pas.
 export default async function sitemap() {
   const base = SITE.url.replace(/\/$/, "");
   const now = new Date();
 
-  const routes = ["", "/expertises", ...EXPERTISES.map((e) => `/expertises/${e.id}`), "/secteurs", "/realisations", "/approche", "/a-propos", "/contact", "/demo/gestion", "/demo/boutique", "/demo/institution", ...CIBLES.map((c) => `/pour/${c.slug}`), "/mentions-legales"].map(
+  const routes = ["", "/expertises", ...EXPERTISES.map((e) => `/expertises/${e.id}`), "/secteurs", "/realisations", "/approche", "/a-propos", "/contact", "/demo/gestion", "/demo/boutique", "/demo/institution"].map(
     (path) => ({
       url: `${base}${path}`,
       lastModified: now,

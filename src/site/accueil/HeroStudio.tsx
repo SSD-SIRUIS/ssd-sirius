@@ -66,13 +66,13 @@ export default function HeroStudio() {
           className="relative flex min-h-[calc(100svh-80px)] flex-col overflow-hidden rounded-[26px] bg-[#f4f4f6] shadow-[0_0_0_1px_rgb(255_255_255/0.8),0_2px_4px_rgb(12_18_32/0.06),0_50px_120px_-40px_rgb(12_18_32/0.55)] sm:rounded-[36px] lg:min-h-[max(640px,calc(100svh-92px))]"
         >
           <div className="relative z-30 flex items-center justify-between gap-4 px-5 pt-5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-encre/55 sm:px-8 sm:pt-7 lg:px-12">
-            <span>SSD Sirius · Studio d&apos;ingénierie numérique</span>
+            <span>SSD Sirius · Développement logiciel</span>
             <span className="hidden md:inline">Bamako · 12°39′ N, 8°00′ O</span>
             <span className="hidden sm:inline">Afrique de l&apos;Ouest</span>
           </div>
 
-          <h1 id="hero-titre" className="relative z-20 mt-8 px-5 font-bold text-white mix-blend-difference sm:mt-10 sm:px-8 lg:mt-12 lg:px-12" style={{ fontSize: "clamp(42px, 6.3vw, 104px)", lineHeight: 0.94, letterSpacing: "-0.055em" }}>
-            {["Nous construisons", "les systèmes", "des organisations."].map((ligne, i) => (
+          <h1 id="hero-titre" className="relative z-20 mt-8 px-5 font-bold text-white mix-blend-difference sm:mt-10 sm:px-8 lg:mt-12 lg:px-12" style={{ fontSize: "clamp(36px, 5.2vw, 88px)", lineHeight: 0.96, letterSpacing: "-0.05em" }}>
+            {["Développement de logiciels", "et applications sur mesure", "au Mali."].map((ligne, i) => (
               <span key={ligne} className="block overflow-hidden pb-[0.06em]">
                 <motion.span className="block" initial={reduit ? false : { y: "105%" }} animate={{ y: 0 }} transition={{ duration: 1.1, ease: sortie, delay: 0.25 + i * 0.09 }}>
                   {ligne}
@@ -88,7 +88,7 @@ export default function HeroStudio() {
             className="relative z-30 mt-6 px-5 sm:px-8 lg:absolute lg:bottom-10 lg:left-0 lg:mt-0 lg:max-w-[430px] lg:px-12"
           >
             <p className="text-[16px] leading-relaxed text-encre/70 sm:text-[17px]">
-              Plateformes web, applications mobiles et logiciels métier, conçus et développés pour les institutions, les ONG et les entreprises d&apos;Afrique de l&apos;Ouest.
+              Nous concevons des applications mobiles, plateformes web et logiciels de gestion adaptés aux entreprises du Mali et de l&apos;Afrique de l&apos;Ouest. De la conception à la mise en ligne, nous prenons en charge votre projet de bout en bout.
             </p>
             <div className="mt-6 flex flex-wrap gap-2.5">
               <Link href={CTA_PRINCIPAL.href} className="bouton bouton-bleu !min-h-12 !px-6 !text-[16px]">

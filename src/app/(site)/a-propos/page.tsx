@@ -1,3 +1,4 @@
+import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import { LEGAL, TEAM } from "@/data/site";
@@ -7,12 +8,12 @@ import { Objet3D } from "@/site/ui/Objets3D";
 import Region from "@/site/accueil/Region";
 import ContactAccueil from "@/site/accueil/ContactAccueil";
 
-export const metadata: Metadata = {
-  title: "À propos",
+export const metadata: Metadata = balises({
+  titre: "Sirius – Agence de développement logiciel au Mali",
   description:
-    "SSD Sirius Solutions Digitales : studio d'ingénierie numérique basé à Bamako. Mission, vision, principes et équipe.",
-  alternates: { canonical: "/a-propos" },
-};
+    "SSD Sirius, agence de développement logiciel basée à Bamako : deux ingénieurs logiciels, leur parcours, leurs rôles et leur façon de mener vos projets.",
+  chemin: "/a-propos",
+});
 
 const PRINCIPES = [
   { objet: "boussole" as const, titre: "Partir du terrain", texte: "Comprendre comment votre organisation travaille vraiment, avant d'écrire la moindre ligne de code." },
@@ -26,8 +27,8 @@ export default function PageAPropos() {
     <>
       <EnTetePage
         surtitre="À propos"
-        titre={<>Un studio d&apos;ingénierie <span className="accent-serif text-bleu">né à Bamako.</span></>}
-        chapeau="SSD Sirius conçoit, développe et fait évoluer des plateformes, des applications et des logiciels métier pour les institutions, les ONG et les entreprises d'Afrique de l'Ouest."
+        titre={<>Une agence de développement logiciel <span className="accent-serif text-bleu">née à Bamako.</span></>}
+        chapeau="SSD Sirius conçoit, développe et fait évoluer des applications mobiles, des plateformes web et des logiciels de gestion pour les entreprises et les organisations du Mali et de l'Afrique de l'Ouest."
       />
 
       <section className="bg-white pb-24 md:pb-32" aria-label="Mission et vision">
@@ -35,13 +36,13 @@ export default function PageAPropos() {
           <Apparition className="rounded-[28px] bg-doux p-8 md:p-10">
             <p className="surtitre">Mission</p>
             <p className="mt-4 text-[24px] font-semibold leading-snug tracking-[-0.025em] md:text-[28px]">
-              Transformer des processus complexes en outils clairs, fiables et utilisés.
+              Transformer les besoins d&apos;une entreprise en outils simples, réellement adoptés par ses équipes.
             </p>
           </Apparition>
           <Apparition delai={0.08} className="rounded-[28px] bg-encre p-8 text-white md:p-10">
             <p className="surtitre text-white/60">Vision</p>
             <p className="mt-4 text-[24px] font-semibold leading-snug tracking-[-0.025em] md:text-[28px]">
-              Des logiciels aussi bien faits que les meilleurs produits du monde, pensés pour la façon dont on travaille ici.
+              Des logiciels pensés pour la façon dont on travaille au Mali : usage d&apos;abord sur téléphone, connexions modestes, paiement Mobile Money.
             </p>
           </Apparition>
         </div>
@@ -69,7 +70,7 @@ export default function PageAPropos() {
         <div className="conteneur">
           <Apparition>
             <p className="surtitre">Équipe</p>
-            <h2 id="titre-equipe" className="titre-section mt-3 max-w-3xl">Les ingénieurs derrière le studio.</h2>
+            <h2 id="titre-equipe" className="titre-section mt-3 max-w-3xl">Les deux fondateurs de Sirius.</h2>
           </Apparition>
           <div className="mt-14 grid gap-4 md:grid-cols-2">
             {TEAM.map((m, i) => (

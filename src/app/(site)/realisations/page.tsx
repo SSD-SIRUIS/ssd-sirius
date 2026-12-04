@@ -1,3 +1,4 @@
+import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import { SITE } from "@/data/site";
 import EnTetePage from "@/site/ui/EnTetePage";
@@ -8,12 +9,12 @@ import { chargerVitrine } from "@/site/realisations/vitrine";
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: "Réalisations",
-  description: "Plateformes web, applications mobiles et SaaS conçus et développés par SSD Sirius : MaliLink, Flash Market, BAMA Mali, Picasso Resolve, MK Auto.",
-  alternates: { canonical: "/realisations" },
-  openGraph: { title: "Réalisations — SSD Sirius", url: "/realisations", siteName: SITE.legalName, locale: SITE.locale },
-};
+export const metadata: Metadata = balises({
+  titre: "Applications et logiciels développés par Sirius",
+  description:
+    "Flash Market, BAMA, MaliLink, Picasso Resolve, MK Auto : les applications mobiles, plateformes web et solutions métier développées par l'équipe Sirius.",
+  chemin: "/realisations",
+});
 
 export default async function PageRealisations() {
   const { projets } = await chargerVitrine();
@@ -28,18 +29,18 @@ export default async function PageRealisations() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <EnTetePage
         surtitre="Réalisations"
-        titre={<>Des produits livrés. <span className="accent-serif text-bleu">Ouvrez-les.</span></>}
-        chapeau="Plateformes, applications mobiles et SaaS conçus et développés par SSD Sirius. Chacun fonctionne aujourd'hui : ouvrez le site, installez l'application."
+        titre={<>Des solutions numériques conçues pour répondre à des <span className="accent-serif text-bleu">besoins concrets</span>.</>}
+        chapeau="Découvrez les applications mobiles, plateformes web et logiciels métier développés par notre équipe pour des entreprises et des projets en Afrique."
       />
       <Realisations projets={projets} mode="page" />
       <section className="bg-doux py-24 md:py-32">
         <div className="conteneur grid gap-10 md:grid-cols-2 md:items-end">
           <Apparition>
-            <h2 className="titre-section">Ce que vous ne verrez pas ici.</h2>
+            <h2 className="titre-section">Les projets confidentiels.</h2>
           </Apparition>
           <Apparition delai={0.1}>
             <p className="chapeau">
-              Les outils que nous développons sous confidentialité pour des organisations n&apos;apparaissent nulle part sur ce site, sous aucune forme. Votre projet suivra la même règle.
+              Certains outils sont développés pour des organisations qui souhaitent rester discrètes : ils ne figurent pas sur ce site. Si vous le souhaitez, votre projet bénéficiera de la même confidentialité.
             </p>
           </Apparition>
         </div>

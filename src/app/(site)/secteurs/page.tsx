@@ -1,3 +1,4 @@
+import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SECTEURS } from "@/site/contenu";
@@ -5,11 +6,12 @@ import BlocSecteur from "@/site/contenu/BlocSecteur";
 import EnTetePage from "@/site/ui/EnTetePage";
 import ContactAccueil from "@/site/accueil/ContactAccueil";
 
-export const metadata: Metadata = {
-  title: "Secteurs",
-  description: "Institutions et secteur public, ONG et organisations, entreprises et PME, commerce et restauration : les enjeux de chaque contexte et les solutions que SSD Sirius y apporte.",
-  alternates: { canonical: "/secteurs" },
-};
+export const metadata: Metadata = balises({
+  titre: "Solutions numériques par secteur d'activité | Sirius",
+  description:
+    "Entreprises et PME, commerce et restauration, institutions, ONG : les besoins de chaque secteur et les logiciels que Sirius développe pour y répondre.",
+  chemin: "/secteurs",
+});
 
 export default function PageSecteurs() {
   return (

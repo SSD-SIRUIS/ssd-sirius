@@ -1,14 +1,16 @@
+import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import EnTetePage from "@/site/ui/EnTetePage";
 import Apparition from "@/site/ui/Apparition";
 import MethodeAccueil from "@/site/accueil/MethodeAccueil";
 import ContactAccueil from "@/site/accueil/ContactAccueil";
 
-export const metadata: Metadata = {
-  title: "Notre approche",
-  description: "Cadrage, conception, architecture, développement, tests, déploiement et maintenance : comment SSD Sirius conduit un projet numérique avec les organisations.",
-  alternates: { canonical: "/approche" },
-};
+export const metadata: Metadata = balises({
+  titre: "Méthode de travail, suivi et maintenance | Sirius",
+  description:
+    "Cadrage, maquettes, développement par étapes, tests, mise en ligne et maintenance : comment Sirius conduit votre projet, avant et après la livraison.",
+  chemin: "/approche",
+});
 
 const PRINCIPES = [
   { titre: "Vous validez avant que nous construisions", texte: "Les écrans et les règles de gestion sont validés sur maquette. Le développement commence quand le parcours est clair pour tout le monde." },

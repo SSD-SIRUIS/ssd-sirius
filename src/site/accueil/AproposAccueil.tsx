@@ -12,13 +12,13 @@ export default function AproposAccueil() {
         <Apparition className="lg:col-span-7">
           <p className="surtitre">À propos</p>
           <h2 id="apropos-titre" className="titre-section mt-3">
-            Un studio d&apos;ingénierie, <span className="accent-serif">ancré</span> à Bamako.
+            Une équipe de développement <span className="accent-serif">basée</span> à Bamako.
           </h2>
           <p className="chapeau mt-6 max-w-2xl">
-            Notre mission : donner aux organisations d&apos;Afrique de l&apos;Ouest des outils numériques aussi exigeants que les meilleurs produits du monde, pensés pour la façon dont on travaille ici.
+            Deux ingénieurs logiciels qui conçoivent et développent des applications mobiles, des plateformes web et des logiciels de gestion pour les entreprises du Mali et de l&apos;Afrique de l&apos;Ouest.
           </p>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-gris">
-            Nous concevons, développons et exploitons nos propres produits. C&apos;est cette pratique quotidienne, de la base de données jusqu&apos;aux stores, que nous mettons au service de nos clients.
+            Nous développons aussi nos propres produits, comme Flash Market. Base de données, paiement Mobile Money, publication sur les stores, maintenance : nous prenons en charge chaque étape, et c&apos;est ce savoir-faire que nous mettons au service de nos clients.
           </p>
           <Link href="/a-propos" className="lien-fleche mt-8 text-[17px]">
             Qui nous sommes <ArrowUpRight className="size-4" />

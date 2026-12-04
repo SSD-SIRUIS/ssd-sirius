@@ -6,12 +6,15 @@ import Apparition from "../ui/Apparition";
 
 // Un secteur : ses enjeux, ce que nous pouvons construire, et de quoi le vérifier.
 export default function BlocSecteur({ s, i, detail = false }: { s: Secteur; i: number; detail?: boolean }) {
+  // Sur la page Secteurs, chaque secteur est une section (h2) ; sur l'accueil, il suit le h2 de la section.
+  const Titre = detail ? "h2" : "h3";
+  const SousTitre = detail ? "h3" : "h4";
   const inverse = i % 2 === 1;
   return (
     <article id={s.id} className="scroll-mt-24 grid gap-10 border-t border-ligne py-14 md:py-20 lg:grid-cols-12 lg:gap-16">
       <Apparition className={`lg:col-span-5 ${inverse ? "lg:order-2" : ""}`}>
         <p className="chiffres text-[13px] font-semibold text-bleu">{String(i + 1).padStart(2, "0")}</p>
-        <h3 className="mt-2 text-[clamp(28px,3.2vw,44px)] font-semibold leading-[1.05] tracking-[-0.035em]">{s.titre}</h3>
+        <Titre className="mt-2 text-[clamp(28px,3.2vw,44px)] font-semibold leading-[1.05] tracking-[-0.035em]">{s.titre}</Titre>
         <p className="mt-2 text-[15px] text-gris">{s.pour}</p>
         <p className="mt-6 text-[20px] leading-snug tracking-[-0.015em]">{s.accroche}</p>
         <div className="group mt-8 rounded-[24px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] px-6 py-4">
@@ -21,13 +24,13 @@ export default function BlocSecteur({ s, i, detail = false }: { s: Secteur; i: n
       <Apparition delai={0.08} className={`lg:col-span-7 ${inverse ? "lg:order-1" : ""}`}>
         <div className="grid gap-8 sm:grid-cols-2">
           <div>
-            <h4 className="text-[14px] font-semibold uppercase tracking-[0.06em] text-gris">Les enjeux</h4>
+            <SousTitre className="text-[14px] font-semibold uppercase tracking-[0.06em] text-gris">Les enjeux</SousTitre>
             <ul className="mt-4 space-y-3">
               {s.enjeux.map((e) => <li key={e} className="border-l-2 border-ligne pl-4 text-[17px] leading-snug">{e}</li>)}
             </ul>
           </div>
           <div>
-            <h4 className="text-[14px] font-semibold uppercase tracking-[0.06em] text-gris">Ce que nous construisons</h4>
+            <SousTitre className="text-[14px] font-semibold uppercase tracking-[0.06em] text-gris">Ce que nous construisons</SousTitre>
             <ul className="mt-4 space-y-3">
               {s.solutions.map((e) => (
                 <li key={e} className="flex gap-3 text-[17px] leading-snug">

@@ -1,18 +1,20 @@
+import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
-import { EXPERTISES, OBJETS_EXPERTISE } from "@/site/contenu";
-import { Composition3D } from "@/site/ui/Objets3D";
+import { EXPERTISES, SCENES_EXPERTISE } from "@/site/contenu";
+import { Scene3D } from "@/site/ui/Objets3D";
 import EnTetePage from "@/site/ui/EnTetePage";
 import Apparition from "@/site/ui/Apparition";
 import SavoirFaire from "@/site/accueil/SavoirFaire";
 import ContactAccueil from "@/site/accueil/ContactAccueil";
 
-export const metadata: Metadata = {
-  title: "Expertises",
-  description: "Plateformes numériques et web, applications mobiles, logiciels métier, intégrations et automatisation : ce que SSD Sirius conçoit et développe pour les organisations.",
-  alternates: { canonical: "/expertises" },
-};
+export const metadata: Metadata = balises({
+  titre: "Services de développement logiciel au Mali | Sirius",
+  description:
+    "Applications mobiles, plateformes web, logiciels de gestion, intégration Mobile Money et automatisation : les services de développement de Sirius.",
+  chemin: "/expertises",
+});
 
 export default function PageExpertises() {
   return (
@@ -28,7 +30,7 @@ export default function PageExpertises() {
             <article key={e.id} id={e.id} className="grid scroll-mt-24 gap-10 border-t border-ligne py-14 md:py-20 lg:grid-cols-12 lg:gap-16">
               <Apparition className={`lg:col-span-5 ${i % 2 ? "lg:order-2" : ""}`}>
                 <div className="group rounded-[28px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] p-8">
-                  <Composition3D objets={OBJETS_EXPERTISE[e.id]} className="mx-auto max-w-sm" />
+                  <Scene3D id={e.id} alt={SCENES_EXPERTISE[e.id]} className="mx-auto max-w-md" />
                 </div>
               </Apparition>
               <Apparition delai={0.08} className={`lg:col-span-7 ${i % 2 ? "lg:order-1" : ""}`}>

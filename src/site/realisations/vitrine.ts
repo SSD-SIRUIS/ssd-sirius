@@ -8,23 +8,23 @@ import type { CarteProjet } from "../accueil/Realisations";
 
 export const VITRINE: Record<string, { phrase: string; visuel: CarteProjet["visuel"] }> = {
   "flash-market": {
-    phrase: "Acheter, vendre, payer par mobile money. Notre application, publiée sur iOS et Android.",
+    phrase: "Petites annonces, boutiques de professionnels et paiement Mobile Money. Notre application, publiée sur iOS et Android.",
     visuel: { type: "telephone", src: "/realisations/flash-market/05-accueil.jpg", fond: "linear-gradient(160deg,#e9f7ef 0%,#cfeedd 100%)" },
   },
   malilink: {
-    phrase: "Une plateforme à l'échelle nationale qui met en relation fondateurs et chercheurs d'emploi.",
+    phrase: "Une plateforme de recrutement qui met en relation les candidats du Mali, diaspora comprise, et les entreprises qui recrutent.",
     visuel: { type: "ecran", src: "/realisations/malilink/01-accueil.jpg", fond: "linear-gradient(160deg,#eef3ff 0%,#dfe8ff 100%)" },
   },
   bama: {
-    phrase: "Boutiques et restaurants vérifiés, livraison remise contre un code.",
+    phrase: "Boutiques et restaurants de Bamako, paiement Orange Money et livraison remise contre un code.",
     visuel: { type: "telephone", src: "/realisations/bama/01-accueil.jpeg", fond: "linear-gradient(160deg,#fff4e8 0%,#ffe6cc 100%)" },
   },
   "picasso-resolve": {
-    phrase: "Une photo de produit devient un visuel de studio, grâce à l'intelligence artificielle.",
+    phrase: "Une photo de produit devient un visuel de studio, prêt pour une boutique en ligne, grâce à l'IA.",
     visuel: { type: "image", src: "/realisations/picasso-resolve/03-mise-en-scene.jpg" },
   },
   "mk-auto": {
-    phrase: "Des véhicules du Canada vers l'Afrique de l'Ouest, avec un parcours clair.",
+    phrase: "Des véhicules inspectés au Canada, livrés au Mali, au Sénégal et en Côte d'Ivoire.",
     visuel: { type: "image", src: "/realisations/mk-auto/hero-car-bg.png" },
   },
 };

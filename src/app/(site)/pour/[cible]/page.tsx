@@ -1,3 +1,4 @@
+import { balises } from "@/lib/seo";
 import { notFound } from "next/navigation";
 import Ouverture from "@/site/accueil/Ouverture";
 import Realisations from "@/site/accueil/Realisations";
@@ -19,7 +20,9 @@ export async function generateMetadata({ params }: { params: Promise<{ cible: st
   const { cible } = await params;
   const c = CIBLES.find((x) => x.slug === cible);
   if (!c) return {};
-  return { title: c.titrePage, description: c.description, alternates: { canonical: `/pour/${c.slug}` } };
+  // Pages d'atterrissage des e-mails de prospection, proches les unes des autres :
+  // accessibles par lien, mais hors index pour éviter le contenu quasi dupliqué.
+  return balises({ titre: `${c.titrePage} | Sirius`, description: c.description, chemin: `/pour/${c.slug}`, index: false });
 }
 
 export default async function Pour({ params }: { params: Promise<{ cible: string }> }) {

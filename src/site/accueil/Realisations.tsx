@@ -17,7 +17,7 @@ export type CarteProjet = {
   visuel: { type: "telephone" | "ecran" | "image"; src: string; fond?: string };
 };
 
-// Les réalisations livrées : une grande composition, de vraies captures.
+// Les réalisations livrées : une grande composition, de vraies captures, et le service correspondant.
 // MaliLink ouvre la grille (plateforme nationale) : Flash Market reste une réalisation parmi d'autres.
 export default function Realisations({ projets, mode = "accueil" }: { projets: CarteProjet[]; mode?: "accueil" | "page" }) {
   const [phare, ...autres] = projets;
@@ -30,7 +30,7 @@ export default function Realisations({ projets, mode = "accueil" }: { projets: C
             <div>
               <p className="surtitre">Réalisations</p>
               <h2 id="real-titre" className="titre-section mt-3 max-w-3xl">
-                Livrées, en ligne, <span className="accent-serif">vérifiables</span>.
+                Des solutions conçues pour des <span className="accent-serif">besoins concrets</span>.
               </h2>
             </div>
             <Link href="/realisations" className="lien-fleche text-[17px]">
@@ -39,15 +39,15 @@ export default function Realisations({ projets, mode = "accueil" }: { projets: C
           </Apparition>
         )}
         <div className={`${page ? "" : "mt-14"} grid gap-4 md:grid-cols-2`}>
-          {phare && <Carte projet={phare} className="md:col-span-2" grand />}
-          {autres.map((p) => <Carte key={p.slug} projet={p} />)}
+          {phare && <Carte projet={phare} className="md:col-span-2" grand titre={page ? "h2" : "h3"} />}
+          {autres.map((p) => <Carte key={p.slug} projet={p} titre={page ? "h2" : "h3"} />)}
         </div>
       </div>
     </section>
   );
 }
 
-function Carte({ projet, className = "", grand = false }: { projet: CarteProjet; className?: string; grand?: boolean }) {
+function Carte({ projet, className = "", grand = false, titre: Titre = "h3" }: { projet: CarteProjet; className?: string; grand?: boolean; titre?: "h2" | "h3" }) {
   const x = useMotionValue(-400);
   const y = useMotionValue(-400);
   const halo = useMotionTemplate`radial-gradient(420px circle at ${x}px ${y}px, rgb(10 92 255 / 0.14), transparent 70%)`;
@@ -69,7 +69,7 @@ function Carte({ projet, className = "", grand = false }: { projet: CarteProjet;
         <Visuel projet={projet} grand={grand} />
         <div className="relative z-20 flex flex-1 flex-col px-7 pb-7 pt-6">
           <p className="text-[13px] font-medium text-gris">{projet.categorie}</p>
-          <h3 className="mt-1 text-[26px] font-semibold tracking-[-0.03em]">{projet.titre}</h3>
+          <Titre className="mt-1 text-[26px] font-semibold tracking-[-0.03em]">{projet.titre}</Titre>
           <p className="mt-2 text-[16px] leading-relaxed text-gris">{projet.phrase}</p>
           <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-5 text-[15px]">
             {projet.lien && (

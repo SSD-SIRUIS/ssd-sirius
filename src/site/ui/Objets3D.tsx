@@ -23,6 +23,26 @@ export function Objet3D({ nom, taille = 240, className = "", priorite = false }:
   );
 }
 
+// Une scène 3D sur mesure (public/3d/scenes/<id>.webp), qui flotte et s'avance au survol de la carte parente.
+export function Scene3D({ id, alt, className = "", taille = 480 }: { id: string; alt: string; className?: string; taille?: number }) {
+  return (
+    <div className={`relative ${className}`}>
+      <div aria-hidden className="absolute bottom-[2%] left-1/2 h-[10%] w-[56%] -translate-x-1/2 rounded-[50%] bg-[#0a2a6b]/15 blur-xl" />
+      <div className="h-full w-full transition-transform duration-700 ease-[var(--ease-sortie)] group-hover:-translate-y-[2%] group-hover:scale-[1.04]">
+        <Image
+          src={`/3d/scenes/${id}.webp`}
+          alt={alt}
+          width={1200}
+          height={900}
+          sizes={`${taille}px`}
+          draggable={false}
+          className="pointer-events-none h-full w-full select-none object-contain motion-safe:animate-flotte-doux"
+        />
+      </div>
+    </div>
+  );
+}
+
 // Un objet principal et deux satellites qui flottent ; au survol de la carte parente (group), ils s'écartent.
 export function Composition3D({ objets, className = "" }: { objets: [NomObjet, NomObjet, NomObjet]; className?: string }) {
   const [principal, a, b] = objets;

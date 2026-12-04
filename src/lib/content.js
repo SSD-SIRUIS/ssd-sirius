@@ -67,8 +67,25 @@ function applyLocalProjectPresentation(project) {
   // Un projet non livré ne doit pas devenir une référence client
   // à cause d'une ancienne fiche ou d'images ajoutées dans la base de contenu.
   if (isUndeliveredProject(local)) return normalizeProject(local);
+  // Les textes éditoriaux sont maintenus dans le dépôt (réécriture du 04/12/2026,
+  // audit éditorial) : quand la fiche locale les définit, ils priment sur la base.
+  const texte = (cle) => (local[cle] !== undefined && local[cle] !== "" ? local[cle] : project[cle]);
   return {
     ...project,
+    headline: texte("headline"),
+    category: texte("category"),
+    summary: texte("summary"),
+    context: texte("context"),
+    problem: texte("problem"),
+    solution: texte("solution"),
+    description: texte("description"),
+    highlights: local.highlights?.length ? local.highlights : project.highlights,
+    featureGroups: local.featureGroups?.length ? local.featureGroups : project.featureGroups,
+    principles: local.principles?.length ? local.principles : project.principles,
+    metrics: local.metrics?.length ? local.metrics : project.metrics,
+    seo_title: local.seo_title || "",
+    seo_h1: local.seo_h1 || "",
+    seo_description: local.seo_description || "",
     own_product: local.own_product ?? project.own_product,
     delivery_stage: local.delivery_stage || project.delivery_stage,
     stage_note: local.stage_note || project.stage_note,

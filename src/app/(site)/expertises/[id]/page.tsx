@@ -1,9 +1,10 @@
+import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, ChevronLeft, Play } from "lucide-react";
-import { EXPERTISES, OBJETS_EXPERTISE } from "@/site/contenu";
-import { Composition3D } from "@/site/ui/Objets3D";
+import { EXPERTISES, SCENES_EXPERTISE } from "@/site/contenu";
+import { Scene3D } from "@/site/ui/Objets3D";
 import Apparition from "@/site/ui/Apparition";
 import ContactAccueil from "@/site/accueil/ContactAccueil";
 
@@ -16,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const e = EXPERTISES.find((x) => x.id === id);
   if (!e) return {};
-  return { title: e.titre, description: e.impact, alternates: { canonical: `/expertises/${e.id}` } };
+  return balises({ titre: e.seo.titre, description: e.seo.description, chemin: `/expertises/${e.id}`, image: `/3d/scenes/${e.id}.webp` });
 }
 
 export default async function PageExpertise({ params }: { params: Promise<{ id: string }> }) {
@@ -39,7 +40,7 @@ export default async function PageExpertise({ params }: { params: Promise<{ id: 
           </Apparition>
           <Apparition delai={0.1} className="lg:col-span-5">
             <div className="group rounded-[32px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] p-8">
-              <Composition3D objets={OBJETS_EXPERTISE[e.id]} className="mx-auto max-w-md" />
+              <Scene3D id={e.id} alt={SCENES_EXPERTISE[e.id]} className="mx-auto max-w-lg" taille={560} />
             </div>
           </Apparition>
         </div>

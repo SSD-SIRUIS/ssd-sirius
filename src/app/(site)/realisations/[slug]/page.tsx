@@ -1,3 +1,4 @@
+import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,6 +29,14 @@ const ICONES: Record<string, LucideIcon> = {
 // Les projets qui ont une démonstration vivante sur le site.
 const DEMO_LIEE: Record<string, { href: string; label: string }> = {};
 const TYPES: Record<string, string> = { site: "Site web", application: "Application mobile", plateforme: "Plateforme web" };
+// Le service correspondant à chaque réalisation (maillage fiche projet → expertise).
+const SERVICE_LIE: Record<string, { href: string; label: string }> = {
+  "flash-market": { href: "/expertises/mobile", label: "Applications mobiles" },
+  bama: { href: "/expertises/mobile", label: "Applications mobiles" },
+  malilink: { href: "/expertises/plateformes", label: "Plateformes numériques & web" },
+  "picasso-resolve": { href: "/expertises/plateformes", label: "Plateformes numériques & web" },
+  "mk-auto": { href: "/expertises/plateformes", label: "Plateformes numériques & web" },
+};
 
 type Projet = Awaited<ReturnType<typeof getProject>> & Record<string, any>;
 
@@ -47,21 +56,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const p = (await getProject(slug)) as Projet | null;
   if (!p || getProjectStage(p)) return { title: "Réalisation introuvable", robots: { index: false } };
   const image = imagePartage(p);
-  const description = p.summary || p.solution?.slice(0, 155);
-  return {
-    title: `${p.title} — ${getProjectStage(p) ? getPortfolioLabel(p) : p.category}`,
+  const description = p.seo_description || p.summary || p.solution?.slice(0, 155);
+  return balises({
+    titre: p.seo_title || `${p.title} – ${p.category} | Sirius`,
     description,
-    alternates: { canonical: `/realisations/${p.slug}` },
-    openGraph: {
-      title: `${p.title} | ${SITE.name}`,
-      description,
-      url: `/realisations/${p.slug}`,
-      type: "article",
-      siteName: SITE.legalName,
-      locale: SITE.locale,
-      ...(image ? { images: [{ url: image, alt: `Aperçu de ${p.title}` }] } : {}),
-    },
-  };
+    chemin: `/realisations/${p.slug}`,
+    image: image || undefined,
+  });
 }
 
 export default async function FicheProjet({ params }: { params: Promise<{ slug: string }> }) {
@@ -78,7 +79,8 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
   const trio = telephone ? captures.slice(0, 3) : [];
   const message = enPreparation
     ? `Bonjour SSD Sirius, le projet ${p.title} m'intéresse. J'aimerais en discuter.`
-    : `Bonjour SSD Sirius, j'ai vu ${p.title} sur votre site. J'aimerais un outil de ce genre pour mon activité.`;
+    : `Bonjour SSD Sirius, j'ai vu ${p.title} sur votre site. J'aimerais discuter d'un projet similaire pour mon activité.`;
+  const service = SERVICE_LIE[p.slug];
 
   const lignes: [string, string | undefined][] = [
     ["Type", TYPES[p.type] || "Projet"],
@@ -93,8 +95,8 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
   const recit: [string, string | undefined][] = [
     ["Le contexte", p.context],
     ["Le problème", p.problem],
-    [etape?.solutionTitle || "Ce que nous avons construit", p.solution],
-    [etape?.descriptionTitle || "Pourquoi c'est une référence", p.description],
+    [etape?.solutionTitle || "La solution développée", p.solution],
+    [etape?.descriptionTitle || "Le résultat", p.description],
   ];
 
   const jsonLd = {
@@ -136,11 +138,15 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
               <span className={`rounded-full px-3 py-1 text-[13px] font-semibold ${enPreparation ? "bg-attention/12 text-[#9a5b00]" : "bg-bleu-pale text-bleu"}`}>{getPortfolioLabel(p)}</span>
               <span className="text-[14px] text-gris">{p.category}</span>
             </div>
-            <h1 className="titre-geant mt-5">{p.title}</h1>
-            <p className="chapeau mt-6 max-w-3xl">
-              {p.headline && p.headline !== p.summary && <span className="text-encre">{p.headline}. </span>}
-              {p.summary}
-            </p>
+            <h1 className="mt-5">
+              <span className="titre-geant block">{p.title}</span>
+              {p.seo_h1 && (
+                <span className="mt-3 block text-[clamp(22px,2.6vw,34px)] font-semibold leading-tight tracking-[-0.03em] text-gris">
+                  <span className="sr-only"> : </span>{p.seo_h1}
+                </span>
+              )}
+            </h1>
+            <p className="chapeau mt-6 max-w-3xl">{p.summary}</p>
             {enPreparation && p.stage_note && (
               <p role="note" className="mt-8 max-w-3xl rounded-2xl border border-attention/30 bg-attention/8 px-5 py-4 text-[16px] leading-relaxed text-encre/80">
                 <strong className="font-semibold text-encre">{etape?.label}.</strong> {p.stage_note}
@@ -168,7 +174,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
                 </Link>
               )}
               <a href={lienWhatsapp(message)} target="_blank" rel="noopener" className={`bouton ${p.link_url || DEMO_LIEE[p.slug] ? "bouton-contour" : "bouton-bleu"}`}>
-                {enPreparation ? "En discuter avec nous" : "Le même pour mon activité"}
+                {enPreparation ? "En discuter avec nous" : "Discuter d'un projet similaire"}
               </a>
             </div>
           </Apparition>
@@ -231,6 +237,16 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
                   </dd>
                 </div>
               )}
+              {service && (
+                <div className="border-t border-ligne py-4">
+                  <dt className="text-[13px] font-medium text-gris">Service correspondant</dt>
+                  <dd className="mt-1">
+                    <Link href={service.href} className="lien-fleche text-[16px]">
+                      {service.label} <ArrowUpRight className="size-4" />
+                    </Link>
+                  </dd>
+                </div>
+              )}
             </dl>
           </aside>
           <div className="max-w-2xl space-y-14">
@@ -249,7 +265,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
         <section className="bg-doux py-24 md:py-32">
           <div className="conteneur">
             <Apparition>
-              <h2 className="titre-section max-w-4xl">Ce que démontre {p.title}.</h2>
+              <h2 className="titre-section max-w-4xl">Les points clés de {p.title}.</h2>
             </Apparition>
             <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {p.highlights.map((h: any, i: number) => {
@@ -315,7 +331,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
           <div className="conteneur grid gap-16 lg:grid-cols-2">
             {p.techGroups?.length > 0 && (
               <Apparition>
-                <h2 className="titre-moyen">{enPreparation ? "Orientations techniques" : "Sous le capot"}</h2>
+                <h2 className="titre-moyen">{enPreparation ? "Orientations techniques" : "Technologies utilisées"}</h2>
                 <dl className="mt-8">
                   {p.techGroups.map((g: any) => (
                     <div key={g.label} className="grid grid-cols-[150px_1fr] gap-4 border-t border-ligne py-3.5">

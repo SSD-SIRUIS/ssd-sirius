@@ -16,6 +16,8 @@ export type Expertise = {
   capacites: string[];
   preuves: { label: string; href: string; nature: "realisation" | "demo" }[];
   technologies: string[];
+  // Référencement : un title et une description par service, autour d'un mot-clé cible.
+  seo: { titre: string; description: string };
 };
 
 export const EXPERTISES: Expertise[] = [
@@ -42,6 +44,10 @@ export const EXPERTISES: Expertise[] = [
       { label: "Démonstration : portail emploi-jeunes", href: "/demo/institution", nature: "demo" },
     ],
     technologies: ["Next.js", "React", "TypeScript", "PostgreSQL", "Google Cloud"],
+    seo: {
+      titre: "Développement de plateformes web au Mali | Sirius",
+      description: "Portails, espaces clients, back-offices et tableaux de bord : Sirius développe des plateformes web sur mesure pour les entreprises du Mali.",
+    },
   },
   {
     id: "mobile",
@@ -55,7 +61,7 @@ export const EXPERTISES: Expertise[] = [
       "Une seule base de code pour iOS et Android",
       "Publication sur l'App Store et Google Play",
       "Notifications et messagerie",
-      "Paiement par mobile money",
+      "Paiement par Mobile Money",
       "Mises à jour à distance sans réinstallation",
       "Données partagées avec une plateforme web",
     ],
@@ -64,11 +70,15 @@ export const EXPERTISES: Expertise[] = [
       { label: "BAMA Mali", href: "/realisations/bama", nature: "realisation" },
     ],
     technologies: ["React Native", "Expo", "TypeScript", "Supabase"],
+    seo: {
+      titre: "Développement d'applications mobiles au Mali | Sirius",
+      description: "Applications iOS et Android sur mesure, paiement Mobile Money, notifications et publication sur les stores : Sirius développe votre application.",
+    },
   },
   {
     id: "logiciels",
     numero: "03",
-    titre: "Ingénierie logicielle & outils métier",
+    titre: "Logiciels de gestion & outils métier",
     court: "Logiciels métier",
     impact: "Des outils de gestion taillés pour votre métier : stocks, encaissements, dossiers, équipes.",
     probleme:
@@ -85,17 +95,21 @@ export const EXPERTISES: Expertise[] = [
       { label: "Démonstration : gestion de pharmacie", href: "/demo/gestion", nature: "demo" },
     ],
     technologies: ["React", "TypeScript", "PostgreSQL"],
+    seo: {
+      titre: "Logiciel de gestion d'entreprise sur mesure au Mali | Sirius",
+      description: "Stocks, ventes, encaissements, dossiers et rapports : Sirius développe des logiciels de gestion adaptés au fonctionnement de votre entreprise.",
+    },
   },
   {
     id: "integrations",
     numero: "04",
-    titre: "Transformation numérique, intégrations & automatisation",
+    titre: "Intégrations, Mobile Money & automatisation",
     court: "Intégrations",
-    impact: "Relier vos outils entre eux et automatiser ce qui se répète : paiements, notifications, rapports.",
+    impact: "Paiement Mobile Money, échanges entre applications (API), notifications et rapports automatiques : vos outils travaillent ensemble.",
     probleme:
       "Les outils existent souvent déjà, mais ils ne se parlent pas : on ressaisit, on exporte, on relance à la main. Connecter les systèmes et automatiser les tâches répétitives libère du temps et réduit les erreurs.",
     capacites: [
-      "Paiement mobile money via des agrégateurs",
+      "Paiement Mobile Money via des agrégateurs",
       "E-mails et notifications automatiques",
       "Échanges de données entre applications (API)",
       "Exports et rapports programmés",
@@ -105,7 +119,11 @@ export const EXPERTISES: Expertise[] = [
     preuves: [
       { label: "Flash Market : paiements et notifications", href: "/realisations/flash-market", nature: "realisation" },
     ],
-    technologies: ["API REST", "PostgreSQL", "Webhooks", "Mobile money"],
+    technologies: ["API REST", "PostgreSQL", "Webhooks", "Mobile Money"],
+    seo: {
+      titre: "Intégration Mobile Money, API et automatisation | Sirius",
+      description: "Paiement Orange Money via agrégateur, échanges de données par API, notifications et rapports automatiques : Sirius relie et automatise vos outils.",
+    },
   },
 ];
 
@@ -180,7 +198,7 @@ export const SECTEURS: Secteur[] = [
     id: "commerce",
     titre: "Commerce, distribution et restauration",
     pour: "Boutiques, restaurants, distributeurs, marketplaces",
-    accroche: "Vendre en ligne, encaisser par mobile money, préparer les commandes sans rien perdre.",
+    accroche: "Vendre en ligne, encaisser par Mobile Money, préparer les commandes sans rien perdre.",
     enjeux: [
       "Des commandes reçues par messages, difficiles à suivre",
       "Des paiements à rapprocher à la main",
@@ -188,7 +206,7 @@ export const SECTEURS: Secteur[] = [
     ],
     solutions: [
       "Boutiques en ligne et applications de commande",
-      "Paiement mobile money intégré",
+      "Paiement Mobile Money intégré",
       "Suivi des commandes côté commerçant",
       "Catalogues, options et disponibilités",
     ],
@@ -223,12 +241,15 @@ export const GARANTIES = [
 
 export const BESOINS = ["Plateforme web", "Application mobile", "Logiciel métier", "E-commerce", "Intégration ou automatisation", "Autre"];
 
-// Visuels 3D : un objet principal, puis deux satellites (voir ui/Objets3D).
-export const OBJETS_EXPERTISE: Record<IdExpertise, [NomObjet, NomObjet, NomObjet]> = {
-  plateformes: ["ordinateur", "dossier", "graphique"],
-  mobile: ["telephone-portable", "cloche", "discussion"],
-  logiciels: ["reglages", "calendrier", "calculatrice"],
-  integrations: ["puzzle", "lien", "cube"],
+// Visuels 3D des expertises : une scène modélisée sur mesure par domaine (public/3d/scenes).
+// Plateformes : la vue éclatée interface / modules / données. Mobile : l'app, sa notification
+// et le paiement validé. Logiciels : la fenêtre de code, </> et les engrenages de l'outil métier.
+// Intégrations : le papier entre dans un noyau qui alimente l'application, la base et le tableau de bord.
+export const SCENES_EXPERTISE: Record<IdExpertise, string> = {
+  plateformes: "Vue éclatée d'une plateforme web : interface, modules et données reliés",
+  mobile: "Application mobile avec une notification et un paiement validé",
+  logiciels: "Fenêtre de code, symbole de code et engrenages d'un outil métier",
+  integrations: "Des documents papier transformés par un noyau central qui alimente une application, une base de données et un tableau de bord",
 };
 export const OBJETS_SECTEUR: Record<IdSecteur, [NomObjet, NomObjet, NomObjet]> = {
   institutions: ["bouclier", "dossier", "fichier-texte"],
