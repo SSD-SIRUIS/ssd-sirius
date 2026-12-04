@@ -32,10 +32,10 @@ export default function Galerie({ images, telephone }: { images: ImageGalerie[];
     <>
       <ul className="demo-defile -mx-5 flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 md:mx-0 md:px-0" data-lenis-prevent>
         {images.map((im, i) => (
-          <li key={im.src} className={`shrink-0 snap-start ${telephone ? "w-[230px] md:w-[260px]" : "w-[85%] md:w-[620px]"}`}>
+          <li key={im.src} className={`shrink-0 snap-start ${telephone ? "w-[250px] md:w-[320px]" : "w-[88%] md:w-[860px]"}`}>
             <button onClick={() => setActive(i)} className="group block w-full text-left" aria-label={`Agrandir : ${im.legende}`}>
               <div className={`relative overflow-hidden bg-doux ring-1 ring-black/5 transition-transform duration-500 ease-[var(--ease-sortie)] group-hover:-translate-y-1 ${telephone ? "aspect-[945/2048] rounded-[2rem]" : "aspect-[16/10] rounded-2xl"}`}>
-                <Image src={im.src} alt={im.legende} fill sizes={telephone ? "260px" : "620px"} className="object-cover object-top" />
+                <Image src={im.src} alt={im.legende} fill sizes={telephone ? "320px" : "(min-width: 768px) 860px, 88vw"} className="object-cover object-top" />
               </div>
               <p className="mt-3 text-[14px] leading-snug text-gris">{im.legende}</p>
             </button>

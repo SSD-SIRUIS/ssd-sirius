@@ -2,10 +2,11 @@ import { Mail, Phone } from "lucide-react";
 import { CONTACT } from "@/data/site";
 import Apparition from "../ui/Apparition";
 import FormulaireContact from "../contact/FormulaireContact";
+import { DELAI_REPONSE } from "../contenu";
 import { lienWhatsapp, telLien } from "../ui/liens";
 
 const SUITE = [
-  { titre: "Nous lisons votre demande", texte: "Une personne de l'équipe, pas un robot, prend connaissance de votre contexte." },
+  { titre: "Nous lisons votre demande", texte: `Une personne de l'équipe prend connaissance de votre contexte et vous répond ${DELAI_REPONSE}.` },
   { titre: "Un premier échange", texte: "En visio, par téléphone ou à Bamako, pour comprendre votre besoin et vos contraintes." },
   { titre: "Une proposition écrite", texte: "Un périmètre, une démarche et un calendrier construits pour votre projet." },
 ];

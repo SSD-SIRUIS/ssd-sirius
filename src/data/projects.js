@@ -32,6 +32,20 @@ const flashShot = (file, tone, label) => ({
 export const PROJECTS = [
   {
     slug: "flash-market",
+    parcours: [
+      { titre: "Rechercher", texte: "L'acheteur parcourt les catégories ou cherche une annonce, triée par proximité." },
+      { titre: "Échanger", texte: "Il écrit au vendeur dans la messagerie, ou demande un devis à un professionnel." },
+      { titre: "Publier", texte: "Le vendeur publie son annonce depuis son espace et suit ses statistiques de visibilité." },
+      { titre: "Mettre en avant", texte: "Il peut payer une mise en avant en Orange Money, sans quitter l'application." },
+    ],
+    role_sirius: [
+      "Conception du produit et des parcours",
+      "Développement de l'application iOS et Android",
+      "Base de données, sécurité et temps réel",
+      "Intégration du paiement Mobile Money (XPaye Africa)",
+      "Publication sur l'App Store et Google Play",
+      "Mises à jour et suivi de l'application",
+    ],
     seo_description: "Flash Market, application marketplace iOS et Android développée par Sirius : annonces, boutiques de professionnels, messagerie et paiement Mobile Money.",
     seo_title: "Flash Market – Application marketplace développée par Sirius",
     seo_h1: "Application marketplace développée par Sirius",
@@ -183,6 +197,18 @@ export const PROJECTS = [
   // ------------------------------------------------------------------
   {
     slug: "picasso-resolve",
+    parcours: [
+      { titre: "Importer", texte: "L'utilisateur envoie une photo de son produit, prise au téléphone." },
+      { titre: "Analyser", texte: "L'intelligence artificielle identifie et décrit le produit." },
+      { titre: "Choisir", texte: "Il sélectionne les directions visuelles et peut ajuster les instructions." },
+      { titre: "Télécharger", texte: "Les visuels générés se téléchargent en haute définition." },
+    ],
+    role_sirius: [
+      "Conception du produit et du parcours",
+      "Développement de l'application web",
+      "Intégration des modèles d'intelligence artificielle",
+      "Comptes utilisateurs et système de crédits",
+    ],
     seo_description: "Picasso Resolve transforme une photo de produit en visuels prêts pour une boutique en ligne, grâce à l'IA. Un service conçu et développé par Sirius.",
     seo_title: "Picasso Resolve – Photos produit par IA",
     seo_h1: "Création de photos produit par intelligence artificielle",
@@ -272,6 +298,18 @@ export const PROJECTS = [
 
   {
     slug: "malilink",
+    parcours: [
+      { titre: "S'inscrire", texte: "Le candidat crée son compte avec son numéro de téléphone ; l'e-mail reste facultatif." },
+      { titre: "Déposer ses documents", texte: "CV, diplômes et pièces sont rangés une fois pour toutes dans son coffre-fort." },
+      { titre: "Chercher", texte: "Il filtre les offres par région, secteur et type de contrat, depuis le Mali ou l'étranger." },
+      { titre: "Postuler", texte: "Il candidate en un clic ; le recruteur vérifié reçoit le dossier complet." },
+    ],
+    role_sirius: [
+      "Conception de la plateforme et des deux espaces",
+      "Développement de l'interface web et de l'API",
+      "Vérification des employeurs par NIF et RCCM",
+      "Mise en ligne sur Google Cloud Run",
+    ],
     seo_description: "MaliLink, plateforme d'emploi et de recrutement au Mali : inscription par téléphone, documents réutilisables et employeurs vérifiés. Développée par Sirius.",
     seo_title: "MaliLink – Plateforme d'emploi et de recrutement au Mali",
     seo_h1: "Plateforme d'emploi et de recrutement au Mali",
@@ -384,6 +422,18 @@ export const PROJECTS = [
 
   {
     slug: "bama",
+    parcours: [
+      { titre: "Choisir", texte: "Le client parcourt les boutiques et les restaurants, puis remplit son panier." },
+      { titre: "Payer", texte: "Il règle par Orange Money, par carte ou en espèces à la livraison." },
+      { titre: "Suivre", texte: "Des notifications l'informent de la préparation puis de la livraison." },
+      { titre: "Recevoir", texte: "La commande lui est remise contre un code à 4 chiffres." },
+    ],
+    role_sirius: [
+      "Conception des parcours acheteur et vendeur",
+      "Développement de l'application mobile",
+      "Intégration des moyens de paiement",
+      "Publication sur Google Play et l'App Store",
+    ],
     seo_description: "BAMA, application e-commerce et de livraison à Bamako développée par Sirius : boutiques vérifiées, paiement Orange Money et remise contre un code.",
     seo_title: "BAMA – Application e-commerce et livraison au Mali",
     seo_h1: "Application e-commerce et livraison au Mali",
@@ -491,6 +541,17 @@ export const PROJECTS = [
 
   {
     slug: "mk-auto",
+    parcours: [
+      { titre: "Découvrir", texte: "Le visiteur parcourt les véhicules disponibles." },
+      { titre: "Comprendre", texte: "Le site explique chaque étape, de l'inspection au Canada jusqu'à la livraison." },
+      { titre: "Vérifier", texte: "Il voit les pays desservis : Mali, Sénégal et Côte d'Ivoire." },
+      { titre: "Contacter", texte: "Il écrit à l'équipe par WhatsApp ou par formulaire." },
+    ],
+    role_sirius: [
+      "Conception du site et du parcours d'explication",
+      "Développement du site responsive et du catalogue",
+      "Mise en place du contact WhatsApp et du formulaire",
+    ],
     seo_description: "MK Auto, plateforme de vente automobile développée par Sirius : véhicules inspectés au Canada, livrés au Mali, au Sénégal et en Côte d'Ivoire.",
     seo_title: "MK Auto – Plateforme de vente automobile",
     seo_h1: "Plateforme de vente automobile",
@@ -567,7 +628,6 @@ export const PROJECTS = [
     screens: [
       { url: "/realisations/mk-auto/hero-car-bg.png", tone: "mk-auto", label: "Accueil MK AUTO — véhicules du Canada vers l’Afrique de l’Ouest" },
       { url: "/realisations/mk-auto/map-bg.png", tone: "mk-auto-2", label: "Réseau de livraison en Afrique de l’Ouest" },
-      { url: "/realisations/mk-auto/logo.jpg", tone: "mk-auto-3", label: "Identité MK AUTO" },
     ],
     techGroups: [
       { label: "Produit", items: ["Site vitrine", "Catalogue automobile"] },

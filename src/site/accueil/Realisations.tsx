@@ -71,15 +71,16 @@ function Carte({ projet, className = "", grand = false, titre: Titre = "h3" }: {
           <p className="text-[13px] font-medium text-gris">{projet.categorie}</p>
           <Titre className="mt-1 text-[26px] font-semibold tracking-[-0.03em]">{projet.titre}</Titre>
           <p className="mt-2 text-[16px] leading-relaxed text-gris">{projet.phrase}</p>
-          <div className="mt-auto flex flex-wrap gap-x-6 gap-y-2 pt-5 text-[15px]">
+          {/* Même ordre partout : la fiche d'abord, le produit en ligne ensuite. */}
+          <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2 pt-5 text-[15px]">
+            <Link href={`/realisations/${projet.slug}`} className="lien-fleche min-h-11">
+              Voir le projet <ArrowUpRight className="size-4" />
+            </Link>
             {projet.lien && (
-              <a href={projet.lien} target="_blank" rel="noopener" className="lien-fleche">
-                {projet.libelleLien || "Voir en ligne"} <ArrowUpRight className="size-4" />
+              <a href={projet.lien} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1 font-medium text-encre/70 hover:text-encre">
+                {projet.libelleLien || "Voir en ligne"} <ArrowUpRight className="size-3.5" />
               </a>
             )}
-            <Link href={`/realisations/${projet.slug}`} className="inline-flex items-center gap-1 font-medium text-encre/70 hover:text-encre">
-              La fiche du projet
-            </Link>
           </div>
         </div>
       </div>
@@ -91,8 +92,8 @@ function Visuel({ projet, grand }: { projet: CarteProjet; grand: boolean }): Rea
   const v = projet.visuel;
   if (v.type === "telephone") {
     return (
-      <div className="relative flex h-80 items-end justify-center overflow-hidden" style={{ background: v.fond }}>
-        <div className={`relative translate-y-10 rounded-[2.6rem] bg-[#1a1a1d] p-[9px] shadow-2xl transition-transform duration-700 ease-[var(--ease-sortie)] group-hover:translate-y-6 w-[200px]`}>
+      <div className={`relative flex items-end justify-center overflow-hidden ${grand ? "h-80 md:h-[520px]" : "h-80"}`} style={{ background: v.fond }}>
+        <div className={`relative translate-y-10 rounded-[2.6rem] bg-[#1a1a1d] p-[9px] shadow-2xl transition-transform duration-700 ease-[var(--ease-sortie)] group-hover:translate-y-6 ${grand ? "w-[200px] md:w-[280px]" : "w-[200px]"}`}>
           <div className="relative aspect-[945/2048] overflow-hidden rounded-[2.1rem] bg-black">
             <Image src={v.src} alt={`${projet.titre}, capture de l'application`} fill sizes="300px" className="object-cover object-top" />
           </div>
@@ -102,7 +103,7 @@ function Visuel({ projet, grand }: { projet: CarteProjet; grand: boolean }): Rea
   }
   if (v.type === "ecran") {
     return (
-      <div className={`relative flex items-end justify-center overflow-hidden px-8 pt-10 ${grand ? "h-80 md:h-[520px] md:pt-14" : "h-72"}`} style={{ background: v.fond }}>
+      <div className={`relative flex items-end justify-center overflow-hidden px-8 pt-10 ${grand ? "h-80 md:h-[520px] md:pt-14" : "h-80"}`} style={{ background: v.fond }}>
         <div className={`relative w-full translate-y-4 ${grand ? "max-w-4xl" : "max-w-xl"} overflow-hidden rounded-t-xl bg-white shadow-2xl ring-1 ring-black/5 transition-transform duration-700 ease-[var(--ease-sortie)] group-hover:translate-y-1`}>
           <div className="flex h-6 items-center gap-1 bg-[#f1f1f4] px-2.5">
             <span className="size-2 rounded-full bg-[#ff5f57]" />
@@ -117,8 +118,8 @@ function Visuel({ projet, grand }: { projet: CarteProjet; grand: boolean }): Rea
     );
   }
   return (
-    <div className="relative h-80 overflow-hidden">
-      <Image src={v.src} alt={projet.titre} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-1000 ease-[var(--ease-sortie)] group-hover:scale-[1.04]" />
+    <div className={`relative overflow-hidden ${grand ? "h-80 md:h-[520px]" : "h-80"}`}>
+      <Image src={v.src} alt={`${projet.titre}, visuel du projet`} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-1000 ease-[var(--ease-sortie)] group-hover:scale-[1.04]" />
     </div>
   );
 }

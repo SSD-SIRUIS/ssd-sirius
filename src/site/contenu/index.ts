@@ -239,7 +239,11 @@ export const GARANTIES = [
   { titre: "Transfert de compétences", texte: "Vos équipes sont formées à l'utilisation et à l'administration de l'outil." },
 ];
 
-export const BESOINS = ["Plateforme web", "Application mobile", "Logiciel métier", "E-commerce", "Intégration ou automatisation", "Autre"];
+export const BESOINS = ["Application mobile", "Plateforme web", "Logiciel de gestion", "Boutique en ligne", "Paiement Mobile Money", "API ou automatisation", "Autre"];
+// Fourchettes indicatives (facultatives) : elles aident à préparer le premier échange, sans engager personne.
+export const BUDGETS = ["Moins de 1 million FCFA", "1 à 3 millions FCFA", "3 à 10 millions FCFA", "Plus de 10 millions FCFA", "Je ne sais pas encore"];
+// Délai de réponse affiché (décision du 04/12/2026).
+export const DELAI_REPONSE = "sous 24 h ouvrées";
 
 // Visuels 3D des expertises : une scène modélisée sur mesure par domaine (public/3d/scenes).
 // Plateformes : la vue éclatée interface / modules / données. Mobile : l'app, sa notification

@@ -5,6 +5,7 @@ import { getSettings } from "@/lib/content";
 import { CONTACT, MEETING } from "@/data/site";
 import Apparition from "@/site/ui/Apparition";
 import { lienWhatsapp, telLien } from "@/site/ui/liens";
+import { DELAI_REPONSE } from "@/site/contenu";
 import FormulaireContact from "@/site/contact/FormulaireContact";
 
 export const revalidate = 300;
@@ -41,11 +42,11 @@ export default async function PageContact() {
             <p className="surtitre">Contact</p>
             <h1 className="titre-geant mt-4">Parlons de votre projet.</h1>
             <p className="chapeau mt-7 max-w-xl">
-              Décrivez votre organisation, votre besoin et votre calendrier. Nous prenons le temps de comprendre avant de répondre.
+              Décrivez votre activité, votre besoin et votre calendrier. Nous vous répondons {DELAI_REPONSE}.
             </p>
             <ol className="mt-10 grid gap-3 text-[16px]">
               {[
-                "Nous lisons votre demande et revenons vers vous personnellement.",
+                `Nous lisons votre demande et vous répondons ${DELAI_REPONSE}.`,
                 "Un premier échange pour comprendre le contexte, les utilisateurs et les contraintes.",
                 "Une proposition écrite : périmètre, étapes, livrables et budget.",
               ].map((t, i) => (

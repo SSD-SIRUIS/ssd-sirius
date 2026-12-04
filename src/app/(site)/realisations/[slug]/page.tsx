@@ -311,6 +311,26 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
+      {/* Parcours utilisateur */}
+      {!enPreparation && p.parcours?.length > 0 && (
+        <section className="bg-white pb-24 md:pb-32">
+          <div className="conteneur">
+            <Apparition>
+              <h2 className="titre-section">Le parcours utilisateur</h2>
+            </Apparition>
+            <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {p.parcours.map((e: { titre: string; texte: string }, i: number) => (
+                <Apparition as="li" key={e.titre} delai={i * 0.06} className="relative rounded-[24px] bg-doux p-7">
+                  <span className="chiffres text-[15px] font-semibold text-bleu">{String(i + 1).padStart(2, "0")}</span>
+                  <h3 className="mt-3 text-[20px] font-semibold tracking-[-0.02em]">{e.titre}</h3>
+                  <p className="mt-2 text-[16px] leading-relaxed text-gris">{e.texte}</p>
+                </Apparition>
+              ))}
+            </ol>
+          </div>
+        </section>
+      )}
+
       {/* Galerie */}
       {!enPreparation && captures.length > 0 && (
         <section className="overflow-hidden bg-doux py-24 md:py-32">
@@ -326,7 +346,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
       )}
 
       {/* Technique et principes */}
-      {(p.techGroups?.length > 0 || p.principles?.length > 0) && (
+      {(p.techGroups?.length > 0 || p.principles?.length > 0 || p.role_sirius?.length > 0) && (
         <section className="bg-white py-24 md:py-32">
           <div className="conteneur grid gap-16 lg:grid-cols-2">
             {p.techGroups?.length > 0 && (
@@ -342,8 +362,21 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
                 </dl>
               </Apparition>
             )}
-            {p.principles?.length > 0 && (
+            {p.role_sirius?.length > 0 && (
               <Apparition delai={0.08}>
+                <h2 className="titre-moyen">Le rôle de Sirius</h2>
+                <ul className="mt-8">
+                  {p.role_sirius.map((r: string) => (
+                    <li key={r} className="flex gap-3 border-t border-ligne py-3.5 text-[16px] font-medium">
+                      <span aria-hidden className="mt-[8px] size-1.5 shrink-0 rounded-full bg-bleu" />
+                      {r}
+                    </li>
+                  ))}
+                </ul>
+              </Apparition>
+            )}
+            {p.principles?.length > 0 && (
+              <Apparition delai={0.08} className={p.role_sirius?.length > 0 ? "lg:col-span-2" : ""}>
                 <h2 className="titre-moyen">Principes produit</h2>
                 <ol className="mt-8 space-y-5">
                   {p.principles.map((pr: string, i: number) => (
@@ -354,6 +387,32 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
                   ))}
                 </ol>
               </Apparition>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* Aller plus loin : le produit, le service correspondant */}
+      {!enPreparation && (p.link_url || service) && (
+        <section className="bg-doux py-16" aria-label="Aller plus loin">
+          <div className="conteneur grid gap-4 md:grid-cols-2">
+            {p.link_url && (
+              <a href={p.link_url} target="_blank" rel="noopener" className="group flex min-h-24 items-center justify-between gap-6 rounded-[24px] bg-white p-7 transition-shadow hover:shadow-[0_20px_40px_-24px_rgb(10_30_80/0.3)]">
+                <span>
+                  <span className="block text-[14px] text-gris">Le produit</span>
+                  <span className="mt-1 block text-[20px] font-semibold tracking-[-0.02em]">{p.link_label || `Voir ${p.title} en ligne`}</span>
+                </span>
+                <ArrowUpRight className="size-5 shrink-0 text-bleu transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </a>
+            )}
+            {service && (
+              <Link href={service.href} className="group flex min-h-24 items-center justify-between gap-6 rounded-[24px] bg-white p-7 transition-shadow hover:shadow-[0_20px_40px_-24px_rgb(10_30_80/0.3)]">
+                <span>
+                  <span className="block text-[14px] text-gris">Le service correspondant</span>
+                  <span className="mt-1 block text-[20px] font-semibold tracking-[-0.02em]">{service.label}</span>
+                </span>
+                <ArrowUpRight className="size-5 shrink-0 text-bleu transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              </Link>
             )}
           </div>
         </section>
