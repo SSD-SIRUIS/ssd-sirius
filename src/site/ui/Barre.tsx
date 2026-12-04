@@ -39,14 +39,14 @@ export default function Barre() {
       >
         Aller au contenu
       </a>
-      <header
-        className={`fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500 ${
-          defile || ouvert
-            ? "bg-white/75 shadow-[0_1px_0_rgb(0_0_0/0.06)] backdrop-blur-2xl backdrop-saturate-[1.8]"
-            : "bg-transparent"
-        }`}
-      >
-        <nav className="conteneur flex h-14 items-center justify-between" aria-label="Navigation principale">
+      {/* Au défilement, la barre devient une pilule de verre qui flotte au-dessus de la page */}
+      <header className="fixed inset-x-0 top-0 z-50 px-2.5 pt-2 sm:px-4">
+        <nav
+          className={`mx-auto flex h-12 max-w-[1240px] items-center justify-between rounded-full pl-4 pr-1.5 transition-[background-color,box-shadow] duration-500 sm:pl-5 ${
+            defile || ouvert ? "verre verre-epais" : ""
+          }`}
+          aria-label="Navigation principale"
+        >
           <Link href="/" aria-label="SSD Sirius, accueil" className="flex min-h-11 items-center">
             <Marque />
           </Link>
@@ -98,7 +98,7 @@ export default function Barre() {
               animate={{ opacity: 1, height: "100svh" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.45, ease: [0.32, 0.72, 0, 1] }}
-              className="overflow-hidden bg-white/95 backdrop-blur-2xl lg:hidden"
+              className="-mx-2.5 mt-2 overflow-hidden bg-white/95 backdrop-blur-2xl sm:-mx-4 lg:hidden"
             >
               <ul className="conteneur pt-6">
                 {[{ href: "/", label: "Accueil" }, ...NAVIGATION].map((l, i) => (

@@ -1,81 +1,130 @@
 "use client";
 
-// Section 01 — Hero. Le message et les boutons sont rendus tout de suite, en HTML ;
-// la scène 3D arrive ensuite, sans jamais bloquer la lecture. Sans WebGL ou avec
-// les animations réduites, une composition fixe prend le relais.
+// Section 01 — Le grand héros (validé le 04/12). Un panneau monumental qui flotte devant
+// un fond flou, une typographie XXL, et un cadran d'ingénierie autour d'un globe tourné
+// vers l'Afrique (voir Instrument.tsx). Profondeur : le panneau s'incline légèrement sous
+// le pointeur, le cadran flotte devant lui, une étiquette en verre flotte devant le cadran.
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useReducedMotion } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import { useRef } from "react";
+import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
+import { ArrowDown, ArrowRight } from "lucide-react";
 import { CTA_PRINCIPAL } from "../ui/liens";
+import Instrument from "./Instrument";
 
-const Scene3D = dynamic(() => import("./Scene3D"), { ssr: false });
+const sortie = [0.16, 1, 0.3, 1] as const;
 
-function webglDisponible() {
-  try {
-    const c = document.createElement("canvas");
-    return !!(c.getContext("webgl2") || c.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
+
+const u = (id: string, w: number, h: number) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&auto=format&q=80`;
+
+// Le globe au cœur du cadran (Unsplash), et sa légende en verre.
+const photo = { id: "1626695436755-3e288720849c", legende: ["Afrique de l'Ouest", "Conçus pour vos réalités"] };
 
 export default function HeroStudio() {
+  const section = useRef<HTMLElement>(null);
   const reduit = useReducedMotion();
-  const [mode, setMode] = useState<"attente" | "3d" | "fixe">("attente");
-  useEffect(() => {
-    // On laisse d'abord le navigateur peindre le texte, puis on charge la scène.
-    const id = window.setTimeout(() => setMode(webglDisponible() ? "3d" : "fixe"), 120);
-    return () => window.clearTimeout(id);
-  }, []);
+
+  const px = useMotionValue(0.5);
+  const py = useMotionValue(0.5);
+  const ressortPointeur = { stiffness: 120, damping: 20, mass: 0.6 };
+  const sx = useSpring(px, ressortPointeur);
+  const sy = useSpring(py, ressortPointeur);
+  const rotY = useTransform(sx, [0, 1], [2.2, -2.2]);
+  const rotX = useTransform(sy, [0, 1], [-1.6, 1.6]);
+  const produitsX = useTransform(sx, [0, 1], [-14, 14]);
+  const produitsY = useTransform(sy, [0, 1], [-10, 10]);
+
+  const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end start"] });
+  const recul = useTransform(scrollYProgress, [0, 1], [1, 0.9]);
+  const descente = useTransform(scrollYProgress, [0, 1], [0, 60]);
+
+  const bouger = (e: React.PointerEvent) => {
+    if (reduit || e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    px.set((e.clientX - r.left) / r.width);
+    py.set((e.clientY - r.top) / r.height);
+  };
+  const quitter = () => {
+    px.set(0.5);
+    py.set(0.5);
+  };
 
   return (
-    <section className="relative overflow-hidden bg-white" aria-labelledby="hero-titre">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_78%_45%,#eaf1ff_0%,rgba(234,241,255,0)_70%)]" />
-      <div className="conteneur relative grid min-h-[100svh] items-center gap-6 pb-16 pt-28 lg:grid-cols-[1.05fr_1fr] lg:pb-10 lg:pt-20">
-        <div className="relative z-10 order-2 lg:order-1">
-          <p className="animate-monte text-[15px] font-medium text-gris">SSD Sirius · Studio d&apos;ingénierie numérique · Bamako</p>
-          <h1 id="hero-titre" className="titre-hero mt-5 animate-monte [animation-delay:80ms]">
-            Des systèmes numériques conçus pour les <span className="accent-serif text-bleu">organisations</span> qui font avancer les choses.
-          </h1>
-          <p className="chapeau mt-7 max-w-xl animate-monte [animation-delay:160ms]">
-            Nous concevons et développons des plateformes web, des applications mobiles et des logiciels métier qui structurent les opérations et accompagnent les ambitions des organisations.
-          </p>
-          <div className="mt-10 flex flex-wrap gap-3 animate-monte [animation-delay:240ms]">
-            <Link href="/expertises" className="bouton bouton-bleu !min-h-12 !px-6">
-              Découvrir nos expertises <ArrowRight className="size-4" />
-            </Link>
-            <Link href={CTA_PRINCIPAL.href} className="bouton bouton-contour !min-h-12 !px-6">
-              {CTA_PRINCIPAL.label}
-            </Link>
-          </div>
-        </div>
+    <section ref={section} onPointerMove={bouger} onPointerLeave={quitter} className="relative overflow-hidden bg-[#dcdee4]" aria-labelledby="hero-titre">
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <img src={u(photo.id, 200, 125)} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-45 blur-[70px] grayscale-[0.4]" />
+        <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_80%_70%,rgb(10_92_255/0.28),transparent_70%),radial-gradient(50%_50%_at_10%_10%,rgb(255_255_255/0.7),transparent_70%)]" />
+        <div className="grain absolute inset-0" />
+      </div>
 
-        <div className="relative order-1 h-[300px] sm:h-[400px] lg:order-2 lg:h-[640px]">
-          {mode === "3d" && <Scene3D immobile={!!reduit} />}
-          {mode === "fixe" && <CompositionFixe />}
-        </div>
+      <div className="relative mx-auto max-w-[1440px] px-2.5 pb-3 pt-[68px] sm:px-4 sm:pb-5 lg:px-6" style={{ perspective: "1800px" }}>
+        <motion.div
+          initial={reduit ? false : { opacity: 0, y: 40, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 1.1, ease: sortie }}
+          style={reduit ? undefined : { rotateX: rotX, rotateY: rotY, scale: recul, y: descente }}
+          className="relative flex min-h-[calc(100svh-80px)] flex-col overflow-hidden rounded-[26px] bg-[#f4f4f6] shadow-[0_0_0_1px_rgb(255_255_255/0.8),0_2px_4px_rgb(12_18_32/0.06),0_50px_120px_-40px_rgb(12_18_32/0.55)] sm:rounded-[36px] lg:min-h-[max(640px,calc(100svh-92px))]"
+        >
+          <div className="relative z-30 flex items-center justify-between gap-4 px-5 pt-5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-encre/55 sm:px-8 sm:pt-7 lg:px-12">
+            <span>SSD Sirius · Studio d&apos;ingénierie numérique</span>
+            <span className="hidden md:inline">Bamako · 12°39′ N, 8°00′ O</span>
+            <span className="hidden sm:inline">Afrique de l&apos;Ouest</span>
+          </div>
+
+          <h1 id="hero-titre" className="relative z-20 mt-8 px-5 font-bold text-white mix-blend-difference sm:mt-10 sm:px-8 lg:mt-12 lg:px-12" style={{ fontSize: "clamp(42px, 6.3vw, 104px)", lineHeight: 0.94, letterSpacing: "-0.055em" }}>
+            {["Nous construisons", "les systèmes", "des organisations."].map((ligne, i) => (
+              <span key={ligne} className="block overflow-hidden pb-[0.06em]">
+                <motion.span className="block" initial={reduit ? false : { y: "105%" }} animate={{ y: 0 }} transition={{ duration: 1.1, ease: sortie, delay: 0.25 + i * 0.09 }}>
+                  {ligne}
+                </motion.span>
+              </span>
+            ))}
+          </h1>
+
+          <motion.div
+            initial={reduit ? false : { opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, ease: sortie, delay: 0.6 }}
+            className="relative z-30 mt-6 px-5 sm:px-8 lg:absolute lg:bottom-10 lg:left-0 lg:mt-0 lg:max-w-[430px] lg:px-12"
+          >
+            <p className="text-[16px] leading-relaxed text-encre/70 sm:text-[17px]">
+              Plateformes web, applications mobiles et logiciels métier, conçus et développés pour les institutions, les ONG et les entreprises d&apos;Afrique de l&apos;Ouest.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-2.5">
+              <Link href={CTA_PRINCIPAL.href} className="bouton bouton-bleu !min-h-12 !px-6 !text-[16px]">
+                {CTA_PRINCIPAL.label} <ArrowRight className="size-4" />
+              </Link>
+              <Link href="/realisations" className="verre bouton !min-h-12 !px-6 !text-[16px] text-encre">
+                Nos réalisations
+              </Link>
+            </div>
+          </motion.div>
+
+            <div className="relative z-10 mx-auto mt-10 w-[min(100%,560px)] px-4 pb-8 lg:absolute lg:right-[-2%] lg:top-1/2 lg:mt-0 lg:w-[min(48%,720px)] lg:-translate-y-[44%] lg:px-0 lg:pb-0">
+              <motion.div
+                initial={reduit ? false : { opacity: 0, scale: 0.86, rotate: -18 }}
+                animate={{ opacity: 1, scale: 1, rotate: 0 }}
+                transition={{ duration: 1.6, ease: sortie, delay: 0.15 }}
+                style={reduit ? undefined : { x: produitsX, y: produitsY }}
+              >
+                <Instrument photo={photo.id} />
+              </motion.div>
+              <motion.div
+                initial={reduit ? false : { opacity: 0, y: 14, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.9, ease: sortie, delay: 1.1 }}
+                className="verre absolute bottom-[4%] left-[2%] z-50 rounded-2xl px-4 py-3 lg:bottom-[2%] lg:left-[-4%]"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-[0.1em] text-encre/55">{photo.legende[0]}</p>
+                <p className="mt-0.5 text-[14.5px] font-semibold tracking-[-0.01em] text-encre">{photo.legende[1]}</p>
+              </motion.div>
+            </div>
+
+          <span aria-hidden className="absolute bottom-6 right-6 z-30 hidden items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.1em] text-white/80 mix-blend-difference lg:flex">
+            Défiler <ArrowDown className="size-3.5" />
+          </span>
+        </motion.div>
       </div>
     </section>
-  );
-}
-
-// Repli sans WebGL : la même architecture en trois couches, dessinée à plat.
-function CompositionFixe() {
-  const plan = (y: number, k: number) => (
-    <g key={y} transform={`translate(0 ${y})`}>
-      <path d="M200 0 L380 90 L200 180 L20 90 Z" fill="#eaf1ff" fillOpacity="0.7" stroke="#0a5cff" strokeOpacity="0.35" />
-      {[0, 1, 2].map((i) => (
-        <path key={i} d={`M${150 + i * 50 - k * 10} ${60 + i * 25} l40 20 l-40 20 l-40 -20 Z`} fill={i === k ? "#0a5cff" : "#fff"} stroke="#c9d6f5" />
-      ))}
-    </g>
-  );
-  return (
-    <svg viewBox="0 0 400 520" className="absolute inset-0 m-auto h-full w-full" aria-hidden>
-      {[0, 150, 300].map((y, i) => plan(y, i))}
-      <path d="M200 150 V300 M240 170 V320 M160 170 V320" stroke="#0a5cff" strokeOpacity="0.45" />
-    </svg>
   );
 }
