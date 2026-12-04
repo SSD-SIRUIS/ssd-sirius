@@ -17,10 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   };
 }
 
-export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ v?: string }> }) {
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { v } = await searchParams;
   const d = DEMOS_META.find((x) => x.id === id);
   if (!d) notFound();
-  return <PleinEcran id={d.id} variante={v} />;
+  return <PleinEcran id={d.id} />;
 }

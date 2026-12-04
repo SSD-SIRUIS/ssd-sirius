@@ -83,7 +83,6 @@ export const EXPERTISES: Expertise[] = [
     ],
     preuves: [
       { label: "Démonstration : gestion de pharmacie", href: "/demo/gestion", nature: "demo" },
-      { label: "Démonstration : gestion scolaire", href: "/demo/gestion?v=ecole", nature: "demo" },
     ],
     technologies: ["React", "TypeScript", "PostgreSQL"],
   },
@@ -162,7 +161,7 @@ export const SECTEURS: Secteur[] = [
   {
     id: "entreprises",
     titre: "Entreprises et PME",
-    pour: "Pharmacies, écoles, cabinets, sociétés de services",
+    pour: "Pharmacies, cliniques, cabinets, sociétés de services",
     accroche: "Des outils de gestion à la mesure de votre métier, pas un logiciel générique.",
     enjeux: [
       "Un stock, des encaissements ou des dossiers suivis à la main",
@@ -175,7 +174,7 @@ export const SECTEURS: Secteur[] = [
       "Accès séparés pour chaque fonction",
       "Indicateurs du jour et de la semaine",
     ],
-    demo: { href: "/demo/gestion", label: "Essayer la démonstration : pharmacie et école" },
+    demo: { href: "/demo/gestion", label: "Essayer la démonstration : pharmacie" },
   },
   {
     id: "commerce",
@@ -193,7 +192,7 @@ export const SECTEURS: Secteur[] = [
       "Suivi des commandes côté commerçant",
       "Catalogues, options et disponibilités",
     ],
-    demo: { href: "/demo/boutique", label: "Essayer la démonstration : boutique et café" },
+    demo: { href: "/demo/boutique", label: "Essayer la démonstration : restaurant" },
     realisations: [
       { label: "Flash Market", href: "/realisations/flash-market" },
       { label: "BAMA Mali", href: "/realisations/bama" },

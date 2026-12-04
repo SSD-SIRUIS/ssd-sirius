@@ -64,12 +64,10 @@ export default function Ouverture({
   debut,
   fin,
   profilInitial = "entreprise",
-  variante,
 }: {
   debut: string;
   fin: string;
   profilInitial?: IdProfil;
-  variante?: string;
 }) {
   const section = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
@@ -77,7 +75,6 @@ export default function Ouverture({
   const reduit = useReducedMotion();
   const [profil, setProfil] = useState<IdProfil>(profilInitial);
   const [demo, setDemo] = useState<IdDemo>(PROFILS.find((p) => p.id === profilInitial)!.demo);
-  const [variantes] = useState<Record<string, string | undefined>>({ [PROFILS.find((p) => p.id === profilInitial)!.demo]: variante });
 
   const choisirProfil = (p: IdProfil) => {
     setProfil(p);
@@ -183,7 +180,7 @@ export default function Ouverture({
                   ))}
                 </div>
                 <Link
-                  href={`/demo/${demo}${variantes[demo] ? `?v=${variantes[demo]}` : ""}`}
+                  href={`/demo/${demo}`}
                   aria-label="Ouvrir la démonstration en plein écran"
                   className="hidden size-10 place-items-center rounded-full bg-white/12 text-white backdrop-blur hover:bg-white/20 sm:grid"
                 >
@@ -197,7 +194,7 @@ export default function Ouverture({
             >
               <AnimatePresence mode="wait">
                 <motion.div key={demo} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
-                  <Demo id={demo} variante={variantes[demo]} />
+                  <Demo id={demo} />
                 </motion.div>
               </AnimatePresence>
             </FenetreNavigateur>

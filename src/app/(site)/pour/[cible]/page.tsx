@@ -30,7 +30,7 @@ export default async function Pour({ params }: { params: Promise<{ cible: string
   const { projets } = await chargerVitrine();
   return (
     <>
-      <Ouverture debut={c.debut} fin={c.fin} profilInitial={c.profil} variante={c.variante} />
+      <Ouverture debut={c.debut} fin={c.fin} profilInitial={c.profil} />
       <Realisations projets={projets} />
       <ContactAccueil message={message} />
     </>

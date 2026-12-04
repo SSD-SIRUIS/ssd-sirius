@@ -42,6 +42,9 @@ const nextConfig = {
       },
       // Pages remplacées lors de la refonte de décembre 2026.
       { source: "/services", destination: "/expertises", permanent: true },
+      // Démonstrations retirées (décembre 2026) : école -> pharmacie, boutique -> restaurant.
+      { source: "/pour/ecole", destination: "/pour/entreprise", permanent: true },
+      { source: "/pour/boutique", destination: "/pour/restaurant", permanent: true },
       { source: "/garanties", destination: "/a-propos", permanent: true },
     ]);
   },

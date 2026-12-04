@@ -5,7 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { Demo, DEMOS, type IdDemo } from "@/site/demos/registre";
 import FenetreNavigateur from "@/site/ui/FenetreNavigateur";
 
-export default function PleinEcran({ id, variante }: { id: IdDemo; variante?: string }) {
+export default function PleinEcran({ id }: { id: IdDemo }) {
   const d = DEMOS.find((x) => x.id === id)!;
   return (
     <section className="flex min-h-svh flex-col bg-doux pt-14">
@@ -30,7 +30,7 @@ export default function PleinEcran({ id, variante }: { id: IdDemo; variante?: st
       </div>
       <div className="conteneur flex-1 pb-6">
         <FenetreNavigateur adresse={`demo.sirius-mali.tech/${id}`} className="h-[calc(100svh-150px)] min-h-[560px]">
-          <Demo id={id} variante={variante} />
+          <Demo id={id} />
         </FenetreNavigateur>
       </div>
     </section>

@@ -26,9 +26,7 @@ const ICONES: Record<string, LucideIcon> = {
   RefreshCw, ShieldCheck, ShoppingCart, Smartphone, Sparkles, Star, Store, Users, Wallet,
 };
 // Les projets qui ont une démonstration vivante sur le site.
-const DEMO_LIEE: Record<string, { href: string; label: string }> = {
-  pharmastock: { href: "/demo/gestion", label: "Essayer la démonstration pharmacie" },
-};
+const DEMO_LIEE: Record<string, { href: string; label: string }> = {};
 const TYPES: Record<string, string> = { site: "Site web", application: "Application mobile", plateforme: "Plateforme web" };
 
 type Projet = Awaited<ReturnType<typeof getProject>> & Record<string, any>;
