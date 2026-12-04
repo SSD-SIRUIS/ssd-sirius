@@ -30,12 +30,14 @@ const ICONES: Record<string, LucideIcon> = {
 const DEMO_LIEE: Record<string, { href: string; label: string }> = {};
 const TYPES: Record<string, string> = { site: "Site web", application: "Application mobile", plateforme: "Plateforme web" };
 // Le service correspondant à chaque réalisation (maillage fiche projet → expertise).
-const SERVICE_LIE: Record<string, { href: string; label: string }> = {
-  "flash-market": { href: "/expertises/mobile", label: "Applications mobiles" },
-  bama: { href: "/expertises/mobile", label: "Applications mobiles" },
-  malilink: { href: "/expertises/plateformes", label: "Plateformes numériques & web" },
-  "picasso-resolve": { href: "/expertises/plateformes", label: "Plateformes numériques & web" },
-  "mk-auto": { href: "/expertises/plateformes", label: "Plateformes numériques & web" },
+const MOBILE = { href: "/expertises/mobile", label: "Applications mobiles" };
+const WEB = { href: "/expertises/plateformes", label: "Plateformes web" };
+const SERVICES_LIES: Record<string, { href: string; label: string }[]> = {
+  "flash-market": [MOBILE, { href: "/expertises/mobile-money", label: "Intégration Mobile Money" }],
+  bama: [{ href: "/expertises/ecommerce", label: "Création de sites e-commerce" }, MOBILE],
+  malilink: [WEB],
+  "picasso-resolve": [WEB, { href: "/expertises/integrations", label: "API et automatisation" }],
+  "mk-auto": [WEB],
 };
 
 type Projet = Awaited<ReturnType<typeof getProject>> & Record<string, any>;
@@ -80,7 +82,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
   const message = enPreparation
     ? `Bonjour SSD Sirius, le projet ${p.title} m'intéresse. J'aimerais en discuter.`
     : `Bonjour SSD Sirius, j'ai vu ${p.title} sur votre site. J'aimerais discuter d'un projet similaire pour mon activité.`;
-  const service = SERVICE_LIE[p.slug];
+  const services = SERVICES_LIES[p.slug] || [];
 
   const lignes: [string, string | undefined][] = [
     ["Type", TYPES[p.type] || "Projet"],
@@ -237,14 +239,16 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
                   </dd>
                 </div>
               )}
-              {service && (
+              {services.length > 0 && (
                 <div className="border-t border-ligne py-4">
-                  <dt className="text-[13px] font-medium text-gris">Service correspondant</dt>
-                  <dd className="mt-1">
-                    <Link href={service.href} className="lien-fleche text-[16px]">
-                      {service.label} <ArrowUpRight className="size-4" />
-                    </Link>
-                  </dd>
+                  <dt className="text-[13px] font-medium text-gris">{services.length > 1 ? "Services correspondants" : "Service correspondant"}</dt>
+                  {services.map((s) => (
+                    <dd key={s.href} className="mt-1">
+                      <Link href={s.href} className="lien-fleche text-[16px]">
+                        {s.label} <ArrowUpRight className="size-4" />
+                      </Link>
+                    </dd>
+                  ))}
                 </div>
               )}
             </dl>
@@ -393,9 +397,9 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
       )}
 
       {/* Aller plus loin : le produit, le service correspondant */}
-      {!enPreparation && (p.link_url || service) && (
+      {!enPreparation && (p.link_url || services.length > 0) && (
         <section className="bg-doux py-16" aria-label="Aller plus loin">
-          <div className="conteneur grid gap-4 md:grid-cols-2">
+          <div className={`conteneur grid gap-4 md:grid-cols-2 ${p.link_url && services.length > 1 ? "lg:grid-cols-3" : ""}`}>
             {p.link_url && (
               <a href={p.link_url} target="_blank" rel="noopener" className="group flex min-h-24 items-center justify-between gap-6 rounded-[24px] bg-white p-7 transition-shadow hover:shadow-[0_20px_40px_-24px_rgb(10_30_80/0.3)]">
                 <span>
@@ -405,15 +409,15 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
                 <ArrowUpRight className="size-5 shrink-0 text-bleu transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
             )}
-            {service && (
-              <Link href={service.href} className="group flex min-h-24 items-center justify-between gap-6 rounded-[24px] bg-white p-7 transition-shadow hover:shadow-[0_20px_40px_-24px_rgb(10_30_80/0.3)]">
+            {services.map((s) => (
+              <Link key={s.href} href={s.href} className="group flex min-h-24 items-center justify-between gap-6 rounded-[24px] bg-white p-7 transition-shadow hover:shadow-[0_20px_40px_-24px_rgb(10_30_80/0.3)]">
                 <span>
                   <span className="block text-[14px] text-gris">Le service correspondant</span>
-                  <span className="mt-1 block text-[20px] font-semibold tracking-[-0.02em]">{service.label}</span>
+                  <span className="mt-1 block text-[20px] font-semibold tracking-[-0.02em]">{s.label}</span>
                 </span>
                 <ArrowUpRight className="size-5 shrink-0 text-bleu transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </Link>
-            )}
+            ))}
           </div>
         </section>
       )}

@@ -2,7 +2,7 @@ import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import { ArrowUpRight, Mail, MapPin, Phone, Video } from "lucide-react";
 import { getSettings } from "@/lib/content";
-import { CONTACT, MEETING } from "@/data/site";
+import { CONTACT, LEGAL, MEETING } from "@/data/site";
 import Apparition from "@/site/ui/Apparition";
 import { lienWhatsapp, telLien } from "@/site/ui/liens";
 import { DELAI_REPONSE } from "@/site/contenu";
@@ -108,6 +108,30 @@ export default async function PageContact() {
           <Apparition delai={0.1} className="lg:pt-24">
             <p className="mb-4 text-[15px] font-medium text-gris">Vous préférez écrire ?</p>
             <FormulaireContact />
+          </Apparition>
+        </div>
+      </section>
+
+      {/* SEO local : où nous sommes, où nous intervenons */}
+      <section className="bg-doux py-24" aria-labelledby="zones">
+        <div className="conteneur grid gap-14 lg:grid-cols-12">
+          <Apparition className="lg:col-span-5">
+            <h2 id="zones" className="titre-moyen">Bamako et zones desservies</h2>
+            <p className="mt-4 text-[17px] leading-[1.6] text-gris">{LEGAL.address}</p>
+          </Apparition>
+          <Apparition delai={0.06} className="lg:col-span-7">
+            <ul className="grid gap-8 sm:grid-cols-3">
+              {[
+                { titre: "Bamako", texte: "Notre équipe est à Niamakoro. Nous pouvons vous rencontrer pour cadrer le projet et former vos équipes." },
+                { titre: "Tout le Mali", texte: "Les échanges se font par visio, téléphone et WhatsApp, avec des démonstrations en ligne à chaque étape." },
+                { titre: "Afrique de l'Ouest et France", texte: "Nous accompagnons à distance les organisations du Sénégal, de Côte d'Ivoire, de Guinée, du Burkina Faso et du Niger, ainsi que depuis Paris." },
+              ].map((z) => (
+                <li key={z.titre} className="border-t border-ligne pt-5">
+                  <h3 className="text-[19px] font-semibold tracking-[-0.02em]">{z.titre}</h3>
+                  <p className="mt-2 text-[16px] leading-[1.6] text-gris">{z.texte}</p>
+                </li>
+              ))}
+            </ul>
           </Apparition>
         </div>
       </section>

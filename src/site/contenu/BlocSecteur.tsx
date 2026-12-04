@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowUpRight, Check, Play } from "lucide-react";
-import { OBJETS_SECTEUR, type Secteur } from "./index";
+import { EXPERTISES, OBJETS_SECTEUR, type Secteur } from "./index";
 import { Composition3D } from "../ui/Objets3D";
 import Apparition from "../ui/Apparition";
 
@@ -64,6 +64,18 @@ export default function BlocSecteur({ s, i, detail = false }: { s: Secteur; i: n
             ))}
           </p>
         )}
+        <p className="mt-2 text-[15px] text-gris">
+          Nos services pour ce secteur :{" "}
+          {s.services.map((id, j) => {
+            const e = EXPERTISES.find((x) => x.id === id)!;
+            return (
+              <span key={id}>
+                {j > 0 && ", "}
+                <Link href={`/expertises/${id}`} className="font-medium text-encre underline-offset-4 hover:text-bleu hover:underline">{e.court}</Link>
+              </span>
+            );
+          })}
+        </p>
       </Apparition>
     </article>
   );

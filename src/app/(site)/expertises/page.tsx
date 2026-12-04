@@ -2,8 +2,8 @@ import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
-import { EXPERTISES, SCENES_EXPERTISE } from "@/site/contenu";
-import { Scene3D } from "@/site/ui/Objets3D";
+import { EXPERTISES } from "@/site/contenu";
+import VisuelExpertise from "@/site/ui/VisuelExpertise";
 import EnTetePage from "@/site/ui/EnTetePage";
 import Apparition from "@/site/ui/Apparition";
 import SavoirFaire from "@/site/accueil/SavoirFaire";
@@ -21,8 +21,8 @@ export default function PageExpertises() {
     <>
       <EnTetePage
         surtitre="Expertises"
-        titre={<>Quatre domaines. <span className="accent-serif text-bleu">Une</span> exigence.</>}
-        chapeau="Nous concevons et développons les systèmes dont une organisation a besoin pour fonctionner : du portail public à l'outil du comptoir, en passant par l'application mobile et les échanges entre logiciels."
+        titre={<>Six services. <span className="accent-serif text-bleu">Une</span> exigence.</>}
+        chapeau="Applications mobiles, plateformes web, logiciels de gestion, API et automatisation, sites e-commerce et intégration Mobile Money : nous concevons et développons les outils dont votre entreprise a besoin."
       />
       <section className="bg-white pb-24">
         <div className="conteneur">
@@ -30,7 +30,7 @@ export default function PageExpertises() {
             <article key={e.id} id={e.id} className="grid scroll-mt-24 gap-10 border-t border-ligne py-14 md:py-20 lg:grid-cols-12 lg:gap-16">
               <Apparition className={`lg:col-span-5 ${i % 2 ? "lg:order-2" : ""}`}>
                 <div className="group rounded-[28px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] p-8">
-                  <Scene3D id={e.id} alt={SCENES_EXPERTISE[e.id]} className="mx-auto max-w-md" />
+                  <VisuelExpertise e={e} className="mx-auto max-w-md" />
                 </div>
               </Apparition>
               <Apparition delai={0.08} className={`lg:col-span-7 ${i % 2 ? "lg:order-1" : ""}`}>
@@ -43,7 +43,7 @@ export default function PageExpertises() {
                   ))}
                 </ul>
                 <Link href={`/expertises/${e.id}`} className="lien-fleche mt-8 text-[17px]">
-                  L&apos;expertise en détail <ArrowUpRight className="size-4" />
+                  Le service en détail <ArrowUpRight className="size-4" />
                 </Link>
               </Apparition>
             </article>

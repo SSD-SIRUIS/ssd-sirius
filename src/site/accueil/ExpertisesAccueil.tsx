@@ -6,6 +6,8 @@ import Apparition from "../ui/Apparition";
 
 // Section 02 — Les quatre pôles, en grille asymétrique.
 const DISPOSITION = ["lg:col-span-7", "lg:col-span-5", "lg:col-span-5", "lg:col-span-7"];
+const PRINCIPALES = EXPERTISES.filter((e) => e.principal);
+const SPECIALISEES = EXPERTISES.filter((e) => !e.principal);
 
 export default function ExpertisesAccueil() {
   return (
@@ -19,11 +21,11 @@ export default function ExpertisesAccueil() {
             </h2>
           </div>
           <p className="chapeau max-w-xl">
-            Quatre domaines, une même exigence : comprendre le fonctionnement réel d&apos;une organisation, puis construire l&apos;outil qui le sert.
+            Quatre domaines et deux services spécialisés, une même exigence : comprendre le fonctionnement réel d&apos;une organisation, puis construire l&apos;outil qui le sert.
           </p>
         </Apparition>
         <ul className="mt-16 grid gap-4 lg:grid-cols-12">
-          {EXPERTISES.map((e, i) => (
+          {PRINCIPALES.map((e, i) => (
             <Apparition as="li" key={e.id} delai={(i % 2) * 0.08} className={DISPOSITION[i]}>
               <Link href={`/expertises/${e.id}`} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgb(10_92_255/0.35)]">
                 <div className="relative flex h-60 items-center justify-center bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] px-8 py-6 md:h-72">
@@ -41,6 +43,18 @@ export default function ExpertisesAccueil() {
             </Apparition>
           ))}
         </ul>
+        {/* Les services spécialisés : une ligne, pas une carte de plus */}
+        <Apparition className="mt-4 grid gap-4 md:grid-cols-2">
+          {SPECIALISEES.map((e) => (
+            <Link key={e.id} href={`/expertises/${e.id}`} className="group flex min-h-20 items-center justify-between gap-6 rounded-[22px] bg-white px-7 py-5 transition-shadow duration-500 hover:shadow-[0_20px_40px_-24px_rgb(10_92_255/0.35)]">
+              <span>
+                <span className="chiffres text-[13px] font-semibold text-bleu">{e.numero}</span>
+                <span className="mt-0.5 block text-[19px] font-semibold tracking-[-0.02em]">{e.titre}</span>
+              </span>
+              <ArrowUpRight className="size-5 shrink-0 text-bleu transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </Link>
+          ))}
+        </Apparition>
       </div>
     </section>
   );
