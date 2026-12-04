@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowUpRight, Check, ChevronLeft, Play } from "lucide-react";
-import { EXPERTISES } from "@/site/contenu";
-import Diagramme from "@/site/contenu/Diagramme";
+import { EXPERTISES, OBJETS_EXPERTISE } from "@/site/contenu";
+import { Composition3D } from "@/site/ui/Objets3D";
 import Apparition from "@/site/ui/Apparition";
 import ContactAccueil from "@/site/accueil/ContactAccueil";
 
@@ -38,8 +38,8 @@ export default async function PageExpertise({ params }: { params: Promise<{ id: 
             <p className="chapeau mt-6 max-w-2xl">{e.impact}</p>
           </Apparition>
           <Apparition delai={0.1} className="lg:col-span-5">
-            <div className="rounded-[32px] bg-[linear-gradient(160deg,#fbfcff,#eef3ff)] p-8">
-              <Diagramme id={e.id} className="mx-auto h-64 w-full" />
+            <div className="group rounded-[32px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] p-8">
+              <Composition3D objets={OBJETS_EXPERTISE[e.id]} className="mx-auto max-w-md" />
             </div>
           </Apparition>
         </div>

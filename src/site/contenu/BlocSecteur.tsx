@@ -1,10 +1,8 @@
 import Link from "next/link";
 import { ArrowUpRight, Check, Play } from "lucide-react";
-import type { IdExpertise, Secteur } from "./index";
-import Diagramme from "./Diagramme";
+import { OBJETS_SECTEUR, type Secteur } from "./index";
+import { Composition3D } from "../ui/Objets3D";
 import Apparition from "../ui/Apparition";
-
-const VISUEL: Record<Secteur["id"], IdExpertise> = { institutions: "plateformes", ong: "integrations", entreprises: "logiciels", commerce: "mobile" };
 
 // Un secteur : ses enjeux, ce que nous pouvons construire, et de quoi le vérifier.
 export default function BlocSecteur({ s, i, detail = false }: { s: Secteur; i: number; detail?: boolean }) {
@@ -16,8 +14,8 @@ export default function BlocSecteur({ s, i, detail = false }: { s: Secteur; i: n
         <h3 className="mt-2 text-[clamp(28px,3.2vw,44px)] font-semibold leading-[1.05] tracking-[-0.035em]">{s.titre}</h3>
         <p className="mt-2 text-[15px] text-gris">{s.pour}</p>
         <p className="mt-6 text-[20px] leading-snug tracking-[-0.015em]">{s.accroche}</p>
-        <div className="mt-8 rounded-[24px] bg-[linear-gradient(160deg,#fbfcff,#eef3ff)] p-6">
-          <Diagramme id={VISUEL[s.id]} className="mx-auto h-44 w-full max-w-xs" />
+        <div className="group mt-8 rounded-[24px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] px-6 py-4">
+          <Composition3D objets={OBJETS_SECTEUR[s.id]} className="mx-auto max-w-[300px]" />
         </div>
       </Apparition>
       <Apparition delai={0.08} className={`lg:col-span-7 ${inverse ? "lg:order-1" : ""}`}>

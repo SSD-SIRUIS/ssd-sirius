@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight, Check } from "lucide-react";
-import { EXPERTISES } from "@/site/contenu";
-import Diagramme from "@/site/contenu/Diagramme";
+import { EXPERTISES, OBJETS_EXPERTISE } from "@/site/contenu";
+import { Composition3D } from "@/site/ui/Objets3D";
 import EnTetePage from "@/site/ui/EnTetePage";
 import Apparition from "@/site/ui/Apparition";
 import SavoirFaire from "@/site/accueil/SavoirFaire";
@@ -27,8 +27,8 @@ export default function PageExpertises() {
           {EXPERTISES.map((e, i) => (
             <article key={e.id} id={e.id} className="grid scroll-mt-24 gap-10 border-t border-ligne py-14 md:py-20 lg:grid-cols-12 lg:gap-16">
               <Apparition className={`lg:col-span-5 ${i % 2 ? "lg:order-2" : ""}`}>
-                <div className="rounded-[28px] bg-[linear-gradient(160deg,#fbfcff,#eef3ff)] p-8">
-                  <Diagramme id={e.id} className="mx-auto h-56 w-full max-w-sm" />
+                <div className="group rounded-[28px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] p-8">
+                  <Composition3D objets={OBJETS_EXPERTISE[e.id]} className="mx-auto max-w-sm" />
                 </div>
               </Apparition>
               <Apparition delai={0.08} className={`lg:col-span-7 ${i % 2 ? "lg:order-1" : ""}`}>

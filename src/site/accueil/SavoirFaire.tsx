@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, Laptop, Lock, LockOpen, Smartphone, Tablet, Wifi, WifiOff } from "lucide-react";
+import { Check, Lock, LockOpen } from "lucide-react";
+import { Objet3D } from "../ui/Objets3D";
 import Apparition from "../ui/Apparition";
 
 // Le savoir-faire, montré plutôt que raconté : chaque case est une petite scène vivante.
@@ -110,14 +111,11 @@ function SceneHorsLigne() {
   return (
     <div ref={ref} className="flex flex-col items-center">
       <motion.div
-        animate={{ backgroundColor: enLigne ? "#e7f7ee" : "#fdeceb", color: enLigne ? "#12a150" : "#e5484d" }}
-        className="grid size-20 place-items-center rounded-full"
+        animate={{ filter: enLigne ? "grayscale(0) opacity(1)" : "grayscale(1) opacity(0.45)", scale: enLigne ? 1 : 0.9 }}
+        transition={{ type: "spring", stiffness: 260, damping: 20 }}
+        className="w-28"
       >
-        <AnimatePresence mode="wait">
-          <motion.span key={String(enLigne)} initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }}>
-            {enLigne ? <Wifi className="size-8" /> : <WifiOff className="size-8" />}
-          </motion.span>
-        </AnimatePresence>
+        <Objet3D nom="wifi" taille={112} className="h-auto w-full" />
       </motion.div>
       <AnimatePresence mode="wait">
         <motion.p key={enLigne ? "ok" : `att-${enAttente}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} className="mt-5 flex items-center gap-1.5 text-[15px] font-medium">
@@ -194,15 +192,15 @@ function SceneJournal() {
 function SceneEcrans() {
   const [ref, i] = useBoucle(3, 1500);
   const items = [
-    { Icone: Smartphone, label: "Téléphone" },
-    { Icone: Tablet, label: "Tablette" },
-    { Icone: Laptop, label: "Ordinateur" },
+    { nom: "telephone-portable" as const, label: "Téléphone", taille: "w-14", forme: "" },
+    { nom: "telephone-portable" as const, label: "Tablette", taille: "w-20", forme: "scale-x-[1.45]" },
+    { nom: "ordinateur" as const, label: "Ordinateur", taille: "w-28", forme: "" },
   ];
   return (
     <div ref={ref} className="flex items-end gap-5">
-      {items.map(({ Icone, label }, k) => (
-        <motion.div key={label} animate={{ y: i === k ? -10 : 0, color: i === k ? "#0a5cff" : "#a1a1a6" }} transition={{ type: "spring", stiffness: 300, damping: 18 }} className="flex flex-col items-center gap-2">
-          <Icone className={k === 0 ? "size-10" : k === 1 ? "size-14" : "size-16"} strokeWidth={1.3} />
+      {items.map(({ nom, label, taille, forme }, k) => (
+        <motion.div key={label} animate={{ y: i === k ? -10 : 0, color: i === k ? "#0a5cff" : "#a1a1a6", opacity: i === k ? 1 : 0.55 }} transition={{ type: "spring", stiffness: 300, damping: 18 }} className="flex flex-col items-center gap-2">
+          <div className={taille}><Objet3D nom={nom} taille={112} className={`h-auto w-full ${forme}`} /></div>
           <span className="text-[12px] font-medium">{label}</span>
         </motion.div>
       ))}

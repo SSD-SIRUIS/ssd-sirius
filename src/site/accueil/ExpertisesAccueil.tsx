@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
-import { EXPERTISES } from "../contenu";
-import Diagramme from "../contenu/Diagramme";
+import { EXPERTISES, OBJETS_EXPERTISE } from "../contenu";
+import { Composition3D } from "../ui/Objets3D";
 import Apparition from "../ui/Apparition";
 
 // Section 02 — Les quatre pôles, en grille asymétrique.
@@ -26,8 +26,8 @@ export default function ExpertisesAccueil() {
           {EXPERTISES.map((e, i) => (
             <Apparition as="li" key={e.id} delai={(i % 2) * 0.08} className={DISPOSITION[i]}>
               <Link href={`/expertises/${e.id}`} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-white transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgb(10_92_255/0.35)]">
-                <div className="relative flex h-56 items-center justify-center bg-[linear-gradient(160deg,#fbfcff,#eef3ff)] px-8 md:h-64">
-                  <Diagramme id={e.id} className="h-full max-h-52 w-full max-w-sm" />
+                <div className="relative flex h-60 items-center justify-center bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] px-8 py-4 md:h-72">
+                  <Composition3D objets={OBJETS_EXPERTISE[e.id]} className="h-full max-w-[380px]" />
                 </div>
                 <div className="flex flex-1 flex-col p-7 md:p-8">
                   <p className="chiffres text-[13px] font-semibold text-bleu">{e.numero}</p>

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Compass, LifeBuoy, PenTool, ShieldCheck } from "lucide-react";
 import { LEGAL, TEAM } from "@/data/site";
 import EnTetePage from "@/site/ui/EnTetePage";
 import Apparition from "@/site/ui/Apparition";
+import { Objet3D } from "@/site/ui/Objets3D";
 import Region from "@/site/accueil/Region";
 import ContactAccueil from "@/site/accueil/ContactAccueil";
 
@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 };
 
 const PRINCIPES = [
-  { Icone: Compass, titre: "Partir du terrain", texte: "Comprendre comment votre organisation travaille vraiment, avant d'écrire la moindre ligne de code." },
-  { Icone: PenTool, titre: "Faire simple", texte: "Un outil se juge à la première utilisation : des écrans clairs, des gestes évidents, rien de caché." },
-  { Icone: ShieldCheck, titre: "Construire solide", texte: "Accès contrôlés côté serveur, sauvegardes, environnements séparés : la fiabilité se construit dès le départ." },
-  { Icone: LifeBuoy, titre: "Rester après", texte: "La mise en ligne n'est pas la fin. Nous formons vos équipes et faisons évoluer l'outil avec vous." },
+  { objet: "boussole" as const, titre: "Partir du terrain", texte: "Comprendre comment votre organisation travaille vraiment, avant d'écrire la moindre ligne de code." },
+  { objet: "crayon" as const, titre: "Faire simple", texte: "Un outil se juge à la première utilisation : des écrans clairs, des gestes évidents, rien de caché." },
+  { objet: "bouclier" as const, titre: "Construire solide", texte: "Accès contrôlés côté serveur, sauvegardes, environnements séparés : la fiabilité se construit dès le départ." },
+  { objet: "outils" as const, titre: "Rester après", texte: "La mise en ligne n'est pas la fin. Nous formons vos équipes et faisons évoluer l'outil avec vous." },
 ];
 
 export default function PageAPropos() {
@@ -54,12 +54,10 @@ export default function PageAPropos() {
             <h2 className="titre-section mt-3 max-w-3xl">Ce qui guide chaque projet.</h2>
           </Apparition>
           <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PRINCIPES.map(({ Icone, titre, texte }, i) => (
+            {PRINCIPES.map(({ objet, titre, texte }, i) => (
               <Apparition as="li" key={titre} delai={i * 0.06} className="rounded-[24px] bg-white p-7">
-                <span className="grid size-11 place-items-center rounded-2xl bg-bleu-pale text-bleu">
-                  <Icone className="size-5" aria-hidden />
-                </span>
-                <h3 className="mt-5 text-[20px] font-semibold tracking-[-0.02em]">{titre}</h3>
+                <Objet3D nom={objet} taille={96} className="-ml-2 -mt-2 size-24" />
+                <h3 className="mt-3 text-[20px] font-semibold tracking-[-0.02em]">{titre}</h3>
                 <p className="mt-2 text-[16px] leading-relaxed text-gris">{texte}</p>
               </Apparition>
             ))}

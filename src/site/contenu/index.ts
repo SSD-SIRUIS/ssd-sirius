@@ -2,6 +2,7 @@
 // Une seule source pour l'accueil et les pages dédiées. Rien ici ne doit
 // affirmer une référence, un chiffre ou une certification non vérifiés.
 
+import type { NomObjet } from "../ui/Objets3D";
 export type IdExpertise = "plateformes" | "mobile" | "logiciels" | "integrations";
 export type IdSecteur = "institutions" | "ong" | "entreprises" | "commerce";
 
@@ -222,3 +223,17 @@ export const GARANTIES = [
 ];
 
 export const BESOINS = ["Plateforme web", "Application mobile", "Logiciel métier", "E-commerce", "Intégration ou automatisation", "Autre"];
+
+// Visuels 3D : un objet principal, puis deux satellites (voir ui/Objets3D).
+export const OBJETS_EXPERTISE: Record<IdExpertise, [NomObjet, NomObjet, NomObjet]> = {
+  plateformes: ["ordinateur", "dossier", "graphique"],
+  mobile: ["telephone-portable", "cloche", "discussion"],
+  logiciels: ["reglages", "calendrier", "calculatrice"],
+  integrations: ["puzzle", "lien", "cube"],
+};
+export const OBJETS_SECTEUR: Record<IdSecteur, [NomObjet, NomObjet, NomObjet]> = {
+  institutions: ["bouclier", "dossier", "fichier-texte"],
+  ong: ["epingle-carte", "carnet", "graphique"],
+  entreprises: ["valise", "calendrier", "calculatrice"],
+  commerce: ["sac", "portefeuille", "carte-bancaire"],
+};
