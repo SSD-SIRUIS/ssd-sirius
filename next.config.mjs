@@ -15,8 +15,14 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   redirects() {
-    // Les anciennes fiches ont été remplacées par les projets sectoriels.
+    // Anciennes fiches et projets sectoriels non livrés : retirés du site public.
     return [
+      "impot-mali",
+      "pharmastock",
+      "ai-for-cloud",
+      "agricollect",
+      "transittrack",
+      "sirasecure",
       "concept-gestion-stocks",
       "concept-suivi-clients-devis",
       "concept-reservation-rendez-vous",
@@ -27,8 +33,15 @@ const nextConfig = {
       destination: "/realisations",
       permanent: true,
     })).concat([
-      // Pages fusionnées dans l'accueil lors de la refonte de décembre 2026.
-      { source: "/services", destination: "/#demos", permanent: true },
+      // Un seul domaine : www renvoie vers le domaine nu.
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.sirius-mali.tech" }],
+        destination: "https://sirius-mali.tech/:path*",
+        permanent: true,
+      },
+      // Pages remplacées lors de la refonte de décembre 2026.
+      { source: "/services", destination: "/expertises", permanent: true },
       { source: "/garanties", destination: "/a-propos", permanent: true },
     ]);
   },

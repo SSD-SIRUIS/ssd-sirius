@@ -1,28 +1,30 @@
-import { chargerVitrine } from "../realisations/vitrine";
-import Ouverture from "./Ouverture";
-import PhraseDefilante from "./PhraseDefilante";
-import PreuveFlash from "./PreuveFlash";
-import QrFlash from "./QrFlash";
-import SavoirFaire from "./SavoirFaire";
-import Region from "./Region";
+import HeroStudio from "./HeroStudio";
+import ExpertisesAccueil from "./ExpertisesAccueil";
+import FilmComplexite from "../films/FilmComplexite";
+import SecteursAccueil from "./SecteursAccueil";
 import Realisations from "./Realisations";
-import Equipe from "./Equipe";
-import Echange from "./Echange";
-import type { IdProfil } from "./profils";
+import FilmMobile from "../films/FilmMobile";
+import MethodeAccueil from "./MethodeAccueil";
+import AproposAccueil from "./AproposAccueil";
+import ContactAccueil from "./ContactAccueil";
+import { chargerVitrine } from "../realisations/vitrine";
 
-export default async function PageAccueil({ debut, fin, profil, variante, message }: { debut: string; fin: string; profil?: IdProfil; variante?: string; message?: string }) {
-  const { projets, secteurs } = await chargerVitrine();
-
+// L'accueil suit le storyboard du cahier des charges (§4) :
+// identité → capacités → preuve institutionnelle → secteurs → réalisations
+// → écosystème mobile → méthode → équipe → contact.
+export default async function PageAccueil() {
+  const { projets } = await chargerVitrine();
   return (
     <>
-      <Ouverture debut={debut} fin={fin} profilInitial={profil} variante={variante} />
-      <PhraseDefilante texte="Nous ne vendons pas des sites. Nous construisons des outils qui travaillent pour vous, chaque jour." accent={["outils", "travaillent"]} />
-      <PreuveFlash qr={<QrFlash />} />
-      <SavoirFaire />
-      <Region />
-      <Realisations projets={projets} secteurs={secteurs} />
-      <Equipe />
-      <Echange message={message} />
+      <HeroStudio />
+      <ExpertisesAccueil />
+      <FilmComplexite />
+      <SecteursAccueil />
+      <Realisations projets={projets} />
+      <FilmMobile />
+      <MethodeAccueil />
+      <AproposAccueil />
+      <ContactAccueil />
     </>
   );
 }

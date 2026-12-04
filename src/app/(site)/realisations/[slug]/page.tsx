@@ -7,16 +7,16 @@ import {
   MapPin, MessageCircle, PenTool, RefreshCw, ShieldCheck, ShoppingCart, Smartphone, Sparkles, Star, Store, Users, Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { getProject, getProjectSlugs } from "@/lib/content";
+import { getProject } from "@/lib/content";
 import { getPortfolioLabel, getProjectStage } from "@/lib/portfolio";
 import { SITE } from "@/data/site";
 import Apparition from "@/site/ui/Apparition";
 import FenetreNavigateur from "@/site/ui/FenetreNavigateur";
 import { LogoApple, LogoPlay } from "@/site/ui/LogosStores";
 import { lienWhatsapp } from "@/site/ui/liens";
-import Echange from "@/site/accueil/Echange";
+import ContactAccueil from "@/site/accueil/ContactAccueil";
 import Galerie, { type ImageGalerie } from "@/site/realisations/Galerie";
-import { VITRINE } from "@/site/realisations/vitrine";
+import { VITRINE, chargerVitrine } from "@/site/realisations/vitrine";
 
 export const revalidate = 300;
 export const dynamicParams = true;
@@ -35,7 +35,8 @@ type Projet = Awaited<ReturnType<typeof getProject>> & Record<string, any>;
 
 export async function generateStaticParams() {
   try {
-    return (await getProjectSlugs()).map((slug) => ({ slug }));
+    const { projets } = await chargerVitrine();
+    return projets.map((p) => ({ slug: p.slug }));
   } catch {
     return [];
   }
@@ -46,7 +47,7 @@ const imagePartage = (p: Projet) => p.cover_url || p.card_image || p.screens?.fi
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = (await getProject(slug)) as Projet | null;
-  if (!p) return { title: "Réalisation introuvable", robots: { index: false } };
+  if (!p || getProjectStage(p)) return { title: "Réalisation introuvable", robots: { index: false } };
   const image = imagePartage(p);
   const description = p.summary || p.solution?.slice(0, 155);
   return {
@@ -68,7 +69,8 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function FicheProjet({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = (await getProject(slug)) as Projet | null;
-  if (!p) notFound();
+  // Seules les réalisations livrées sont publiques (cahier des charges §5).
+  if (!p || getProjectStage(p)) notFound();
 
   const etape = getProjectStage(p);
   const enPreparation = Boolean(etape);
@@ -343,7 +345,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
         </section>
       )}
 
-      <Echange message={message} />
+      <ContactAccueil message={message} titre="Un projet de ce type ?" />
     </>
   );
 }

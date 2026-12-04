@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Marque } from "./Marque";
-import { NAVIGATION, lienWhatsapp } from "./liens";
+import { CTA_PRINCIPAL, NAVIGATION } from "./liens";
 
 export default function Barre() {
   const chemin = usePathname();
@@ -50,14 +50,15 @@ export default function Barre() {
           <Link href="/" aria-label="SSD Sirius, accueil" className="flex min-h-11 items-center">
             <Marque />
           </Link>
-          <ul className="hidden items-center gap-1 md:flex">
+          <ul className="hidden items-center gap-0.5 lg:flex">
             {NAVIGATION.map((l) => {
-              const actif = l.href !== "/#demos" && chemin.startsWith(l.href);
+              const actif = chemin.startsWith(l.href);
               return (
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className={`rounded-full px-4 py-2 text-[14px] transition-colors ${
+                    aria-current={actif ? "page" : undefined}
+                    className={`rounded-full px-3 py-2 text-[14px] transition-colors lg:px-4 ${
                       actif ? "text-encre" : "text-encre/70 hover:text-encre"
                     }`}
                   >
@@ -68,12 +69,13 @@ export default function Barre() {
             })}
           </ul>
           <div className="flex items-center gap-2">
-            <a href={lienWhatsapp()} target="_blank" rel="noopener" className="bouton bouton-bleu !min-h-9 !px-4 !text-[14px]">
-              Discuter
-            </a>
+            <Link href={CTA_PRINCIPAL.href} className="bouton bouton-bleu !min-h-9 !px-4 !text-[14px]">
+              <span className="hidden sm:inline">{CTA_PRINCIPAL.label}</span>
+              <span className="sm:hidden">Contact</span>
+            </Link>
             <button
               type="button"
-              className="grid size-11 place-items-center rounded-full md:hidden"
+              className="grid size-11 place-items-center rounded-full lg:hidden"
               aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
               aria-expanded={ouvert}
               onClick={() => setOuvert((v) => !v)}
@@ -96,7 +98,7 @@ export default function Barre() {
               animate={{ opacity: 1, height: "100svh" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.45, ease: [0.32, 0.72, 0, 1] }}
-              className="overflow-hidden bg-white/95 backdrop-blur-2xl md:hidden"
+              className="overflow-hidden bg-white/95 backdrop-blur-2xl lg:hidden"
             >
               <ul className="conteneur pt-6">
                 {[{ href: "/", label: "Accueil" }, ...NAVIGATION].map((l, i) => (
@@ -106,7 +108,7 @@ export default function Barre() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.05 + i * 0.04, duration: 0.4 }}
                   >
-                    <Link href={l.href} className="block py-3 text-[30px] font-semibold tracking-[-0.03em]">
+                    <Link href={l.href} onClick={() => setOuvert(false)} className="block py-2.5 text-[28px] font-semibold tracking-[-0.03em]">
                       {l.label}
                     </Link>
                   </motion.li>

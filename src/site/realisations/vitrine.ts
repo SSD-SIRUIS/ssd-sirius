@@ -2,7 +2,9 @@
 // une phrase courte et un visuel réel pour chaque produit en ligne.
 import { getProjects } from "@/lib/content";
 import { getPortfolioLabel, isUndeliveredProject } from "@/lib/portfolio";
-import type { CarteProjet, ProjetSecteur } from "../accueil/Realisations";
+
+export { isUndeliveredProject };
+import type { CarteProjet } from "../accueil/Realisations";
 
 export const VITRINE: Record<string, { phrase: string; visuel: CarteProjet["visuel"] }> = {
   "flash-market": {
@@ -10,7 +12,7 @@ export const VITRINE: Record<string, { phrase: string; visuel: CarteProjet["visu
     visuel: { type: "telephone", src: "/realisations/flash-market/05-accueil.jpg", fond: "linear-gradient(160deg,#e9f7ef 0%,#cfeedd 100%)" },
   },
   malilink: {
-    phrase: "La plateforme d'emploi qui relie candidats, employeurs et diaspora.",
+    phrase: "Une plateforme à l'échelle nationale qui met en relation fondateurs et chercheurs d'emploi.",
     visuel: { type: "ecran", src: "/realisations/malilink/01-accueil.jpg", fond: "linear-gradient(160deg,#eef3ff 0%,#dfe8ff 100%)" },
   },
   bama: {
@@ -26,9 +28,11 @@ export const VITRINE: Record<string, { phrase: string; visuel: CarteProjet["visu
     visuel: { type: "image", src: "/realisations/mk-auto/hero-car-bg.png" },
   },
 };
-export const ORDRE = ["flash-market", "malilink", "bama", "picasso-resolve", "mk-auto"];
+export const ORDRE = ["malilink", "flash-market", "bama", "picasso-resolve", "mk-auto"];
 
-export async function chargerVitrine(): Promise<{ projets: CarteProjet[]; secteurs: ProjetSecteur[] }> {
+// Seuls les produits livrés et publiables apparaissent sur le site public
+// (décision du 04/12/2026, cahier des charges §5) : aucun projet à l'étude.
+export async function chargerVitrine(): Promise<{ projets: CarteProjet[] }> {
   const tous = await getProjects();
   const enLigne = tous.filter((p) => !isUndeliveredProject(p));
   const ordonnes = [...ORDRE.map((s) => enLigne.find((p) => p.slug === s)).filter(Boolean), ...enLigne.filter((p) => !ORDRE.includes(p.slug))];
@@ -44,8 +48,5 @@ export async function chargerVitrine(): Promise<{ projets: CarteProjet[]; secteu
       visuel: v?.visuel || { type: "image", src: p.cover_url || p.card_image || "/realisations/flash-market/05-accueil.jpg" },
     };
   });
-  const secteurs: ProjetSecteur[] = tous
-    .filter((p) => isUndeliveredProject(p))
-    .map((p) => ({ slug: p.slug, titre: p.title, categorie: p.category, etat: getPortfolioLabel(p), resume: p.headline || p.summary }));
-  return { projets, secteurs };
+  return { projets };
 }

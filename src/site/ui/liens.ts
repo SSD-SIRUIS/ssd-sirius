@@ -9,8 +9,12 @@ export const lienVisio = MEETING.bookingUrl;
 export const telLien = (numero: string) => `tel:${numero.replace(/\s/g, "")}`;
 
 export const NAVIGATION = [
-  { href: "/#demos", label: "Démonstrations" },
+  { href: "/expertises", label: "Expertises" },
+  { href: "/secteurs", label: "Secteurs" },
   { href: "/realisations", label: "Réalisations" },
-  { href: "/a-propos", label: "Nous" },
+  { href: "/approche", label: "Approche" },
+  { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },
 ];
+
+export const CTA_PRINCIPAL = { href: "/contact", label: "Parler de votre projet" };

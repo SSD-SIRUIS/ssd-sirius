@@ -1,4 +1,5 @@
-import { getProjectSlugs } from "@/lib/content";
+import { chargerVitrine } from "@/site/realisations/vitrine";
+import { EXPERTISES } from "@/site/contenu";
 import { SITE } from "@/data/site";
 import { CIBLES } from "@/site/accueil/profils";
 
@@ -6,7 +7,7 @@ export default async function sitemap() {
   const base = SITE.url.replace(/\/$/, "");
   const now = new Date();
 
-  const routes = ["", "/realisations", "/a-propos", "/contact", "/demo/gestion", "/demo/boutique", "/demo/institution", ...CIBLES.map((c) => `/pour/${c.slug}`), "/mentions-legales"].map(
+  const routes = ["", "/expertises", ...EXPERTISES.map((e) => `/expertises/${e.id}`), "/secteurs", "/realisations", "/approche", "/a-propos", "/contact", "/demo/gestion", "/demo/boutique", "/demo/institution", ...CIBLES.map((c) => `/pour/${c.slug}`), "/mentions-legales"].map(
     (path) => ({
       url: `${base}${path}`,
       lastModified: now,
@@ -17,8 +18,9 @@ export default async function sitemap() {
 
   let projectRoutes = [];
   try {
-    const slugs = await getProjectSlugs();
-    projectRoutes = slugs.map((slug) => ({
+    // Seules les réalisations livrées sont publiques.
+    const { projets } = await chargerVitrine();
+    projectRoutes = projets.map(({ slug }) => ({
       url: `${base}/realisations/${slug}`,
       lastModified: now,
       changeFrequency: "monthly",

@@ -8,7 +8,7 @@ export const SITE = {
   promise:
     "Du besoin à la mise en production : logiciels métier, applications mobiles, plateformes web et intégrations sur mesure.",
   description:
-    "SSD Sirius Solutions Digitales conçoit et développe des logiciels métier, des applications mobiles, des plateformes web et des automatisations sur mesure pour les entreprises et les institutions d'Afrique de l'Ouest.",
+    "SSD Sirius Solutions Digitales est un studio d'ingénierie numérique basé à Bamako. Nous concevons et développons des plateformes web, des applications mobiles et des logiciels métier pour les institutions, les ONG et les entreprises d'Afrique de l'Ouest.",
   // Domaine public officiel. Surchargeable via NEXT_PUBLIC_SITE_URL au build.
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://sirius-mali.tech",
   locale: "fr_FR",

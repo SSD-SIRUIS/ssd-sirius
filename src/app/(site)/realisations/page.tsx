@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { SITE } from "@/data/site";
 import EnTetePage from "@/site/ui/EnTetePage";
 import Realisations from "@/site/accueil/Realisations";
-import Echange from "@/site/accueil/Echange";
+import ContactAccueil from "@/site/accueil/ContactAccueil";
 import Apparition from "@/site/ui/Apparition";
 import { chargerVitrine } from "@/site/realisations/vitrine";
 
@@ -10,41 +10,41 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Réalisations",
-  description: "Applications, plateformes et outils conçus par SSD Sirius : en ligne et vérifiables, puis les solutions sectorielles en préparation, avec leur état réel.",
+  description: "Plateformes web, applications mobiles et SaaS conçus et développés par SSD Sirius : MaliLink, Flash Market, BAMA Mali, Picasso Resolve, MK Auto.",
   alternates: { canonical: "/realisations" },
   openGraph: { title: "Réalisations — SSD Sirius", url: "/realisations", siteName: SITE.legalName, locale: SITE.locale },
 };
 
 export default async function PageRealisations() {
-  const { projets, secteurs } = await chargerVitrine();
+  const { projets } = await chargerVitrine();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "Réalisations SSD Sirius",
-    itemListElement: [...projets, ...secteurs].map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE.url}/realisations/${p.slug}`, name: p.titre })),
+    itemListElement: projets.map((p, i) => ({ "@type": "ListItem", position: i + 1, url: `${SITE.url}/realisations/${p.slug}`, name: p.titre })),
   };
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <EnTetePage
         surtitre="Réalisations"
-        titre={<>Des produits en ligne. <span className="text-gris-clair">Ouvrez-les.</span></>}
-        chapeau="Chaque réalisation ci-dessous fonctionne aujourd'hui : installez l'application, ouvrez le site. Les solutions sectorielles sont présentées avec leur état réel, sans rien embellir."
+        titre={<>Des produits livrés. <span className="accent-serif text-bleu">Ouvrez-les.</span></>}
+        chapeau="Plateformes, applications mobiles et SaaS conçus et développés par SSD Sirius. Chacun fonctionne aujourd'hui : ouvrez le site, installez l'application."
       />
-      <Realisations projets={projets} secteurs={secteurs} mode="page" />
+      <Realisations projets={projets} mode="page" />
       <section className="bg-doux py-24 md:py-32">
         <div className="conteneur grid gap-10 md:grid-cols-2 md:items-end">
           <Apparition>
-            <h2 className="titre-section">Votre projet reste confidentiel.</h2>
+            <h2 className="titre-section">Ce que vous ne verrez pas ici.</h2>
           </Apparition>
           <Apparition delai={0.1}>
             <p className="chapeau">
-              Le nom de votre organisation, vos écrans et vos données ne sont publiés qu&apos;avec votre accord. Une étude de cas peut présenter le besoin et le travail réalisé en masquant les informations sensibles.
+              Les outils que nous développons sous confidentialité pour des organisations n&apos;apparaissent nulle part sur ce site, sous aucune forme. Votre projet suivra la même règle.
             </p>
           </Apparition>
         </div>
       </section>
-      <Echange />
+      <ContactAccueil />
     </>
   );
 }

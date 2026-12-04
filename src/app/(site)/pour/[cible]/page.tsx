@@ -1,9 +1,13 @@
 import { notFound } from "next/navigation";
-import PageAccueil from "@/site/accueil/PageAccueil";
+import Ouverture from "@/site/accueil/Ouverture";
+import Realisations from "@/site/accueil/Realisations";
+import ContactAccueil from "@/site/accueil/ContactAccueil";
+import { chargerVitrine } from "@/site/realisations/vitrine";
 import { CIBLES } from "@/site/accueil/profils";
 
 // Liens personnalisés des e-mails de prospection : /pour/pharmacie, /pour/institution…
-// Même parcours que l'accueil, avec le titre et la démonstration du métier visé.
+// Une page d'atterrissage par métier : la démonstration du métier visé s'ouvre au
+// défilement, puis nos réalisations et le contact.
 export const revalidate = 300;
 export const dynamicParams = false;
 
@@ -23,5 +27,12 @@ export default async function Pour({ params }: { params: Promise<{ cible: string
   const c = CIBLES.find((x) => x.slug === cible);
   if (!c) notFound();
   const message = `Bonjour SSD Sirius, j'ai essayé votre démonstration (${c.titrePage.toLowerCase()}) et j'aimerais vous parler de mon projet.`;
-  return <PageAccueil debut={c.debut} fin={c.fin} profil={c.profil} variante={c.variante} message={message} />;
+  const { projets } = await chargerVitrine();
+  return (
+    <>
+      <Ouverture debut={c.debut} fin={c.fin} profilInitial={c.profil} variante={c.variante} />
+      <Realisations projets={projets} />
+      <ContactAccueil message={message} />
+    </>
+  );
 }

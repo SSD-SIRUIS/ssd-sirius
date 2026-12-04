@@ -8,9 +8,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-function Bloc({ titre, children }: { titre: string; children: React.ReactNode }) {
+function Bloc({ titre, id, children }: { titre: string; id?: string; children: React.ReactNode }) {
   return (
-    <section className="grid gap-3 border-t border-ligne py-9 md:grid-cols-[260px_1fr] md:gap-10">
+    <section id={id} className="scroll-mt-28 grid gap-3 border-t border-ligne py-9 md:grid-cols-[260px_1fr] md:gap-10">
       <h2 className="text-[20px] font-semibold tracking-[-0.02em]">{titre}</h2>
       <div className="space-y-4 text-[17px] leading-[1.65] text-encre/80">{children}</div>
     </section>
@@ -46,9 +46,9 @@ export default function PageMentions() {
               Les démonstrations utilisent des données fictives. Certaines photographies de produits proviennent d&apos;Unsplash et sont utilisées selon la licence Unsplash.
             </p>
           </Bloc>
-          <Bloc titre="Données personnelles">
-            <p>Les informations transmises via le formulaire de contact (nom, e-mail, téléphone, organisation, message) servent uniquement à traiter votre demande et à vous recontacter. Elles ne sont ni vendues ni cédées à des tiers.</p>
-            <p>L&apos;acheminement des demandes est assuré par Formspree, qui héberge le message le temps de sa transmission par e-mail.</p>
+          <Bloc titre="Données personnelles" id="donnees">
+            <p>Les informations transmises via le formulaire de contact (nom, organisation, e-mail, type de besoin, message) servent uniquement à traiter votre demande et à vous recontacter. Elles ne sont ni vendues ni cédées à des tiers.</p>
+            <p>Les demandes sont enregistrées dans notre base de données (Supabase), accessible à la seule équipe SSD Sirius, et leur acheminement par e-mail est assuré par Formspree.</p>
             <p>Vous pouvez demander l&apos;accès, la rectification ou la suppression de vos données en écrivant à {CONTACT.email}.</p>
           </Bloc>
           <Bloc titre="Cookies">

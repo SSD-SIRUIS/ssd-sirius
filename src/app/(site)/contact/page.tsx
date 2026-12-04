@@ -10,7 +10,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Parlez-nous de votre projet : WhatsApp, e-mail, téléphone ou visio. SSD Sirius, basés à Bamako, au service de l'Afrique de l'Ouest.",
+  description: "Parlez-nous de votre projet : plateforme web, application mobile, logiciel métier, e-commerce ou intégration. SSD Sirius, studio d'ingénierie numérique à Bamako.",
   alternates: { canonical: "/contact" },
 };
 
@@ -39,8 +39,20 @@ export default async function PageContact() {
             <p className="surtitre">Contact</p>
             <h1 className="titre-geant mt-4">Parlons de votre projet.</h1>
             <p className="chapeau mt-7 max-w-xl">
-              Racontez-nous votre activité et ce que vous imaginez. Nous prenons le temps de comprendre, puis nous vous répondons personnellement.
+              Décrivez votre organisation, votre besoin et votre calendrier. Nous prenons le temps de comprendre avant de répondre.
             </p>
+            <ol className="mt-10 grid gap-3 text-[16px]">
+              {[
+                "Nous lisons votre demande et revenons vers vous personnellement.",
+                "Un premier échange pour comprendre le contexte, les utilisateurs et les contraintes.",
+                "Une proposition écrite : périmètre, étapes, livrables et budget.",
+              ].map((t, i) => (
+                <li key={t} className="flex gap-4">
+                  <span className="chiffres grid size-8 shrink-0 place-items-center rounded-full bg-bleu-pale text-[14px] font-semibold text-bleu">{i + 1}</span>
+                  <span className="pt-1 text-encre/80">{t}</span>
+                </li>
+              ))}
+            </ol>
             <a href={lienWhatsapp()} target="_blank" rel="noopener" className="bouton bouton-bleu mt-10 !min-h-14 !px-8 !text-[18px]">
               <LogoWhatsapp /> Discuter sur WhatsApp
             </a>

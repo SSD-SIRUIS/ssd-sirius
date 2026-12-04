@@ -1,8 +1,12 @@
+import type { Metadata } from "next";
 import PageAccueil from "@/site/accueil/PageAccueil";
-import { ACCUEIL } from "@/site/accueil/profils";
 
 export const revalidate = 300;
 
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
 export default function Accueil() {
-  return <PageAccueil debut={ACCUEIL.debut} fin={ACCUEIL.fin} profil="entreprise" />;
+  return <PageAccueil />;
 }
