@@ -5,6 +5,7 @@ import { useMemo, useState, type ComponentType } from "react";
 import {
   AlertTriangle,
   Banknote,
+  ClipboardCheck,
   CalendarClock,
   Check,
   GraduationCap,
@@ -42,11 +43,25 @@ import {
   type Eleve,
   type Medicament,
 } from "./donnees";
+import VitrinePharmacie, { LogoHorizon, type Reservation } from "./VitrinePharmacie";
 
 type Variante = "pharmacie" | "ecole";
 
 export default function DemoGestion({ varianteInitiale = "pharmacie" }: { varianteInitiale?: Variante }) {
   const [variante, setVariante] = useState<Variante>(varianteInitiale);
+  // Côté client (vitrine de la pharmacie) ou côté gestion ; l'école n'a qu'un côté gestion.
+  const [cote, setCote] = useState<"client" | "gestion">("client");
+  const [stock, setStock] = useState<Medicament[]>(MEDICAMENTS);
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [vuePharma, setVuePharma] = useState("tableau");
+  const reserver = (r: Reservation) => {
+    setReservations((l) => [r, ...l]);
+    setStock((st) => st.map((m) => {
+      const l = r.lignes.find((x) => x.id === m.id);
+      return l ? { ...m, stock: m.stock - l.quantite } : m;
+    }));
+  };
+  const voirPharmacie = () => { setCote("gestion"); setVuePharma("reservations"); };
   const bascule = (
     <Interrupteur
       id="gestion-variante"
@@ -61,16 +76,39 @@ export default function DemoGestion({ varianteInitiale = "pharmacie" }: { varian
   return (
     <ToastZone>
       <div className="@container relative flex h-full flex-col overflow-hidden bg-[#fbfbfd] text-encre">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ligne bg-white px-4 py-2.5">
+          {bascule}
+          <div className="flex items-center gap-2">
+            <span className="hidden @xl:inline-flex"><BadgeDemo /></span>
+            {variante === "pharmacie" && (
+              <Interrupteur
+                id="gestion-cote"
+                options={[
+                  { id: "client", label: "Côté client" },
+                  { id: "gestion", label: "Côté pharmacie" },
+                ]}
+                valeur={cote}
+                changer={setCote}
+              />
+            )}
+          </div>
+        </div>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div
-            key={variante}
+            key={variante === "pharmacie" ? `pharmacie-${cote}` : variante}
             className="flex min-h-0 flex-1 flex-col"
             initial={{ opacity: 0, scale: 0.985 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.985 }}
             transition={{ duration: 0.3 }}
           >
-            {variante === "pharmacie" ? <Pharmacie bascule={bascule} /> : <Ecole bascule={bascule} />}
+            {variante === "ecole" ? (
+              <Ecole bascule={null} />
+            ) : cote === "client" ? (
+              <VitrinePharmacie stock={stock} reserver={reserver} voirPharmacie={voirPharmacie} />
+            ) : (
+              <Pharmacie stock={stock} setStock={setStock} reservations={reservations} setReservations={setReservations} vue={vuePharma} setVue={setVuePharma} voirClient={() => setCote("client")} />
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
@@ -91,6 +129,7 @@ function Squelette({
   bascule,
   children,
   calques,
+  logo,
 }: {
   nom: string;
   sousTitre: string;
@@ -101,14 +140,17 @@ function Squelette({
   bascule: React.ReactNode;
   children: React.ReactNode;
   calques?: React.ReactNode;
+  logo?: React.ReactNode;
 }) {
   return (
     <div className="flex min-h-0 flex-1">
       <aside className="hidden w-56 shrink-0 flex-col border-r border-ligne bg-white p-3 @3xl:flex">
         <div className="flex items-center gap-2.5 px-2 py-2">
-          <span className="grid size-9 place-items-center rounded-xl bg-bleu text-white">
-            <Icone className="size-[18px]" />
-          </span>
+          {logo ?? (
+            <span className="grid size-9 place-items-center rounded-xl bg-bleu text-white">
+              <Icone className="size-[18px]" />
+            </span>
+          )}
           <div className="min-w-0">
             <p className="truncate text-[14px] font-semibold tracking-[-0.02em]">{nom}</p>
             <p className="truncate text-[11.5px] text-gris">{sousTitre}</p>
@@ -213,9 +255,23 @@ const joursAvant = (date: string) => Math.round((new Date(date).getTime() - Date
 const etatMedicament = (m: Medicament) =>
   m.stock === 0 ? "rupture" : m.stock <= m.seuil ? "faible" : joursAvant(m.peremption) <= 30 ? "peremption" : "ok";
 
-function Pharmacie({ bascule }: { bascule: React.ReactNode }) {
-  const [vue, setVue] = useState("tableau");
-  const [stock, setStock] = useState<Medicament[]>(MEDICAMENTS);
+function Pharmacie({
+  stock,
+  setStock,
+  reservations,
+  setReservations,
+  vue,
+  setVue,
+  voirClient,
+}: {
+  stock: Medicament[];
+  setStock: React.Dispatch<React.SetStateAction<Medicament[]>>;
+  reservations: Reservation[];
+  setReservations: React.Dispatch<React.SetStateAction<Reservation[]>>;
+  vue: string;
+  setVue: (v: string) => void;
+  voirClient: () => void;
+}) {
   const [ventes, setVentes] = useState(VENTES_DU_JOUR_INITIALES);
   const [recherche, setRecherche] = useState("");
   const [filtre, setFiltre] = useState<"tous" | "rupture" | "faible" | "peremption">("tous");
@@ -269,18 +325,35 @@ function Pharmacie({ bascule }: { bascule: React.ReactNode }) {
 
   return (
     <Squelette
-      nom="Pharmacie du Centre"
-      sousTitre="Gestion des stocks"
+      nom="Pharmacie Horizon"
+      logo={<LogoHorizon taille={36} />}
+      sousTitre="Gestion et réservations"
       icone={Pill}
       vue={vue}
       setVue={setVue}
-      bascule={bascule}
+      bascule={null}
       vues={[
         { id: "tableau", label: "Tableau de bord", icone: LayoutGrid },
+        { id: "reservations", label: "Réservations", icone: ClipboardCheck, pastille: reservations.filter((r) => r.statut !== "Retirée").length },
         { id: "stock", label: "Stock", icone: Package, pastille: ruptures + faibles },
         { id: "ventes", label: "Ventes", icone: ShoppingCart },
       ]}
     >
+      {vue === "reservations" && (
+        <Reservations
+          reservations={reservations}
+          avancer={(code) => {
+            setReservations((l) => l.map((r) => (r.code === code ? { ...r, statut: r.statut === "Nouvelle" ? "Prête" : "Retirée" } : r)));
+            const r = reservations.find((x) => x.code === code);
+            if (r?.statut === "Prête") {
+              const montant = r.lignes.reduce((s, l) => s + l.prix * l.quantite, 0);
+              setVentes((v) => [{ id: `v${Date.now()}`, heure: heureMaintenant(), produit: `Réservation ${r.code}`, quantite: r.lignes.reduce((s, l) => s + l.quantite, 0), montant, paiement: "Orange Money" }, ...v]);
+              toast(`Réservation ${r.code} remise · ${fcfa(montant)}`);
+            } else toast("Client prévenu : sa commande est prête", "info");
+          }}
+          voirClient={voirClient}
+        />
+      )}
       {vue === "tableau" && (
         <div className="space-y-4">
           <div className="grid grid-cols-2 gap-3 @4xl:grid-cols-4">
@@ -467,6 +540,54 @@ function Pharmacie({ bascule }: { bascule: React.ReactNode }) {
 
 // ------------------------------------------------------------------ école
 type Paiement = { id: string; eleve: string; classe: string; montant: number; moyen: string; recu: string; heure: string };
+
+function Reservations({ reservations, avancer, voirClient }: { reservations: Reservation[]; avancer: (code: string) => void; voirClient: () => void }) {
+  if (reservations.length === 0)
+    return (
+      <Carte className="flex flex-col items-center px-6 py-14 text-center">
+        <span className="grid size-12 place-items-center rounded-2xl bg-bleu-pale text-bleu"><ClipboardCheck className="size-6" /></span>
+        <p className="mt-4 text-[16px] font-semibold">Aucune réservation pour l&apos;instant</p>
+        <p className="mt-1 max-w-sm text-[13.5px] text-gris">Passez côté client, réservez un médicament : la commande apparaît ici, prête à être préparée.</p>
+        <button onClick={voirClient} className="mt-5 min-h-11 rounded-full bg-encre px-5 text-[13.5px] font-semibold text-white">Réserver côté client</button>
+      </Carte>
+    );
+  return (
+    <ul className="space-y-3">
+      <AnimatePresence initial={false}>
+        {reservations.map((r) => {
+          const total = r.lignes.reduce((s, l) => s + l.prix * l.quantite, 0);
+          return (
+            <motion.li layout key={r.code} initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgb(0_0_0/0.05)] @3xl:p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3">
+                  <p className="chiffres text-[18px] font-bold tracking-[0.04em]">{r.code}</p>
+                  <Pastille ton={r.statut === "Nouvelle" ? "info" : r.statut === "Prête" ? "attention" : "succes"}>{r.statut}</Pastille>
+                  {r.ordonnance && <Pastille ton="neutre">Ordonnance à vérifier</Pastille>}
+                </div>
+                <p className="text-[12.5px] text-gris">Reçue à {r.heure} · réservation en ligne</p>
+              </div>
+              <ul className="mt-3 space-y-1 text-[13.5px]">
+                {r.lignes.map((l) => (
+                  <li key={l.id} className="flex justify-between gap-3"><span>{l.quantite} × {l.nom}</span><span className="chiffres text-gris">{fcfa(l.prix * l.quantite)}</span></li>
+                ))}
+              </ul>
+              <div className="mt-3 flex items-center justify-between border-t border-ligne pt-3">
+                <p className="chiffres text-[15px] font-semibold">{fcfa(total)}</p>
+                {r.statut !== "Retirée" ? (
+                  <button onClick={() => avancer(r.code)} className="min-h-10 rounded-full bg-bleu px-4 text-[13px] font-semibold text-white hover:bg-bleu-fonce">
+                    {r.statut === "Nouvelle" ? "Marquer prête" : "Remise au client"}
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-[13px] font-medium text-succes"><Check className="size-4" />Remise et encaissée</span>
+                )}
+              </div>
+            </motion.li>
+          );
+        })}
+      </AnimatePresence>
+    </ul>
+  );
+}
 
 function Ecole({ bascule }: { bascule: React.ReactNode }) {
   const [vue, setVue] = useState("tableau");

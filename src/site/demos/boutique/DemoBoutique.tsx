@@ -2,7 +2,7 @@
 
 import { AnimatePresence, LayoutGroup, motion, useAnimationControls } from "motion/react";
 import { useMemo, useState } from "react";
-import { ArrowLeft, Check, ChefHat, Minus, Plus, ShoppingBag, Store, Smartphone, Truck, Bike } from "lucide-react";
+import { ArrowLeft, Check, ChefHat, Clock, Minus, Plus, ShoppingBag, Store, Smartphone, Truck, Bike } from "lucide-react";
 import { BOUTIQUE, CAFE, COMMANDES_PASSEES, photo, type Produit } from "./donnees";
 import { BadgeDemo, Interrupteur, NombreAnime, OPERATEURS, Pastille, fcfa, ressort, useToast, ToastZone } from "../commun";
 
@@ -34,7 +34,11 @@ function Contenu({ modeInitial }: { modeInitial: Mode }) {
   };
 
   return (
-    <div className="@container relative flex h-full flex-col overflow-hidden bg-white text-encre">
+    <div
+      className="@container relative flex h-full flex-col overflow-hidden bg-white text-encre"
+      // La couleur de la marque remplace le bleu dans toute la démo.
+      style={{ ["--color-bleu" as string]: boutique.marque.couleur, ["--color-bleu-fonce" as string]: boutique.marque.fonce, ["--color-bleu-pale" as string]: boutique.marque.pale }}
+    >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ligne px-4 py-2.5">
         <Interrupteur
           id="boutique-mode"
@@ -132,63 +136,66 @@ function Vitrine({
   };
 
   return (
-    <div className="flex h-full flex-col">
-      {/* En-tête de la boutique */}
-      <div className="flex items-center justify-between gap-3 px-4 pt-4 @3xl:px-6">
-        <div className="flex items-center gap-3">
-          <span className="grid size-10 place-items-center rounded-2xl bg-encre text-[15px] font-semibold text-white">
-            {boutique.nom.split(" ").map((m) => m[0]).join("").slice(0, 2)}
-          </span>
-          <div>
-            <p className="text-[16px] font-semibold tracking-[-0.02em]">{boutique.nom}</p>
-            <p className="text-[12px] text-gris">{boutique.accroche}</p>
+    <div className="relative flex h-full flex-col">
+      {/* Panier, toujours visible */}
+      <motion.button
+        animate={controlesPanier}
+        onClick={() => setPanierOuvert(true)}
+        className="absolute right-4 top-4 z-20 flex min-h-11 items-center gap-2 rounded-full bg-white/95 px-4 text-[13px] font-semibold text-encre shadow-lg backdrop-blur"
+        aria-label={`Panier, ${nbArticles} article${nbArticles > 1 ? "s" : ""}`}
+      >
+        <ShoppingBag className="size-4" />
+        <span className="hidden @md:inline">{nbArticles ? fcfa(total) : "Panier"}</span>
+        <AnimatePresence>
+          {nbArticles > 0 && (
+            <motion.span key={nbArticles} initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={ressort} className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-bleu text-[11px] font-semibold text-white">
+              {nbArticles}
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </motion.button>
+
+      <div className="demo-defile min-h-0 flex-1" data-lenis-prevent>
+        {/* Couverture et identité de l'enseigne */}
+        <div className="relative h-36 overflow-hidden @3xl:h-48">
+          <img src={`https://images.unsplash.com/photo-${boutique.marque.couverture}?w=1400&h=520&fit=crop&auto=format&q=72`} alt="" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-transparent" />
+        </div>
+        <div className="relative px-4 @3xl:px-6">
+          <div className="flex items-end gap-4">
+            <span className="-mt-10 grid size-20 shrink-0 place-items-center rounded-full border-4 border-white text-white shadow-lg" style={{ background: boutique.marque.couleur }}>
+              <span className="font-serif text-[30px] italic leading-none">{boutique.nom.replace(/^(Le|La|Maison) /, "")[0]}</span>
+            </span>
+            <div className="min-w-0 pb-1">
+              <p className="truncate font-serif text-[clamp(26px,3.4cqw,36px)] leading-none" style={{ color: boutique.marque.fonce }}>{boutique.nom}</p>
+              <p className="mt-1 truncate text-[13px] text-gris">{boutique.accroche}</p>
+            </div>
+          </div>
+          <div className="mt-4 flex flex-wrap gap-2 text-[12px]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-succes/10 px-3 py-1.5 font-medium text-succes"><span className="size-1.5 rounded-full bg-succes" />{boutique.marque.horaires}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-bleu-pale px-3 py-1.5 font-medium text-bleu"><Clock className="size-3.5" />{boutique.marque.delai}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-doux px-3 py-1.5 text-encre/80"><Store className="size-3.5" />{boutique.marque.lieu}</span>
           </div>
         </div>
-        <motion.button
-          animate={controlesPanier}
-          onClick={() => setPanierOuvert(true)}
-          className="relative flex min-h-10 items-center gap-2 rounded-full bg-encre px-4 text-[13px] font-medium text-white"
-          aria-label={`Panier, ${nbArticles} article${nbArticles > 1 ? "s" : ""}`}
-        >
-          <ShoppingBag className="size-4" />
-          <span className="hidden @md:inline">{nbArticles ? fcfa(total) : "Panier"}</span>
-          <AnimatePresence>
-            {nbArticles > 0 && (
-              <motion.span
-                key={nbArticles}
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                exit={{ scale: 0 }}
-                transition={ressort}
-                className="absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-bleu text-[11px] font-semibold"
+
+        {/* Catégories, collées en haut au défilement */}
+        <LayoutGroup id={`cat-${mode}`}>
+          <div className="sticky top-0 z-10 mt-3 flex gap-1.5 overflow-x-auto border-b border-ligne bg-white/92 px-4 py-3 backdrop-blur [scrollbar-width:none] @3xl:px-6" data-lenis-prevent>
+            {["Tout", ...boutique.categories].map((c) => (
+              <button
+                key={c}
+                onClick={() => setCategorie(c)}
+                className={`relative min-h-10 shrink-0 rounded-full px-4 text-[13px] font-medium transition-colors ${categorie === c ? "text-white" : "text-encre hover:bg-doux"}`}
               >
-                {nbArticles}
-              </motion.span>
-            )}
-          </AnimatePresence>
-        </motion.button>
-      </div>
+                {categorie === c && <motion.span layoutId="cat-active" className="absolute inset-0 -z-0 rounded-full bg-bleu" transition={ressort} />}
+                <span className="relative">{c}</span>
+              </button>
+            ))}
+          </div>
+        </LayoutGroup>
 
-      {/* Catégories */}
-      <LayoutGroup id={`cat-${mode}`}>
-        <div className="flex gap-1.5 overflow-x-auto px-4 py-3 [scrollbar-width:none] @3xl:px-6" data-lenis-prevent>
-          {["Tout", ...boutique.categories].map((c) => (
-            <button
-              key={c}
-              onClick={() => setCategorie(c)}
-              className={`relative min-h-9 shrink-0 rounded-full px-4 text-[13px] font-medium transition-colors ${
-                categorie === c ? "text-white" : "text-encre hover:bg-doux"
-              }`}
-            >
-              {categorie === c && <motion.span layoutId="cat-active" className="absolute inset-0 -z-0 rounded-full bg-bleu" transition={ressort} />}
-              <span className="relative">{c}</span>
-            </button>
-          ))}
-        </div>
-      </LayoutGroup>
-
-      {/* Grille */}
-      <div className="demo-defile min-h-0 flex-1 px-4 pb-24 @3xl:px-6" data-lenis-prevent>
+        {/* Grille */}
+        <div className="px-4 pb-24 pt-4 @3xl:px-6">
         <motion.ul layout className="grid grid-cols-2 gap-x-3 gap-y-5 @2xl:grid-cols-3 @4xl:grid-cols-4">
           <AnimatePresence mode="popLayout">
             {produits.map((p, i) => (
@@ -232,6 +239,7 @@ function Vitrine({
             ))}
           </AnimatePresence>
         </motion.ul>
+        </div>
       </div>
 
       {/* Barre panier flottante */}
@@ -243,7 +251,7 @@ function Vitrine({
             exit={{ y: 80, opacity: 0 }}
             transition={ressort}
             onClick={() => setPanierOuvert(true)}
-            className="absolute inset-x-4 bottom-4 z-20 mx-auto flex min-h-12 max-w-md items-center justify-between rounded-full bg-bleu px-5 text-[14px] font-medium text-white shadow-[0_16px_40px_-12px_rgb(10_92_255/0.7)]"
+            className="absolute inset-x-4 bottom-4 z-20 mx-auto flex min-h-12 max-w-md items-center justify-between rounded-full bg-bleu px-5 text-[14px] font-medium text-white shadow-2xl"
           >
             <span>
               Voir le panier · {nbArticles} article{nbArticles > 1 ? "s" : ""}

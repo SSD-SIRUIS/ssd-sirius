@@ -19,6 +19,7 @@ export const photo = img;
 export const CAFE = {
   nom: "Le Comptoir",
   accroche: "Café, jus frais et cuisine du jour",
+  marque: { couleur: "#8a4b2a", fonce: "#6b3a20", pale: "#f7ede6", couverture: "1512568400610-62da28bc8a13", horaires: "Ouvert · jusqu'à 23 h", delai: "Livré en 25-35 min", lieu: "Retrait sur place possible" },
   categories: ["Cafés", "Jus frais", "Plats", "Douceurs"],
   produits: [
     { id: "c1", nom: "Café au lait", categorie: "Cafés", prix: 1500, photo: "1512568400610-62da28bc8a13", description: "Espresso et lait mousseux, servi chaud.", options: [{ nom: "Taille", choix: [{ label: "Normal", supplement: 0 }, { label: "Grand", supplement: 500 }] }], populaire: true },
@@ -42,6 +43,7 @@ export const CAFE = {
 export const BOUTIQUE = {
   nom: "Maison Awa",
   accroche: "Maroquinerie, accessoires et tissus",
+  marque: { couleur: "#8c2f5a", fonce: "#6e2347", pale: "#f8eaf0", couverture: "1605733513597-a8f8341084e6", horaires: "Ouvert · jusqu'à 20 h", delai: "Livré sous 24 h", lieu: "Essayage en boutique" },
   categories: ["Sacs", "Accessoires", "Tissus", "Chaussures"],
   produits: [
     { id: "b1", nom: "Cartable en cuir gris", categorie: "Sacs", prix: 35000, photo: "1605733513597-a8f8341084e6", description: "Cuir pleine fleur, boucles dorées.", populaire: true },

@@ -2,8 +2,9 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
-import { BarChart3, Briefcase, ChevronDown, Download, FileCheck2, Globe2, History, MapPin, Search, ShieldCheck, UserRound, Users } from "lucide-react";
+import { BarChart3, ChevronDown, Download, FileCheck2, Globe2, History, MapPin, Search, ShieldCheck, UserRound, Users } from "lucide-react";
 import { BadgeDemo, Courbe, Indicateur, Interrupteur, Panneau, Pastille, ToastZone, nombre, ressort, useToast } from "../commun";
+import { Objet3D } from "../../ui/Objets3D";
 import { MOIS, PAYS, candidatsPour, offresPour, statsPour, type Candidat, type Offre, type Pays } from "./donnees";
 
 type Espace = "public" | "institution";
@@ -19,7 +20,7 @@ export default function DemoInstitution({ paysInitial = "ml" }: { paysInitial?: 
 function Contenu({ paysInitial }: { paysInitial: string }) {
   const [paysId, setPaysId] = useState(PAYS.some((p) => p.id === paysInitial) ? paysInitial : "ml");
   const pays = PAYS.find((p) => p.id === paysId)!;
-  const [espace, setEspace] = useState<Espace>("institution");
+  const [espace, setEspace] = useState<Espace>("public");
   const [vue, setVue] = useState<"tableau" | "candidats">("tableau");
   const [ajouts, setAjouts] = useState<Record<string, Candidat[]>>({});
   const [journalAjouts, setJournalAjouts] = useState<Record<string, Candidat["journal"]>>({});
@@ -50,21 +51,15 @@ function Contenu({ paysInitial }: { paysInitial: string }) {
     <div className="@container relative flex h-full flex-col overflow-hidden bg-[#fbfbfd] text-encre">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-ligne bg-white px-4 py-2.5 @3xl:px-6">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-xl bg-[#0b3d91] text-white">
-            <Briefcase className="size-[18px]" />
-          </span>
-          <div className="hidden @md:block">
-            <p className="text-[14px] font-semibold leading-tight tracking-[-0.02em]">Portail Emploi Jeunes</p>
-            <p className="text-[11.5px] text-gris">Agence nationale · {pays.nom}</p>
-          </div>
+          <span className="hidden @xl:inline-flex"><BadgeDemo /></span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ChoixPays pays={pays} changer={setPaysId} />
           <Interrupteur
             id="institution-espace"
             options={[
-              { id: "public", label: "Site public" },
-              { id: "institution", label: "Espace agence" },
+              { id: "public", label: "Côté candidat" },
+              { id: "institution", label: "Côté agence" },
             ]}
             valeur={espace}
             changer={setEspace}
@@ -92,8 +87,8 @@ function Contenu({ paysInitial }: { paysInitial: string }) {
                   {vue === id && <motion.span layoutId="inst-onglet" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-bleu" transition={ressort} />}
                 </button>
               ))}
-              <span className="ml-auto hidden @2xl:inline-flex">
-                <BadgeDemo />
+              <span className="ml-auto hidden items-center gap-2 text-[12.5px] font-medium text-gris @2xl:inline-flex">
+                <LogoTremplin taille={24} /> Tremplin Jeunes · espace agence
               </span>
             </div>
             <div className="demo-defile min-h-0 flex-1 p-4 @3xl:p-6" data-lenis-prevent>
@@ -414,108 +409,237 @@ function Candidats({ candidats, tracer }: { candidats: Candidat[]; tracer: (id: 
 }
 
 // ------------------------------------------------------------------ site public
+const NUIT = "#0b2e6f";
+const AMBRE = "#f5a524";
+
+export function LogoTremplin({ taille = 36 }: { taille?: number }) {
+  return (
+    <span className="grid shrink-0 place-items-center rounded-[28%]" style={{ width: taille, height: taille, background: NUIT }}>
+      <svg viewBox="0 0 24 24" width={taille * 0.6} height={taille * 0.6} aria-hidden>
+        <path d="M4 18h5v-4h5v-4h6" fill="none" stroke={AMBRE} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <circle cx="19.5" cy="5.5" r="2.2" fill="#fff" />
+      </svg>
+    </span>
+  );
+}
+
+const couleurEmployeur = (nom: string) => ["#0a5cff", "#0a8f5a", "#e5484d", "#7c3aed", "#0891b2", "#f59e0b", "#db2777", "#334155"][[...nom].reduce((a, c) => a + c.charCodeAt(0), 0) % 8];
+const initiales = (nom: string) => nom.split(" ").map((m) => m[0]).join("").slice(0, 2).toUpperCase();
+const MISSIONS: Record<string, string[]> = {
+  Numérique: ["Développer et maintenir des écrans web", "Corriger les anomalies remontées par les utilisateurs", "Documenter le code avec l'équipe"],
+  Agriculture: ["Accompagner les producteurs sur le terrain", "Suivre les parcelles et les rendements", "Former aux bonnes pratiques"],
+  BTP: ["Organiser le chantier au quotidien", "Encadrer les équipes et les sous-traitants", "Contrôler la qualité et la sécurité"],
+  Commerce: ["Prospecter et fidéliser les clients", "Tenir les stocks et la caisse", "Rendre compte des ventes"],
+  Santé: ["Accueillir et accompagner les patients", "Assurer les soins de base", "Tenir les dossiers à jour"],
+  Énergie: ["Installer des kits solaires", "Assurer la maintenance préventive", "Conseiller les clients sur l'usage"],
+  Transport: ["Livrer les commandes dans les délais", "Entretenir le véhicule", "Tenir le carnet de bord"],
+};
+
 function SitePublic({ pays, postuler, versAgence }: { pays: Pays; postuler: (o: Offre, nom: string) => void; versAgence: () => void }) {
   const offres = useMemo(() => offresPour(pays), [pays]);
+  const stats = useMemo(() => statsPour(pays), [pays]);
   const [q, setQ] = useState("");
   const [region, setRegion] = useState("Toutes");
+  const [secteur, setSecteur] = useState<string | null>(null);
   const [offre, setOffre] = useState<Offre | null>(null);
-  const [envoye, setEnvoye] = useState<string | null>(null);
+  const [envoyes, setEnvoyes] = useState<string[]>([]);
   const [nom, setNom] = useState("");
-  const liste = offres.filter((o) => (region === "Toutes" || o.region === region) && `${o.titre} ${o.employeur} ${o.secteur}`.toLowerCase().includes(q.toLowerCase()));
+  const liste = offres.filter(
+    (o) => (region === "Toutes" || o.region === region) && (!secteur || o.secteur === secteur) && `${o.titre} ${o.employeur} ${o.secteur}`.toLowerCase().includes(q.toLowerCase()),
+  );
   const regionsAvecOffres = Array.from(new Set(offres.map((o) => o.region)));
+  const parSecteur = Array.from(new Set(offres.map((o) => o.secteur))).map((s) => ({ s, n: offres.filter((o) => o.secteur === s).length }));
+  // Défile à l'intérieur de la démo seulement, jamais la page qui l'entoure.
+  const allerAuxOffres = () => {
+    const cible = document.getElementById("tremplin-offres");
+    const boite = cible?.closest(".demo-defile");
+    if (!cible || !boite) return;
+    boite.scrollTo({ top: boite.scrollTop + cible.getBoundingClientRect().top - boite.getBoundingClientRect().top - 8, behavior: "smooth" });
+  };
 
   return (
-    <div className="demo-defile h-full" data-lenis-prevent>
-      <div className="bg-gradient-to-b from-[#0b3d91] to-[#0a5cff] px-5 pb-16 pt-8 text-white @3xl:px-10 @3xl:pt-12">
-        <p className="text-[12px] font-medium text-white/70">Portail national · {pays.nom}</p>
-        <p className="mt-1 max-w-lg text-[26px] font-semibold leading-tight tracking-[-0.03em] @3xl:text-[34px]">Trouvez votre premier emploi, près de chez vous.</p>
-      </div>
-      <div className="-mt-9 px-4 @3xl:px-10">
-        <div className="flex flex-col gap-2 rounded-2xl bg-white p-2 shadow-[0_20px_50px_-20px_rgb(11_61_145/0.45)] @2xl:flex-row">
-          <label className="flex min-h-11 flex-1 items-center gap-2 px-2">
-            <Search className="size-4 text-gris" />
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Métier, entreprise, secteur" aria-label="Rechercher une offre" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none" />
-          </label>
-          <label className="flex min-h-11 items-center gap-2 rounded-xl bg-doux px-3">
-            <MapPin className="size-4 text-gris" />
-            <select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Région" className="bg-transparent text-[13.5px] outline-none">
-              <option>Toutes</option>
-              {regionsAvecOffres.map((r) => (
-                <option key={r}>{r}</option>
-              ))}
-            </select>
-          </label>
+    <div className="demo-defile h-full bg-white" data-lenis-prevent>
+      {/* Barre du portail */}
+      <div className="flex items-center justify-between gap-3 border-b border-ligne px-4 py-3 @3xl:px-10">
+        <div className="flex items-center gap-2.5">
+          <LogoTremplin />
+          <div>
+            <p className="text-[16px] font-bold leading-tight tracking-[-0.02em]" style={{ color: NUIT }}>Tremplin Jeunes</p>
+            <p className="text-[11.5px] text-gris">Portail public de l&apos;emploi · {pays.nom}</p>
+          </div>
+        </div>
+        <nav className="hidden items-center gap-6 text-[13.5px] text-encre/75 @4xl:flex">
+          <span className="font-semibold" style={{ color: NUIT }}>Offres</span>
+          <span>Formations</span>
+          <span>Employeurs</span>
+          <span>Conseils</span>
+        </nav>
+        <div className="flex items-center gap-2">
+          <span className="hidden min-h-10 items-center rounded-full px-4 text-[13px] font-medium ring-1 ring-ligne @2xl:inline-flex">Se connecter</span>
+          <span className="inline-flex min-h-10 items-center rounded-full px-4 text-[13px] font-semibold" style={{ background: AMBRE, color: NUIT }}>Créer mon profil</span>
         </div>
       </div>
-      <div className="px-4 py-6 @3xl:px-10">
-        <p className="text-[13px] text-gris">
-          {liste.length} offre{liste.length > 1 ? "s" : ""} {region !== "Toutes" ? `à ${region}` : `dans tout le pays`}
-        </p>
+
+      {/* Bandeau d'accueil */}
+      <section className="relative overflow-hidden px-4 pb-10 pt-9 text-white @3xl:px-10 @3xl:pb-14 @3xl:pt-12" style={{ background: `radial-gradient(90% 120% at 85% 10%, #1d4fb0 0%, ${NUIT} 55%)` }}>
+        <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.07]" aria-hidden>
+          <defs><pattern id="tremplin-grille" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#fff" /></pattern></defs>
+          <rect width="100%" height="100%" fill="url(#tremplin-grille)" />
+        </svg>
+        <div className="relative grid items-center gap-8 @4xl:grid-cols-[1.3fr_1fr]">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-medium text-white/85">
+              <span className="size-1.5 rounded-full" style={{ background: AMBRE }} /> {nombre(offres.length * 41)} offres vérifiées ce mois-ci
+            </span>
+            <h2 className="mt-4 max-w-xl text-[clamp(26px,4cqw,44px)] font-bold leading-[1.05] tracking-[-0.035em]">
+              Votre premier emploi <span style={{ color: AMBRE }}>commence ici.</span>
+            </h2>
+            <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-white/75">Offres vérifiées, stages et formations qualifiantes, près de chez vous.</p>
+            <div className="mt-6 flex flex-col gap-2 rounded-2xl bg-white p-2 text-encre shadow-[0_24px_60px_-20px_rgb(0_0_0/0.5)] @2xl:flex-row">
+              <label className="flex min-h-12 flex-1 items-center gap-2 px-2">
+                <Search className="size-4 text-gris" />
+                <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Métier, entreprise, secteur" aria-label="Rechercher une offre" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none" />
+              </label>
+              <label className="flex min-h-12 items-center gap-2 rounded-xl bg-doux px-3">
+                <MapPin className="size-4 text-gris" />
+                <select value={region} onChange={(e) => setRegion(e.target.value)} aria-label="Région" className="bg-transparent text-[13.5px] outline-none">
+                  <option>Toutes</option>
+                  {regionsAvecOffres.map((r) => <option key={r}>{r}</option>)}
+                </select>
+              </label>
+              <button onClick={allerAuxOffres} className="min-h-12 rounded-xl px-6 text-[14px] font-semibold" style={{ background: AMBRE, color: NUIT }}>Rechercher</button>
+            </div>
+          </div>
+          <div className="relative mx-auto hidden aspect-square w-full max-w-[300px] @4xl:block" aria-hidden>
+            <div className="absolute inset-[12%] rounded-full blur-3xl" style={{ background: `${AMBRE}33` }} />
+            <Objet3D nom="valise" taille={260} className="absolute left-[18%] top-[16%] w-[64%] motion-safe:animate-flotte" />
+            <Objet3D nom="graphique" taille={120} className="absolute left-[2%] top-[4%] w-[30%] motion-safe:animate-flotte [animation-delay:-2s]" />
+            <Objet3D nom="coche" taille={120} className="absolute bottom-[6%] right-[2%] w-[28%] motion-safe:animate-flotte [animation-delay:-4s]" />
+          </div>
+        </div>
+        <dl className="relative mt-9 grid grid-cols-3 gap-3 border-t border-white/15 pt-6">
+          {[["Jeunes inscrits", stats.inscrits], ["Offres publiées", stats.offres], ["Embauches", stats.placements]].map(([l, v]) => (
+            <div key={l as string}>
+              <dd className="chiffres text-[clamp(20px,2.6cqw,30px)] font-bold tracking-[-0.03em]">{nombre(v as number)}</dd>
+              <dt className="text-[12px] text-white/65">{l as string}</dt>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      {/* Secteurs */}
+      <section className="px-4 pt-8 @3xl:px-10">
+        <p className="text-[15px] font-semibold" style={{ color: NUIT }}>Parcourir par secteur</p>
+        <div className="mt-3 grid grid-cols-2 gap-2 @2xl:grid-cols-4 @5xl:grid-cols-7">
+          {parSecteur.map(({ s, n }) => (
+            <button
+              key={s}
+              onClick={() => { setSecteur(secteur === s ? null : s); allerAuxOffres(); }}
+              className={`flex min-h-16 flex-col justify-between rounded-2xl p-3 text-left transition-colors ${secteur === s ? "text-white" : "bg-doux hover:bg-ligne"}`}
+              style={secteur === s ? { background: NUIT } : undefined}
+            >
+              <span className="text-[13.5px] font-semibold">{s}</span>
+              <span className={`text-[12px] ${secteur === s ? "text-white/70" : "text-gris"}`}>{n * 41} offres</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Offres */}
+      <section id="tremplin-offres" className="scroll-mt-2 px-4 py-8 @3xl:px-10">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <p className="text-[15px] font-semibold" style={{ color: NUIT }}>Offres récentes</p>
+          <p className="text-[12.5px] text-gris">
+            {liste.length} offre{liste.length > 1 ? "s" : ""}{secteur ? ` · ${secteur}` : ""}{region !== "Toutes" ? ` · ${region}` : ""}
+            {(secteur || region !== "Toutes" || q) && (
+              <button onClick={() => { setSecteur(null); setRegion("Toutes"); setQ(""); }} className="ml-2 font-medium underline underline-offset-2">Tout afficher</button>
+            )}
+          </p>
+        </div>
         <ul className="mt-3 grid gap-3 @3xl:grid-cols-2">
           <AnimatePresence initial={false}>
             {liste.map((o) => (
-              <motion.li key={o.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgb(0_0_0/0.06)]">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-[15px] font-semibold tracking-[-0.02em]">{o.titre}</p>
-                    <p className="mt-0.5 text-[12.5px] text-gris">
-                      {o.employeur} · {o.region}
-                    </p>
-                  </div>
-                  <Pastille ton="info">{o.contrat}</Pastille>
-                </div>
-                <div className="mt-4 flex items-center justify-between">
-                  <span className="text-[12px] text-gris">
-                    {o.secteur} · {o.publiee}
+              <motion.li key={o.id} layout initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <button onClick={() => setOffre(o)} className="flex w-full gap-3 rounded-2xl bg-white p-4 text-left ring-1 ring-ligne transition-shadow hover:shadow-[0_14px_30px_-18px_rgb(11_46_111/0.45)]">
+                  <span className="grid size-12 shrink-0 place-items-center rounded-xl text-[14px] font-bold text-white" style={{ background: couleurEmployeur(o.employeur) }}>{initiales(o.employeur)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="text-[15px] font-semibold tracking-[-0.02em]">{o.titre}</span>
+                      {o.publiee === "Aujourd'hui" && <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold" style={{ background: `${AMBRE}26`, color: "#8a5a00" }}>Nouveau</span>}
+                    </span>
+                    <span className="mt-0.5 block text-[12.5px] text-gris">{o.employeur} · {o.region}</span>
+                    <span className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11.5px]">
+                      <span className="rounded-full bg-doux px-2 py-0.5 font-medium">{o.contrat}</span>
+                      <span className="rounded-full bg-doux px-2 py-0.5">{o.secteur}</span>
+                      <span className="ml-auto text-gris">{envoyes.includes(o.id) ? <span className="font-medium text-succes">Candidature envoyée</span> : o.publiee}</span>
+                    </span>
                   </span>
-                  {envoye === o.id ? (
-                    <span className="text-[13px] font-medium text-succes">Candidature envoyée</span>
-                  ) : (
-                    <button onClick={() => setOffre(o)} className="min-h-9 rounded-full bg-bleu px-4 text-[13px] font-medium text-white hover:bg-bleu-fonce">
-                      Postuler
-                    </button>
-                  )}
-                </div>
+                </button>
               </motion.li>
             ))}
           </AnimatePresence>
         </ul>
-      </div>
-      <Panneau ouvert={!!offre} fermer={() => setOffre(null)} titre="Postuler">
+      </section>
+
+      {/* Employeurs */}
+      <section className="mx-4 mb-8 flex flex-col items-start justify-between gap-4 rounded-3xl p-6 @3xl:mx-10 @3xl:flex-row @3xl:items-center" style={{ background: `${AMBRE}1f` }}>
+        <div>
+          <p className="text-[17px] font-bold tracking-[-0.02em]" style={{ color: NUIT }}>Vous recrutez&nbsp;?</p>
+          <p className="mt-1 text-[13.5px] text-encre/70">Publiez une offre : l&apos;agence vérifie l&apos;employeur et vous transmet les candidatures.</p>
+        </div>
+        <span className="inline-flex min-h-11 items-center rounded-full px-5 text-[13.5px] font-semibold text-white" style={{ background: NUIT }}>Publier une offre</span>
+      </section>
+      <div className="flex justify-center pb-8"><BadgeDemo /></div>
+
+      {/* Fiche de l'offre et candidature */}
+      <Panneau ouvert={!!offre} fermer={() => setOffre(null)} titre="Détail de l'offre">
         {offre && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              const n = nom.trim() || "Jeune candidat";
-              postuler(offre, n);
-              setEnvoye(offre.id);
+              postuler(offre, nom.trim() || "Jeune candidat");
+              setEnvoyes((l) => [...l, offre.id]);
               setOffre(null);
             }}
           >
-            <p className="text-[16px] font-semibold">{offre.titre}</p>
-            <p className="text-[13px] text-gris">
-              {offre.employeur} · {offre.region}
-            </p>
-            <label htmlFor="nom-demo" className="mt-5 block text-[13px] font-semibold">
-              Votre nom
-            </label>
-            <div className="mt-2 flex min-h-12 items-center gap-2 rounded-xl bg-doux px-3 focus-within:shadow-[inset_0_0_0_1.5px_var(--color-bleu)]">
-              <UserRound className="size-4 text-gris" />
-              <input id="nom-demo" value={nom} onChange={(e) => setNom(e.target.value.slice(0, 40))} placeholder="Prénom et nom" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none" />
+            <div className="flex items-center gap-3">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl text-[14px] font-bold text-white" style={{ background: couleurEmployeur(offre.employeur) }}>{initiales(offre.employeur)}</span>
+              <div>
+                <p className="text-[17px] font-semibold tracking-[-0.02em]">{offre.titre}</p>
+                <p className="text-[13px] text-gris">{offre.employeur} · {offre.region}</p>
+              </div>
             </div>
-            <div className="mt-3 rounded-xl border border-dashed border-gris-clair/70 p-3 text-[12.5px] text-gris">CV joint automatiquement depuis votre profil (démonstration).</div>
-            <button type="submit" className="mt-6 min-h-12 w-full rounded-full bg-bleu text-[15px] font-medium text-white hover:bg-bleu-fonce">
-              Envoyer ma candidature
-            </button>
-            <p className="mt-2 text-center text-[11.5px] text-gris">Démonstration : rien n&apos;est envoyé ni enregistré.</p>
+            <div className="mt-4 flex flex-wrap gap-1.5 text-[12px]">
+              <span className="rounded-full bg-doux px-2.5 py-1 font-medium">{offre.contrat}</span>
+              <span className="rounded-full bg-doux px-2.5 py-1">{offre.secteur}</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-succes/10 px-2.5 py-1 font-medium text-succes"><ShieldCheck className="size-3.5" />Employeur vérifié</span>
+            </div>
+            <p className="mt-5 text-[13px] font-semibold">Vos missions</p>
+            <ul className="mt-2 space-y-1.5 text-[13.5px] text-encre/80">
+              {(MISSIONS[offre.secteur] || MISSIONS.Commerce).map((m) => <li key={m} className="flex gap-2"><span className="mt-2 size-1.5 shrink-0 rounded-full" style={{ background: AMBRE }} />{m}</li>)}
+            </ul>
+            {envoyes.includes(offre.id) ? (
+              <p className="mt-6 rounded-xl bg-succes/10 p-3 text-center text-[13.5px] font-medium text-succes">Vous avez déjà postulé à cette offre.</p>
+            ) : (
+              <>
+                <label htmlFor="nom-demo" className="mt-6 block text-[13px] font-semibold">Votre nom</label>
+                <div className="mt-2 flex min-h-12 items-center gap-2 rounded-xl bg-doux px-3 focus-within:shadow-[inset_0_0_0_1.5px_#0b2e6f]">
+                  <UserRound className="size-4 text-gris" />
+                  <input id="nom-demo" value={nom} onChange={(e) => setNom(e.target.value.slice(0, 40))} placeholder="Prénom et nom" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none" />
+                </div>
+                <div className="mt-3 flex items-center gap-2 rounded-xl border border-dashed border-gris-clair/70 p-3 text-[12.5px] text-gris"><FileCheck2 className="size-4" />CV joint depuis votre profil (démonstration).</div>
+                <button type="submit" className="mt-5 min-h-12 w-full rounded-full text-[15px] font-semibold" style={{ background: AMBRE, color: NUIT }}>Envoyer ma candidature</button>
+                <p className="mt-2 text-center text-[11.5px] text-gris">Démonstration : rien n&apos;est envoyé ni enregistré.</p>
+              </>
+            )}
           </form>
         )}
       </Panneau>
       <AnimatePresence>
-        {envoye && (
-          <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={ressort} className="sticky bottom-4 z-10 mx-auto mb-4 flex w-fit items-center gap-3 rounded-full bg-encre py-2 pl-4 pr-2 text-[13px] text-white shadow-2xl">
+        {envoyes.length > 0 && (
+          <motion.div initial={{ y: 60, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 60, opacity: 0 }} transition={ressort} className="sticky bottom-4 z-10 mx-auto mb-4 flex w-fit items-center gap-3 rounded-full py-2 pl-4 pr-2 text-[13px] text-white shadow-2xl" style={{ background: NUIT }}>
             Candidature reçue par l&apos;agence
-            <button onClick={versAgence} className="min-h-9 rounded-full bg-white px-3.5 text-[12.5px] font-medium text-encre">
+            <button onClick={versAgence} className="min-h-9 rounded-full px-3.5 text-[12.5px] font-semibold" style={{ background: AMBRE, color: NUIT }}>
               Voir côté agence
             </button>
           </motion.div>
