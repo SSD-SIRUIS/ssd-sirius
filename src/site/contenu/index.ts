@@ -459,7 +459,96 @@ export const GARANTIES = [
 
 export const BESOINS = ["Application mobile", "Plateforme web", "Logiciel de gestion", "Boutique en ligne", "Paiement Mobile Money", "API ou automatisation", "Autre"];
 // Fourchettes indicatives (facultatives) : elles aident à préparer le premier échange, sans engager personne.
-export const BUDGETS = ["Moins de 1 million FCFA", "1 à 3 millions FCFA", "3 à 10 millions FCFA", "Plus de 10 millions FCFA", "Je ne sais pas encore"];
+export const BUDGETS = ["Moins de 500 000 FCFA", "500 000 à 1,5 million FCFA", "1,5 à 3 millions FCFA", "3 à 6 millions FCFA", "Plus de 6 millions FCFA", "Je ne sais pas encore"];
+
+// ------------------------------------------------------------------
+// Tarifs indicatifs (prix « à partir de »), pensés pour le Mali et l'Afrique de l'Ouest.
+// Repère : une application mobile complète + 6 mois de maintenance a été proposée à 5 000 €.
+// Le prix exact est toujours fixé dans une proposition écrite.
+// ------------------------------------------------------------------
+export const EUROS_PAR_FCFA = 1 / 655.957; // parité fixe FCFA / euro
+
+export type Offre = {
+  id: string;
+  titre: string;
+  pour: string;
+  apartir: number; // en FCFA
+  inclus: string[];
+  exemples: string;
+  services: IdExpertise[];
+};
+
+export const OFFRES: Offre[] = [
+  {
+    id: "site-web",
+    titre: "Site web",
+    pour: "Présenter votre activité, être trouvé sur Google et recevoir des demandes.",
+    apartir: 500_000,
+    inclus: [
+      "Design sur mesure, adapté au téléphone",
+      "Jusqu'à 5 pages : accueil, services, à propos, contact…",
+      "Formulaire de contact et bouton WhatsApp",
+      "Référencement de base sur Google",
+      "Mise en ligne et prise en main",
+    ],
+    exemples: "Site vitrine d'entreprise, de cabinet, d'ONG ou de commerce.",
+    services: ["plateformes"],
+  },
+  {
+    id: "application-web",
+    titre: "Application web",
+    pour: "Un outil en ligne avec des comptes, des données et des règles métier.",
+    apartir: 1_500_000,
+    inclus: [
+      "Cadrage et maquettes validées avec vous",
+      "Comptes utilisateurs et rôles (administrateur, agent, client…)",
+      "Base de données et tableau de bord",
+      "Paiement Mobile Money si nécessaire",
+      "Tests avec vos équipes, mise en ligne et formation",
+    ],
+    exemples: "Plateforme de services, boutique en ligne, logiciel de gestion, portail d'inscription.",
+    services: ["plateformes", "ecommerce", "logiciels"],
+  },
+  {
+    id: "application-mobile",
+    titre: "Application mobile",
+    pour: "Une application Android et iPhone, publiée sur les stores.",
+    apartir: 2_000_000,
+    inclus: [
+      "Une seule application pour Android et iPhone",
+      "Maquettes, développement et tests sur vrais téléphones",
+      "Espace d'administration pour gérer le contenu",
+      "Notifications et paiement Mobile Money si nécessaire",
+      "Publication sur Google Play et l'App Store",
+    ],
+    exemples: "Application de commande, marketplace, application client d'un site existant.",
+    services: ["mobile", "mobile-money"],
+  },
+  {
+    id: "integration",
+    titre: "Intégration, automatisation et outils internes",
+    pour: "Relier vos logiciels, encaisser en ligne et supprimer les tâches répétitives.",
+    apartir: 300_000,
+    inclus: [
+      "Analyse de vos outils et de vos flux actuels",
+      "Intégration Orange Money via un agrégateur de paiement",
+      "API, connexions entre logiciels et imports de fichiers",
+      "Automatisations : relances, rapports, notifications",
+      "Documentation technique remise",
+    ],
+    exemples: "Paiement Mobile Money sur un site existant, synchronisation de stocks, outil interne de suivi.",
+    services: ["integrations", "mobile-money"],
+  },
+];
+
+export const MAINTENANCE = { apartir: 75_000, texte: "Hébergement suivi, corrections, mises à jour de sécurité et petites évolutions, avec un interlocuteur dédié." };
+
+export const FACTEURS_PRIX = [
+  { titre: "Le nombre d'écrans et de parcours", texte: "Un site de 5 pages et une plateforme à 40 écrans ne demandent pas le même travail." },
+  { titre: "Les rôles et les règles métier", texte: "Validation à plusieurs niveaux, calculs, statuts : chaque règle se conçoit et se teste." },
+  { titre: "Les connexions extérieures", texte: "Paiement, SMS, logiciels existants, données à reprendre d'un ancien système." },
+  { titre: "Le contenu et les langues", texte: "Textes, photos et traductions fournis par vous, ou produits avec vous." },
+];
 // Délai de réponse affiché (décision du 04/12/2026).
 export const DELAI_REPONSE = "sous 24 h ouvrées";
 

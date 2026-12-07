@@ -21,7 +21,7 @@ export default function PleinEcran({ id }: { id: IdDemo }) {
             <Link
               key={x.id}
               href={`/demo/${x.id}`}
-              className={`rounded-full px-3.5 py-2 text-[13px] font-medium ${x.id === id ? "bg-encre text-white" : "bg-white text-encre hover:bg-ligne"}`}
+              className={`rounded-full px-3.5 py-2 text-[13px] font-medium ${x.id === id ? "bg-sombre text-white" : "bg-fond text-encre hover:bg-ligne"}`}
             >
               {x.court}
             </Link>

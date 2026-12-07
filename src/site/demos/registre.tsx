@@ -17,7 +17,10 @@ import type { IdDemo } from "./meta";
 export { DEMOS_META as DEMOS, type IdDemo } from "./meta";
 
 export function Demo({ id }: { id: IdDemo }) {
-  if (id === "gestion") return <DemoGestion />;
-  if (id === "boutique") return <DemoBoutique />;
-  return <DemoInstitution />;
+  // Un écran de produit reste clair, même quand le site est en mode sombre.
+  return (
+    <div className="theme-clair contents">
+      {id === "gestion" ? <DemoGestion /> : id === "boutique" ? <DemoBoutique /> : <DemoInstitution />}
+    </div>
+  );
 }

@@ -27,7 +27,7 @@ export default function PageSecteurs() {
           ))}
         </nav>
       </EnTetePage>
-      <section className="bg-white pb-24">
+      <section className="bg-fond pb-24">
         <div className="conteneur">
           {SECTEURS.map((s, i) => <BlocSecteur key={s.id} s={s} i={i} detail />)}
         </div>

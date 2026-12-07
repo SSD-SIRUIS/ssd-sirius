@@ -35,7 +35,7 @@ export default function Instrument({ photo }: { photo: string }) {
     reduit ? undefined : { transformOrigin: `${C}px ${C}px`, animation: `instrument-tour ${duree}s linear infinite ${sens < 0 ? "reverse" : ""}` };
 
   return (
-    <div className="@container relative aspect-square w-full select-none">
+    <div className="@container relative aspect-square w-full select-none text-encre">
       <style>{`@keyframes instrument-tour { to { transform: rotate(360deg); } }`}</style>
       <svg viewBox="0 0 1000 1000" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden>
         <defs>
@@ -48,15 +48,15 @@ export default function Instrument({ photo }: { photo: string }) {
 
         {/* Arcs extérieurs, hors du disque, qui tournent lentement */}
         <g style={tourne(90)}>
-          <path d={arc(468, 300, 352)} fill="none" stroke="#0b0b0f" strokeWidth="2" />
-          <path d={arc(468, 20, 48)} fill="none" stroke="#0b0b0f" strokeWidth="2" />
-          <path d={arc(458, 316, 330)} fill="none" stroke="#0b0b0f" strokeWidth="18" />
+          <path d={arc(468, 300, 352)} fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d={arc(468, 20, 48)} fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d={arc(458, 316, 330)} fill="none" stroke="currentColor" strokeWidth="18" />
           <path d={arc(476, 150, 205)} fill="none" stroke="#b8b8c0" strokeWidth="1.5" />
-          <path d={arc(458, 168, 176)} fill="none" stroke="#0b0b0f" strokeWidth="18" />
+          <path d={arc(458, 168, 176)} fill="none" stroke="currentColor" strokeWidth="18" />
         </g>
         <g style={tourne(140, -1)}>
-          <path d={arc(490, 60, 112)} fill="none" stroke="#0b0b0f" strokeWidth="1.5" strokeDasharray="2 9" />
-          <path d={arc(490, 236, 262)} fill="none" stroke="#0b0b0f" strokeWidth="1.5" />
+          <path d={arc(490, 60, 112)} fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 9" />
+          <path d={arc(490, 236, 262)} fill="none" stroke="currentColor" strokeWidth="1.5" />
         </g>
 
         {/* Le disque blanc, avec ses trois molettes à droite et sa pastille en bas à gauche */}
@@ -73,12 +73,12 @@ export default function Instrument({ photo }: { photo: string }) {
           const [dx, dy] = [r2(Math.cos((i * 70 - 40) * (Math.PI / 180)) * 18), r2(Math.sin((i * 70 - 40) * (Math.PI / 180)) * 18)];
           return (
             <g key={a}>
-              <circle cx={x} cy={y} r="27" fill="none" stroke="#0b0b0f" strokeWidth="1.5" />
-              <circle cx={x + dx} cy={y + dy} r="4.5" fill="#0b0b0f" />
+              <circle cx={x} cy={y} r="27" fill="none" stroke="currentColor" strokeWidth="1.5" />
+              <circle cx={x + dx} cy={y + dy} r="4.5" fill="currentColor" />
             </g>
           );
         })}
-        {[0, 1, 2, 3].map((i) => <circle key={i} cx={178 + i * 22} cy={790 + i * 12} r={i === 1 ? 5 : 3.5} fill={i === 1 ? "#0b0b0f" : "none"} stroke="#0b0b0f" strokeWidth="1.5" />)}
+        {[0, 1, 2, 3].map((i) => <circle key={i} cx={178 + i * 22} cy={790 + i * 12} r={i === 1 ? 5 : 3.5} fill={i === 1 ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.5" />)}
 
         {/* Graduations : elles tournent à l'inverse des arcs */}
         <g style={tourne(200, -1)}>
@@ -87,22 +87,22 @@ export default function Instrument({ photo }: { photo: string }) {
             const long = i % 10 === 0;
             const [x0, y0] = pt(long ? 372 : 380, a);
             const [x1, y1] = pt(390, a);
-            return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={long ? "#0b0b0f" : "#c9c9cf"} strokeWidth={long ? 2 : 1.2} />;
+            return <line key={i} x1={x0} y1={y0} x2={x1} y2={y1} stroke={long ? "currentColor" : "var(--color-gris-clair)"} strokeWidth={long ? 2 : 1.2} />;
           })}
         </g>
         <path d={arc(340, 210, 330)} fill="none" stroke="#e4e4e8" strokeWidth="10" strokeLinecap="round" />
-        <path d={arc(340, 230, 262)} fill="none" stroke="#0b0b0f" strokeWidth="10" strokeLinecap="round" />
-        <path d={arc(262, 300, 420)} fill="none" stroke="#0b0b0f" strokeWidth="12" />
+        <path d={arc(340, 230, 262)} fill="none" stroke="currentColor" strokeWidth="10" strokeLinecap="round" />
+        <path d={arc(262, 300, 420)} fill="none" stroke="currentColor" strokeWidth="12" />
         <path d={arc(262, 140, 200)} fill="none" stroke="#d7d7dc" strokeWidth="12" />
         <path d={arc(250, 0, 360)} fill="none" stroke="#ececf0" strokeWidth="1.5" />
 
         {/* Coordonnées de Bamako, en code-barres et en clair */}
         <g>
           {[3, 1, 2, 1, 4, 1, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 4, 1, 2].map((w, i, l) => (
-            <rect key={i} x="772" y={380 + l.slice(0, i).reduce((s, v) => s + v + 4, 0)} width={i % 3 === 0 ? 92 : 70} height={w} fill="#0b0b0f" opacity={0.85} />
+            <rect key={i} x="772" y={380 + l.slice(0, i).reduce((s, v) => s + v + 4, 0)} width={i % 3 === 0 ? 92 : 70} height={w} fill="currentColor" opacity={0.85} />
           ))}
         </g>
-        <text x="772" y="578" fontFamily="ui-monospace, monospace" fontSize="15" fill="#0b0b0f">N 12.639</text>
+        <text x="772" y="578" fontFamily="ui-monospace, monospace" fontSize="15" fill="currentColor">N 12.639</text>
         <text x="772" y="600" fontFamily="ui-monospace, monospace" fontSize="15" fill="#8a8a93">O 8.002</text>
 
         {/* Texte courbe du bas */}
@@ -132,8 +132,8 @@ export default function Instrument({ photo }: { photo: string }) {
         {["Web", "Mobile", "Métier"].map((t, i) => (
           <div key={t} className="flex items-center gap-1.5">
             <svg viewBox="0 0 20 20" className="size-[2.6em]" aria-hidden>
-              <circle cx="10" cy="10" r="9" fill="none" stroke="#0b0b0f" strokeWidth="1.2" />
-              <path d={`M10 10 L10 1 A9 9 0 ${i === 2 ? 1 : 0} 1 ${r2(10 + 9 * Math.sin(((i + 1) * 120 * Math.PI) / 180))} ${r2(10 - 9 * Math.cos(((i + 1) * 120 * Math.PI) / 180))} Z`} fill="#0b0b0f" />
+              <circle cx="10" cy="10" r="9" fill="none" stroke="currentColor" strokeWidth="1.2" />
+              <path d={`M10 10 L10 1 A9 9 0 ${i === 2 ? 1 : 0} 1 ${r2(10 + 9 * Math.sin(((i + 1) * 120 * Math.PI) / 180))} ${r2(10 - 9 * Math.cos(((i + 1) * 120 * Math.PI) / 180))} Z`} fill="currentColor" />
             </svg>
             <span className="font-mono uppercase tracking-[0.08em] text-encre/70">{t}</span>
           </div>
@@ -143,7 +143,7 @@ export default function Instrument({ photo }: { photo: string }) {
       {/* Six étapes, du cadrage à la mise en service */}
       <div className="absolute left-[12%] top-[33%] text-encre">
         <p className="text-[clamp(20px,7.5cqw,84px)] font-bold leading-none tracking-[-0.06em]">0{etape + 1}</p>
-        <p className="mt-[0.4em] inline-block bg-encre px-[0.6em] py-[0.15em] font-mono text-[clamp(6px,1.2cqw,13px)] text-white">ÉTAPE · {String(etape + 1).padStart(2, "0")}/06</p>
+        <p className="mt-[0.4em] inline-block bg-sombre px-[0.6em] py-[0.15em] font-mono text-[clamp(6px,1.2cqw,13px)] text-white">ÉTAPE · {String(etape + 1).padStart(2, "0")}/06</p>
         <p className="mt-[0.3em] w-[9em] text-[clamp(7px,1.35cqw,14px)] font-semibold leading-tight">{COURTS[etape]}</p>
       </div>
       <div className="absolute bottom-[21%] left-1/2 flex -translate-x-1/2 gap-[0.9%]" style={{ width: "40%" }} aria-label="Les six étapes de notre méthode">
@@ -152,7 +152,7 @@ export default function Instrument({ photo }: { photo: string }) {
             key={e.numero}
             title={e.titre}
             className={`grid aspect-[3/5] flex-1 place-items-center rounded-full border-[1.5px] font-mono text-[clamp(6px,1.05cqw,11px)] transition-colors duration-500 ${
-              i === etape ? "border-bleu bg-bleu text-white" : i < etape ? "border-encre bg-encre text-white" : "border-encre bg-white text-encre"
+              i === etape ? "border-bleu bg-bleu text-white" : i < etape ? "border-encre bg-sombre text-white" : "border-encre bg-fond text-encre"
             }`}
           >
             {e.numero}

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Marque } from "./Marque";
 import { CTA_PRINCIPAL, NAVIGATION } from "./liens";
+import BoutonMode from "./BoutonMode";
 
 export default function Barre() {
   const chemin = usePathname();
@@ -35,7 +36,7 @@ export default function Barre() {
     <>
       <a
         href="#contenu"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-fond focus:px-4 focus:py-2"
       >
         Aller au contenu
       </a>
@@ -68,7 +69,8 @@ export default function Barre() {
               );
             })}
           </ul>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <BoutonMode />
             <Link href={CTA_PRINCIPAL.href} className="bouton bouton-bleu !min-h-9 !px-4 !text-[14px]">
               <span className="hidden sm:inline">{CTA_PRINCIPAL.label}</span>
               <span className="sm:hidden">Contact</span>
@@ -82,10 +84,10 @@ export default function Barre() {
             >
               <span className="relative block h-3 w-5">
                 <span
-                  className={`absolute left-0 h-[1.5px] w-5 bg-encre transition-transform duration-300 ${ouvert ? "top-1.5 rotate-45" : "top-0"}`}
+                  className={`absolute left-0 h-[1.5px] w-5 bg-sombre transition-transform duration-300 ${ouvert ? "top-1.5 rotate-45" : "top-0"}`}
                 />
                 <span
-                  className={`absolute left-0 h-[1.5px] w-5 bg-encre transition-transform duration-300 ${ouvert ? "top-1.5 -rotate-45" : "top-3"}`}
+                  className={`absolute left-0 h-[1.5px] w-5 bg-sombre transition-transform duration-300 ${ouvert ? "top-1.5 -rotate-45" : "top-3"}`}
                 />
               </span>
             </button>
@@ -98,7 +100,7 @@ export default function Barre() {
               animate={{ opacity: 1, height: "100svh" }}
               exit={{ opacity: 0, height: 0 }}
               transition={{ duration: 0.45, ease: [0.32, 0.72, 0, 1] }}
-              className="-mx-2.5 mt-2 overflow-hidden bg-white/95 backdrop-blur-2xl sm:-mx-4 lg:hidden"
+              className="-mx-2.5 mt-2 overflow-hidden bg-fond/95 backdrop-blur-2xl sm:-mx-4 lg:hidden"
             >
               <ul className="conteneur pt-6">
                 {[{ href: "/", label: "Accueil" }, ...NAVIGATION].map((l, i) => (

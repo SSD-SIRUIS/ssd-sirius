@@ -24,12 +24,12 @@ export default function PageExpertises() {
         titre={<>Six services. <span className="accent-serif text-bleu">Une</span> exigence.</>}
         chapeau="Applications mobiles, plateformes web, logiciels de gestion, API et automatisation, sites e-commerce et intégration Mobile Money : nous concevons et développons les outils dont votre entreprise a besoin."
       />
-      <section className="bg-white pb-24">
+      <section className="bg-fond pb-24">
         <div className="conteneur">
           {EXPERTISES.map((e, i) => (
             <article key={e.id} id={e.id} className="grid scroll-mt-24 gap-10 border-t border-ligne py-14 md:py-20 lg:grid-cols-12 lg:gap-16">
               <Apparition className={`lg:col-span-5 ${i % 2 ? "lg:order-2" : ""}`}>
-                <div className="group rounded-[28px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] p-8">
+                <div className="group rounded-[28px] bg-[radial-gradient(120%_90%_at_50%_30%,var(--color-fond),var(--color-scene))] p-8">
                   <VisuelExpertise e={e} className="mx-auto max-w-md" />
                 </div>
               </Apparition>

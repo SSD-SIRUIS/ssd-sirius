@@ -42,10 +42,10 @@ export default function MethodeAccueil({ complet = false }: { complet?: boolean 
             const active = i < actives;
             return (
               <li key={e.numero} className="relative grid grid-cols-[40px_1fr] gap-5 pb-12 last:pb-0">
-                <span className={`chiffres relative z-10 grid size-10 place-items-center rounded-full text-[13px] font-semibold transition-colors duration-500 ${active ? "bg-bleu text-white" : "bg-white text-gris ring-1 ring-ligne"}`}>
+                <span className={`chiffres relative z-10 grid size-10 place-items-center rounded-full text-[13px] font-semibold transition-colors duration-500 ${active ? "bg-bleu text-white" : "bg-fond text-gris ring-1 ring-ligne"}`}>
                   {e.numero}
                 </span>
-                <div className={`rounded-[22px] bg-white p-6 transition-[box-shadow,opacity] duration-500 md:p-7 ${active ? "opacity-100 shadow-[0_20px_40px_-28px_rgb(6_26_77/0.35)]" : "opacity-60"}`}>
+                <div className={`rounded-[22px] bg-fond p-6 transition-[box-shadow,opacity] duration-500 md:p-7 ${active ? "opacity-100 shadow-[0_20px_40px_-28px_rgb(6_26_77/0.35)]" : "opacity-60"}`}>
                   <h3 className="text-[21px] font-semibold tracking-[-0.02em]">{e.titre}</h3>
                   <p className="mt-2 text-[16px] leading-relaxed text-gris">{e.texte}</p>
                   <p className="mt-4 inline-flex items-center gap-2 rounded-full bg-bleu-pale px-3 py-1 text-[13px] font-medium text-bleu">{e.livrable}</p>
@@ -62,7 +62,7 @@ export default function MethodeAccueil({ complet = false }: { complet?: boolean 
         </Apparition>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {GARANTIES.map((g, i) => (
-            <Apparition as="li" key={g.titre} delai={(i % 3) * 0.06} className="rounded-[22px] bg-white p-6">
+            <Apparition as="li" key={g.titre} delai={(i % 3) * 0.06} className="rounded-[22px] bg-fond p-6">
               <ShieldCheck className="size-5 text-bleu" aria-hidden />
               <h4 className="mt-4 text-[18px] font-semibold tracking-[-0.02em]">{g.titre}</h4>
               <p className="mt-1.5 text-[15px] leading-relaxed text-gris">{g.texte}</p>

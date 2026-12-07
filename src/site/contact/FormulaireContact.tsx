@@ -54,11 +54,11 @@ export default function FormulaireContact({ sombre = false }: { sombre?: boolean
     setBudget("");
   }
 
-  const champ = "mt-2 block w-full rounded-2xl border-0 bg-doux px-4 py-3.5 text-[17px] text-encre outline-none ring-1 ring-transparent transition placeholder:text-gris-clair focus:bg-white focus:ring-2 focus:ring-bleu";
+  const champ = "mt-2 block w-full rounded-2xl border-0 bg-doux px-4 py-3.5 text-[17px] text-encre outline-none ring-1 ring-transparent transition placeholder:text-gris-clair focus:bg-fond focus:ring-2 focus:ring-bleu";
   const etiquette = "block text-[14px] font-medium text-encre/80";
 
   return (
-    <div className={`relative rounded-[28px] bg-white p-6 text-encre md:p-9 ${sombre ? "" : "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_24px_60px_-30px_rgb(0_0_0/0.25)]"}`}>
+    <div className={`relative rounded-[28px] bg-fond p-6 text-encre md:p-9 ${sombre ? "" : "shadow-[0_0_0_1px_rgb(0_0_0/0.06),0_24px_60px_-30px_rgb(0_0_0/0.25)]"}`}>
       <AnimatePresence mode="wait">
         {etat === "ok" ? (
           <motion.div key="ok" role="status" tabIndex={-1} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} className="flex min-h-[460px] flex-col items-center justify-center text-center">

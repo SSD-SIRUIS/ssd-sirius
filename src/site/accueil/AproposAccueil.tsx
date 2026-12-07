@@ -7,7 +7,7 @@ import Apparition from "../ui/Apparition";
 // Section 08 — À propos : la raison d'être d'abord, l'équipe ensuite.
 export default function AproposAccueil() {
   return (
-    <section className="bg-white py-28 md:py-40" aria-labelledby="apropos-titre">
+    <section className="bg-fond py-28 md:py-40" aria-labelledby="apropos-titre">
       <div className="conteneur grid gap-14 lg:grid-cols-12 lg:items-center">
         <Apparition className="lg:col-span-7">
           <p className="surtitre">À propos</p>

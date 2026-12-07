@@ -1,5 +1,6 @@
 import { Inter, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { themeInitScript } from "@/components/ThemeToggle";
+import { modeSiteScript } from "@/site/ui/mode";
 import { SITE, CONTACT, SOCIAL, LEGAL, TEAM } from "@/data/site";
 import { EXPERTISES } from "@/site/contenu";
 
@@ -145,6 +146,8 @@ export default function RootLayout({ children }) {
       <head>
         {/* Applique le thème mémorisé avant le premier rendu (évite le flash) */}
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        {/* Site public : mode sombre selon le choix mémorisé, sinon selon l'appareil */}
+        <script dangerouslySetInnerHTML={{ __html: modeSiteScript }} />
       </head>
       <body>
         <script

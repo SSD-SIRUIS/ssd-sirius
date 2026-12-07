@@ -18,6 +18,11 @@
   --color-ligne: #e8e8ed;
   --color-doux: #f5f5f7;
   --color-nuit: #050507;
+  --color-fond: #ffffff;
+  --color-sombre: #0b0b0f;
+  --color-scene: #e9effc;
+  --color-hero-fond: #dcdee4;
+  --color-hero-carte: #f4f4f6;
 
   --color-bleu: #0a5cff;
   --color-bleu-fonce: #0640c4;
@@ -53,12 +58,51 @@
   }
 }
 
+/* ------------------------------------------------------------------
+   Mode sombre : suit le réglage de l'appareil, ou le choix mémorisé
+   (attribut data-mode posé avant le rendu par le script du layout racine).
+   Les couleurs sont redéfinies ; les classes restent les mêmes.
+   Les écrans de produits (démos, scènes des films) restent clairs : .theme-clair.
+   ------------------------------------------------------------------ */
+html[data-mode="sombre"] {
+  color-scheme: dark;
+  --color-fond: #000000;
+  --color-encre: #f5f5f7;
+  --color-gris: #a1a1a6;
+  --color-gris-clair: #6e6e73;
+  --color-ligne: #2c2c30;
+  --color-doux: #141416;
+  --color-sombre: #1c1c1f;
+  --color-scene: #10182e;
+  --color-hero-fond: #08090c;
+  --color-hero-carte: #131418;
+  --hero-reflet: rgb(255 255 255 / 0.06);
+  --color-bleu: #2f74ff;
+  --color-bleu-pale: #0f1f44;
+}
+html[data-mode="sombre"] .theme-clair {
+  color-scheme: light;
+  --color-fond: #ffffff;
+  --color-encre: #0b0b0f;
+  --color-gris: #6e6e73;
+  --color-gris-clair: #a1a1a6;
+  --color-ligne: #e8e8ed;
+  --color-doux: #f5f5f7;
+  --color-sombre: #0b0b0f;
+  --color-scene: #e9effc;
+  --color-bleu: #0a5cff;
+  --color-bleu-pale: #eaf1ff;
+  color: var(--color-encre);
+}
+
+:root { --hero-reflet: rgb(255 255 255 / 0.7); }
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    background: #fff;
+    background: var(--color-fond);
     color: var(--color-encre);
   }
   html.lenis, html.lenis body { height: auto; }
@@ -89,11 +133,11 @@
   .bouton:active { transform: scale(0.97); }
   .bouton-bleu { background: var(--color-bleu); color: #fff; box-shadow: 0 8px 24px -10px rgb(10 92 255 / 0.7); }
   .bouton-bleu:hover { background: var(--color-bleu-fonce); box-shadow: 0 14px 32px -12px rgb(10 92 255 / 0.8); }
-  .bouton-noir { background: var(--color-encre); color: #fff; }
+  .bouton-noir { background: var(--color-encre); color: var(--color-fond); }
   .bouton-noir:hover { background: #2a2a30; }
-  .bouton-blanc { background: #fff; color: var(--color-encre); }
+  .bouton-blanc { background: #fff; color: #0b0b0f; }
   .bouton-blanc:hover { background: #ececf0; }
-  .bouton-contour { box-shadow: inset 0 0 0 1px var(--color-ligne); color: var(--color-encre); background: #fff; }
+  .bouton-contour { box-shadow: inset 0 0 0 1px var(--color-ligne); color: var(--color-encre); background: var(--color-fond); }
   .bouton-contour:hover { box-shadow: inset 0 0 0 1px var(--color-gris-clair); }
 
   .lien-fleche { display: inline-flex; align-items: center; gap: 6px; color: var(--color-bleu); font-weight: 550; }
@@ -138,6 +182,15 @@
     --verre-ombre: 0 24px 60px -24px rgb(0 0 0 / 0.6);
     color: #fff;
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 0 20px rgb(255 255 255 / 0.05), var(--verre-ombre);
+  }
+  /* En mode sombre, le verre se teinte de noir (hors écrans de produits). */
+  html[data-mode="sombre"] :is(.verre, .verre-clair, .verre-epais):not(.theme-clair *) {
+    --verre-fond: linear-gradient(150deg, rgb(28 28 32 / 0.72), rgb(18 18 22 / 0.52));
+    --verre-lisere: rgb(255 255 255 / 0.22);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), inset 0 0 18px rgb(255 255 255 / 0.03), var(--verre-ombre);
+  }
+  html[data-mode="sombre"] .verre-epais:not(.theme-clair *) {
+    --verre-fond: linear-gradient(150deg, rgb(22 22 26 / 0.86), rgb(14 14 18 / 0.76));
   }
   html.verre-refracte :is(.verre, .verre-clair, .verre-sombre) {
     backdrop-filter: url(#verre-refraction) blur(var(--verre-flou)) saturate(1.8) brightness(1.04);

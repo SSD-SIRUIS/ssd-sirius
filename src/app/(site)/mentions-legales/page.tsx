@@ -20,7 +20,7 @@ function Bloc({ titre, id, children }: { titre: string; id?: string; children: R
 
 export default function PageMentions() {
   return (
-    <div className="bg-white pb-28 pt-36 md:pt-44">
+    <div className="bg-fond pb-28 pt-36 md:pt-44">
       <div className="conteneur max-w-[980px]">
         <p className="surtitre">Conformité</p>
         <h1 className="titre-section mt-3">Mentions légales</h1>

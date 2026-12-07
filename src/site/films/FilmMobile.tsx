@@ -72,7 +72,7 @@ function Scene({ p }: { p: MotionValue<number> }) {
       {/* La plateforme centrale, sur un ordinateur portable */}
       <motion.div style={{ opacity: ordiO, transform: transformOrdi, transformStyle: "preserve-3d" }} className="absolute left-[44cqw] top-[7cqw] w-[51cqw]">
         <div className="rounded-t-[1.6cqw] bg-[#1c1d22] p-[0.9cqw] ring-1 ring-white/15">
-          <div className="h-[29cqw] overflow-hidden rounded-[0.8cqw] bg-white">
+          <div className="h-[29cqw] overflow-hidden rounded-[0.8cqw] bg-fond">
             <div className="flex h-[2.6cqw] items-center gap-[0.5cqw] bg-[#f6f6f8] px-[1cqw]">
               {["#ff5f57", "#febc2e", "#28c840"].map((c) => <span key={c} className="size-[0.7cqw] rounded-full" style={{ background: c }} />)}
               <span className="ml-[1cqw] text-[0.95cqw] text-gris">Plateforme centrale</span>
@@ -91,7 +91,7 @@ function Scene({ p }: { p: MotionValue<number> }) {
               </div>
               <div className="h-[15cqw] space-y-[0.7cqw] rounded-[0.8cqw] bg-doux p-[0.9cqw]">
                 {["Reçue", "En préparation", "Livrée"].map((s, i) => (
-                  <div key={s} className="flex items-center gap-[0.5cqw] rounded-[0.6cqw] bg-white p-[0.6cqw] text-[0.9cqw] text-encre">
+                  <div key={s} className="flex items-center gap-[0.5cqw] rounded-[0.6cqw] bg-fond p-[0.6cqw] text-[0.9cqw] text-encre">
                     <span className={`size-[0.8cqw] rounded-full ${["bg-bleu", "bg-attention", "bg-succes"][i]}`} />{s}
                   </div>
                 ))}
@@ -112,7 +112,7 @@ function Scene({ p }: { p: MotionValue<number> }) {
 
       {/* Le téléphone */}
       <motion.div style={{ opacity: telO, transform: transformTel }} className="absolute left-1/2 top-[3cqw] -ml-[10.5cqw] h-[48cqw] w-[21cqw] rounded-[3cqw] bg-[linear-gradient(145deg,#2a2b31,#121317)] p-[0.8cqw] shadow-[0_3cqw_6cqw_-2cqw_rgb(0_0_0/0.7)] ring-1 ring-white/15">
-        <div className="relative h-full w-full overflow-hidden rounded-[2.3cqw] bg-white">
+        <div className="relative h-full w-full overflow-hidden rounded-[2.3cqw] bg-fond">
           <div className="absolute left-1/2 top-[0.8cqw] z-10 h-[1.6cqw] w-[6cqw] -translate-x-1/2 rounded-full bg-black" />
           {ECRANS.map((E, i) => <Ecran key={i} p={p} i={i}><E /></Ecran>)}
           <motion.div style={{ x: reflet }} className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgb(255_255_255/0.45),transparent)]" />
@@ -190,7 +190,7 @@ function Accueil() {
     <div className="flex h-full flex-col">
       <p className="text-[1.5cqw] font-semibold">Bonjour Awa</p>
       <div className="mt-[0.8cqw] flex items-center gap-[0.6cqw] rounded-[0.8cqw] bg-doux px-[0.8cqw] py-[0.7cqw] text-[0.9cqw] text-gris"><Search className="size-[1cqw]" />Rechercher</div>
-      <div className="mt-[1cqw] rounded-[1cqw] bg-bleu p-[1cqw] text-white"><p className="text-[1.1cqw] font-semibold">Nouveau service</p><span className="mt-[0.5cqw] block h-[0.6cqw] w-2/3 rounded-full bg-white/50" /></div>
+      <div className="mt-[1cqw] rounded-[1cqw] bg-bleu p-[1cqw] text-white"><p className="text-[1.1cqw] font-semibold">Nouveau service</p><span className="mt-[0.5cqw] block h-[0.6cqw] w-2/3 rounded-full bg-fond/50" /></div>
       <div className="mt-[1cqw] grid grid-cols-2 gap-[0.7cqw]">{[0, 1, 2, 3].map((i) => <div key={i} className="aspect-square rounded-[0.8cqw] bg-doux p-[0.7cqw]"><span className="block size-[2cqw] rounded-[0.5cqw] bg-bleu-pale" /><span className="mt-[0.6cqw] block h-[0.6cqw] w-3/4 rounded-full bg-ligne" /></div>)}</div>
       <Nav actif={0} />
     </div>
@@ -199,9 +199,9 @@ function Accueil() {
 function Espace() {
   return (
     <div className="flex h-full flex-col">
-      <div className="flex items-center gap-[0.8cqw]"><span className="size-[3cqw] rounded-full bg-bleu-pale" /><div className="space-y-[0.4cqw]"><T w="7cqw" c="bg-encre" /><T w="5cqw" /></div></div>
+      <div className="flex items-center gap-[0.8cqw]"><span className="size-[3cqw] rounded-full bg-bleu-pale" /><div className="space-y-[0.4cqw]"><T w="7cqw" c="bg-sombre" /><T w="5cqw" /></div></div>
       <p className="mt-[1.4cqw] text-[1.1cqw] font-semibold">Historique</p>
-      {[0, 1, 2, 3].map((i) => <div key={i} className="mt-[0.7cqw] flex items-center justify-between rounded-[0.7cqw] bg-doux p-[0.8cqw]"><div className="space-y-[0.4cqw]"><T w="8cqw" c="bg-encre/70" /><T w="5cqw" /></div><Check className="size-[1.2cqw] text-succes" /></div>)}
+      {[0, 1, 2, 3].map((i) => <div key={i} className="mt-[0.7cqw] flex items-center justify-between rounded-[0.7cqw] bg-doux p-[0.8cqw]"><div className="space-y-[0.4cqw]"><T w="8cqw" c="bg-sombre/70" /><T w="5cqw" /></div><Check className="size-[1.2cqw] text-succes" /></div>)}
       <Nav actif={3} />
     </div>
   );
@@ -224,10 +224,10 @@ function Commande() {
 }
 function Pro() {
   return (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-full flex-col bg-fond">
       <div className="flex items-center justify-between"><p className="text-[1.3cqw] font-semibold">Espace pro</p><Bell className="size-[1.3cqw] text-bleu" /></div>
-      <div className="mt-[1cqw] rounded-[1cqw] bg-encre p-[1cqw] text-white"><p className="text-[0.9cqw] text-white/60">Aujourd&apos;hui</p><p className="chiffres text-[2.2cqw] font-semibold">42 500 F</p></div>
-      {[0, 1, 2].map((i) => <div key={i} className="mt-[0.8cqw] flex items-center gap-[0.7cqw] rounded-[0.7cqw] ring-1 ring-ligne p-[0.8cqw]"><ShoppingBag className="size-[1.2cqw] text-bleu" /><div className="flex-1 space-y-[0.35cqw]"><T w="7cqw" c="bg-encre/70" /><T w="4cqw" /></div><span className="rounded-full bg-bleu px-[0.6cqw] py-[0.2cqw] text-[0.8cqw] text-white">Accepter</span></div>)}
+      <div className="mt-[1cqw] rounded-[1cqw] bg-sombre p-[1cqw] text-white"><p className="text-[0.9cqw] text-white/60">Aujourd&apos;hui</p><p className="chiffres text-[2.2cqw] font-semibold">42 500 F</p></div>
+      {[0, 1, 2].map((i) => <div key={i} className="mt-[0.8cqw] flex items-center gap-[0.7cqw] rounded-[0.7cqw] ring-1 ring-ligne p-[0.8cqw]"><ShoppingBag className="size-[1.2cqw] text-bleu" /><div className="flex-1 space-y-[0.35cqw]"><T w="7cqw" c="bg-sombre/70" /><T w="4cqw" /></div><span className="rounded-full bg-bleu px-[0.6cqw] py-[0.2cqw] text-[0.8cqw] text-white">Accepter</span></div>)}
       <Nav actif={2} />
     </div>
   );

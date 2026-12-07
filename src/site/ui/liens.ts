@@ -13,6 +13,7 @@ export const NAVIGATION = [
   { href: "/secteurs", label: "Secteurs" },
   { href: "/realisations", label: "Réalisations" },
   { href: "/approche", label: "Approche" },
+  { href: "/tarifs", label: "Tarifs" },
   { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },
 ];

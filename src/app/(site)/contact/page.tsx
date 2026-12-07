@@ -36,7 +36,7 @@ export default async function PageContact() {
 
   return (
     <>
-      <section className="bg-white pb-24 pt-36 md:pb-32 md:pt-48">
+      <section className="bg-fond pb-24 pt-36 md:pb-32 md:pt-48">
         <div className="conteneur grid gap-16 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
           <Apparition>
             <p className="surtitre">Contact</p>

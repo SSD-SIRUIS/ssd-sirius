@@ -17,7 +17,7 @@ export default function BlocSecteur({ s, i, detail = false }: { s: Secteur; i: n
         <Titre className="mt-2 text-[clamp(28px,3.2vw,44px)] font-semibold leading-[1.05] tracking-[-0.035em]">{s.titre}</Titre>
         <p className="mt-2 text-[15px] text-gris">{s.pour}</p>
         <p className="mt-6 text-[20px] leading-snug tracking-[-0.015em]">{s.accroche}</p>
-        <div className="group mt-8 rounded-[24px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] px-6 py-4">
+        <div className="group mt-8 rounded-[24px] bg-[radial-gradient(120%_90%_at_50%_30%,var(--color-fond),var(--color-scene))] px-6 py-4">
           <Composition3D objets={OBJETS_SECTEUR[s.id]} className="mx-auto max-w-[300px]" />
         </div>
       </Apparition>

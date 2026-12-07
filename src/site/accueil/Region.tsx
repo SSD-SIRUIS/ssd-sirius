@@ -36,7 +36,7 @@ export default function Region() {
   const H = carte.hauteur;
 
   return (
-    <section className="overflow-hidden bg-white py-28 md:py-40" aria-labelledby="region-titre">
+    <section className="overflow-hidden bg-fond py-28 md:py-40" aria-labelledby="region-titre">
       <div className="conteneur">
         <Apparition className="max-w-3xl">
           <p className="surtitre">Notre terrain</p>

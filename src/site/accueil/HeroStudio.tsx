@@ -50,10 +50,10 @@ export default function HeroStudio() {
   };
 
   return (
-    <section ref={section} onPointerMove={bouger} onPointerLeave={quitter} className="relative overflow-hidden bg-[#dcdee4]" aria-labelledby="hero-titre">
+    <section ref={section} onPointerMove={bouger} onPointerLeave={quitter} className="relative overflow-hidden bg-hero-fond" aria-labelledby="hero-titre">
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <img src={u(photo.id, 200, 125)} alt="" className="absolute inset-0 h-full w-full scale-125 object-cover opacity-45 blur-[70px] grayscale-[0.4]" />
-        <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_80%_70%,rgb(10_92_255/0.28),transparent_70%),radial-gradient(50%_50%_at_10%_10%,rgb(255_255_255/0.7),transparent_70%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(55%_60%_at_80%_70%,rgb(10_92_255/0.28),transparent_70%),radial-gradient(50%_50%_at_10%_10%,var(--hero-reflet),transparent_70%)]" />
         <div className="grain absolute inset-0" />
       </div>
 
@@ -63,7 +63,7 @@ export default function HeroStudio() {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 1.1, ease: sortie }}
           style={reduit ? undefined : { rotateX: rotX, rotateY: rotY, scale: recul, y: descente }}
-          className="relative flex min-h-[calc(100svh-80px)] flex-col overflow-hidden rounded-[26px] bg-[#f4f4f6] shadow-[0_0_0_1px_rgb(255_255_255/0.8),0_2px_4px_rgb(12_18_32/0.06),0_50px_120px_-40px_rgb(12_18_32/0.55)] sm:rounded-[36px] lg:min-h-[max(640px,calc(100svh-92px))]"
+          className="relative flex min-h-[calc(100svh-80px)] flex-col overflow-hidden rounded-[26px] bg-hero-carte shadow-[0_0_0_1px_rgb(255_255_255/0.8),0_2px_4px_rgb(12_18_32/0.06),0_50px_120px_-40px_rgb(12_18_32/0.55)] sm:rounded-[36px] lg:min-h-[max(640px,calc(100svh-92px))]"
         >
           <div className="relative z-30 flex items-center justify-between gap-4 px-5 pt-5 font-mono text-[10.5px] uppercase tracking-[0.08em] text-encre/55 sm:px-8 sm:pt-7 lg:px-12">
             <span>SSD Sirius · Développement logiciel</span>

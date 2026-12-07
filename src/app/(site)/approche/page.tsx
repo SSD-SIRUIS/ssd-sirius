@@ -33,7 +33,7 @@ export default function PageApproche() {
         titre={<>De la première réunion à la <span className="accent-serif text-bleu">mise en service</span>.</>}
         chapeau="Une organisation exigeante a besoin de savoir comment son projet sera conduit, qui décide, et ce qui se passe une fois l'outil en ligne. Voici notre façon de travailler."
       />
-      <section className="bg-white pb-24">
+      <section className="bg-fond pb-24">
         <div className="conteneur grid gap-4 md:grid-cols-2">
           {PRINCIPES.map((p, i) => (
             <Apparition key={p.titre} delai={(i % 2) * 0.06} className="rounded-[24px] bg-doux p-8">
@@ -44,7 +44,7 @@ export default function PageApproche() {
         </div>
       </section>
       <MethodeAccueil complet />
-      <section className="bg-white py-24">
+      <section className="bg-fond py-24">
         <div className="conteneur grid gap-10 lg:grid-cols-12">
           <Apparition className="lg:col-span-5"><h2 className="titre-moyen">Ce dont nous avons besoin de votre côté</h2></Apparition>
           <Apparition delai={0.06} className="lg:col-span-7">

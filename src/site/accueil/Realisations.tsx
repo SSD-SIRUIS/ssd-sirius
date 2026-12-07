@@ -23,7 +23,7 @@ export default function Realisations({ projets, mode = "accueil" }: { projets: C
   const [phare, ...autres] = projets;
   const page = mode === "page";
   return (
-    <section className={`bg-white ${page ? "pb-28 pt-4 md:pb-36" : "py-28 md:py-40"}`} aria-labelledby={page ? undefined : "real-titre"} aria-label={page ? "Réalisations livrées" : undefined}>
+    <section className={`bg-fond ${page ? "pb-28 pt-4 md:pb-36" : "py-28 md:py-40"}`} aria-labelledby={page ? undefined : "real-titre"} aria-label={page ? "Réalisations livrées" : undefined}>
       <div className="conteneur">
         {!page && (
           <Apparition className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -104,7 +104,7 @@ function Visuel({ projet, grand }: { projet: CarteProjet; grand: boolean }): Rea
   if (v.type === "ecran") {
     return (
       <div className={`relative flex items-end justify-center overflow-hidden px-8 pt-10 ${grand ? "h-80 md:h-[520px] md:pt-14" : "h-80"}`} style={{ background: v.fond }}>
-        <div className={`relative w-full translate-y-4 ${grand ? "max-w-4xl" : "max-w-xl"} overflow-hidden rounded-t-xl bg-white shadow-2xl ring-1 ring-black/5 transition-transform duration-700 ease-[var(--ease-sortie)] group-hover:translate-y-1`}>
+        <div className={`relative w-full translate-y-4 ${grand ? "max-w-4xl" : "max-w-xl"} overflow-hidden rounded-t-xl bg-fond shadow-2xl ring-1 ring-black/5 transition-transform duration-700 ease-[var(--ease-sortie)] group-hover:translate-y-1`}>
           <div className="flex h-6 items-center gap-1 bg-[#f1f1f4] px-2.5">
             <span className="size-2 rounded-full bg-[#ff5f57]" />
             <span className="size-2 rounded-full bg-[#febc2e]" />

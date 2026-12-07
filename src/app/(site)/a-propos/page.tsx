@@ -31,7 +31,7 @@ export default function PageAPropos() {
         chapeau="SSD Sirius conçoit, développe et fait évoluer des applications mobiles, des plateformes web et des logiciels de gestion pour les entreprises et les organisations du Mali et de l'Afrique de l'Ouest."
       />
 
-      <section className="bg-white pb-24 md:pb-32" aria-label="Mission et vision">
+      <section className="bg-fond pb-24 md:pb-32" aria-label="Mission et vision">
         <div className="conteneur grid gap-4 md:grid-cols-2">
           <Apparition className="rounded-[28px] bg-doux p-8 md:p-10">
             <p className="surtitre">Mission</p>
@@ -39,7 +39,7 @@ export default function PageAPropos() {
               Transformer les besoins d&apos;une entreprise en outils simples, réellement adoptés par ses équipes.
             </p>
           </Apparition>
-          <Apparition delai={0.08} className="rounded-[28px] bg-encre p-8 text-white md:p-10">
+          <Apparition delai={0.08} className="rounded-[28px] bg-sombre p-8 text-white md:p-10">
             <p className="surtitre text-white/60">Vision</p>
             <p className="mt-4 text-[24px] font-semibold leading-snug tracking-[-0.025em] md:text-[28px]">
               Des logiciels pensés pour la façon dont on travaille au Mali : usage d&apos;abord sur téléphone, connexions modestes, paiement Mobile Money.
@@ -56,7 +56,7 @@ export default function PageAPropos() {
           </Apparition>
           <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PRINCIPES.map(({ objet, titre, texte }, i) => (
-              <Apparition as="li" key={titre} delai={i * 0.06} className="rounded-[24px] bg-white p-7">
+              <Apparition as="li" key={titre} delai={i * 0.06} className="rounded-[24px] bg-fond p-7">
                 <Objet3D nom={objet} taille={96} className="-ml-2 -mt-2 size-24" />
                 <h3 className="mt-3 text-[20px] font-semibold tracking-[-0.02em]">{titre}</h3>
                 <p className="mt-2 text-[16px] leading-relaxed text-gris">{texte}</p>
@@ -66,7 +66,7 @@ export default function PageAPropos() {
         </div>
       </section>
 
-      <section className="bg-white py-24 md:py-32" aria-labelledby="titre-equipe">
+      <section className="bg-fond py-24 md:py-32" aria-labelledby="titre-equipe">
         <div className="conteneur">
           <Apparition>
             <p className="surtitre">Équipe</p>
@@ -101,7 +101,7 @@ export default function PageAPropos() {
 
       <Region />
 
-      <section className="bg-white py-24 md:py-32">
+      <section className="bg-fond py-24 md:py-32">
         <div className="conteneur grid gap-12 md:grid-cols-2 md:items-start">
           <Apparition>
             <h2 className="titre-moyen">Une entreprise malienne, immatriculée et joignable.</h2>

@@ -36,7 +36,7 @@ export default function FilmDefilant({
   const lisse = useSpring(scrollYProgress, { stiffness: 220, damping: 40, mass: 0.4 });
   const fige = useMotionValue(1);
   const p = reduit ? fige : lisse;
-  const fond = sombre ? "bg-nuit text-white" : "bg-white text-encre";
+  const fond = sombre ? "bg-nuit text-white" : "bg-fond text-encre";
 
   if (reduit) {
     return (
@@ -44,7 +44,7 @@ export default function FilmDefilant({
         <div className="conteneur">
           <p className="surtitre">{surtitre}</p>
           <h2 id={`${id}-titre`} className="titre-moyen mt-3 max-w-3xl">{message}</h2>
-          <div className="mx-auto mt-10 w-full max-w-[1100px]">{children(p)}</div>
+          <div className="theme-clair mx-auto mt-10 w-full max-w-[1100px]">{children(p)}</div>
           <ol className="mt-8 grid gap-3 md:grid-cols-2">
             {etapes.map((e) => <li key={e.texte} className={`text-[17px] ${sombre ? "text-white/70" : "text-gris"}`}>{e.texte}</li>)}
           </ol>
@@ -63,7 +63,7 @@ export default function FilmDefilant({
           </h2>
         </div>
         <div className="relative mt-5 w-full max-w-[1100px]" style={{ width: "min(1100px, 100%, calc((100svh - 260px) * 16 / 9))" }}>
-          {children(p)}
+          <div className="theme-clair">{children(p)}</div>
           {mention && <p className={`absolute -bottom-1 right-2 translate-y-full pt-1 text-[11px] ${sombre ? "text-white/40" : "text-gris-clair"}`}>{mention}</p>}
         </div>
         <div className="relative mt-7 h-14 w-full max-w-2xl text-center" aria-live="polite">

@@ -5,7 +5,7 @@ import Apparition from "../ui/Apparition";
 // Section 04 — Les secteurs, institutions et ONG en premier.
 export default function SecteursAccueil() {
   return (
-    <section className="bg-white py-28 md:py-36" aria-labelledby="secteurs-titre">
+    <section className="bg-fond py-28 md:py-36" aria-labelledby="secteurs-titre">
       <div className="conteneur">
         <Apparition className="max-w-3xl">
           <p className="surtitre">Secteurs</p>

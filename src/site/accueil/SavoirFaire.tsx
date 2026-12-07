@@ -41,7 +41,7 @@ export default function SavoirFaire() {
 
 function Case({ titre, texte, children, className = "" }: { titre: string; texte: string; children: ReactNode; className?: string }) {
   return (
-    <Apparition className={`flex flex-col overflow-hidden rounded-[28px] bg-white ${className}`}>
+    <Apparition className={`flex flex-col overflow-hidden rounded-[28px] bg-fond ${className}`}>
       <div className="relative flex h-60 items-center justify-center overflow-hidden md:h-72">{children}</div>
       <div className="px-7 pb-7">
         <h3 className="text-[21px] font-semibold tracking-[-0.025em]">{titre}</h3>
@@ -87,7 +87,7 @@ function ScenePaiement() {
               animate={{ opacity: 1 - k * 0.3, y: k * 58, scale: 1 - k * 0.05 }}
               exit={{ opacity: 0, y: 150, scale: 0.85 }}
               transition={{ type: "spring", stiffness: 260, damping: 26 }}
-              className="absolute inset-x-0 top-0 flex items-center gap-3 rounded-2xl bg-white/90 p-3.5 shadow-[0_0_0_1px_rgb(0_0_0/0.05),0_12px_30px_-12px_rgb(0_0_0/0.2)] backdrop-blur"
+              className="absolute inset-x-0 top-0 flex items-center gap-3 rounded-2xl bg-fond/90 p-3.5 shadow-[0_0_0_1px_rgb(0_0_0/0.05),0_12px_30px_-12px_rgb(0_0_0/0.2)] backdrop-blur"
               style={{ zIndex: 3 - k }}
             >
               <span className="size-10 shrink-0 rounded-xl" style={{ background: o.couleur }} />
@@ -145,7 +145,7 @@ function SceneAcces() {
         <motion.div key={r.role} animate={{ scale: i === k ? 1.03 : 1, opacity: i === k ? 1 : 0.55 }} className="flex items-center gap-3 rounded-2xl bg-doux px-4 py-3">
           <span className="flex-1 text-[14px] font-medium">{r.role}</span>
           {r.droits.map((d, j) => (
-            <span key={j} className={`grid size-7 place-items-center rounded-full ${d ? "bg-bleu text-white" : "bg-white text-gris-clair"}`}>
+            <span key={j} className={`grid size-7 place-items-center rounded-full ${d ? "bg-bleu text-white" : "bg-fond text-gris-clair"}`}>
               {d ? <LockOpen className="size-3.5" /> : <Lock className="size-3.5" />}
             </span>
           ))}

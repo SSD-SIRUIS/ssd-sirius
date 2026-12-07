@@ -100,7 +100,7 @@ export default function Ouverture({
   const ligne = PROFILS.find((p) => p.id === profil)!.ligne;
 
   return (
-    <section ref={section} className="relative bg-white" style={{ height: reduit ? "auto" : `${ECRANS * 100}svh` }} aria-label="Accueil">
+    <section ref={section} className="relative bg-fond" style={{ height: reduit ? "auto" : `${ECRANS * 100}svh` }} aria-label="Accueil">
       {/* Ancre « Démonstrations » : le point où la fenêtre est grande ouverte */}
       <span id="demos" aria-hidden className="absolute left-0" style={{ top: reduit ? "100svh" : `${(ECRANS - 1) * OUVERT_A * 100 + 4}svh` }} />
       <div ref={scene} className={`${reduit ? "relative min-h-svh" : "sticky top-0 h-svh"} flex flex-col items-center justify-center overflow-hidden px-5`}>
@@ -152,7 +152,7 @@ export default function Ouverture({
             {ANNEAUX.map((a) => (
               <span key={a} className={`absolute rounded-full border border-white/20 ${a}`} />
             ))}
-            <span className="size-3 rounded-full bg-white shadow-[0_0_24px_rgb(255_255_255/0.9)]" />
+            <span className="size-3 rounded-full bg-fond shadow-[0_0_24px_rgb(255_255_255/0.9)]" />
           </motion.div>
 
           <motion.div
@@ -174,7 +174,7 @@ export default function Ouverture({
                       onClick={() => setDemo(d.id)}
                       className={`relative min-h-8 rounded-full px-3 text-[12.5px] font-medium transition-colors sm:px-3.5 sm:text-[13px] ${demo === d.id ? "text-encre" : "text-white/75 hover:text-white"}`}
                     >
-                      {demo === d.id && <motion.span layoutId="demo-onglet" className="absolute inset-0 rounded-full bg-white" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                      {demo === d.id && <motion.span layoutId="demo-onglet" className="absolute inset-0 rounded-full bg-fond" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
                       <span className="relative">{d.court}</span>
                     </button>
                   ))}

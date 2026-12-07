@@ -129,7 +129,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* En-tête */}
-      <header className="bg-white pb-14 pt-32 md:pt-40">
+      <header className="bg-fond pb-14 pt-32 md:pt-40">
         <div className="conteneur">
           <Link href="/realisations" className="inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-gris hover:text-encre">
             <ChevronLeft className="size-4" /> Réalisations
@@ -185,7 +185,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
 
       {/* Visuel principal */}
       {!enPreparation && (trio.length >= 3 || p.cover_url) && (
-        <section className="bg-white pb-8" aria-label={`Aperçu de ${p.title}`}>
+        <section className="bg-fond pb-8" aria-label={`Aperçu de ${p.title}`}>
           <div className="conteneur">
             <Apparition>
               {trio.length >= 3 ? (
@@ -219,7 +219,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
       )}
 
       {/* Récit + fiche technique */}
-      <section className="bg-white py-20 md:py-28">
+      <section className="bg-fond py-20 md:py-28">
         <div className="conteneur grid gap-14 md:grid-cols-[300px_1fr] md:gap-20">
           <aside>
             <dl className="md:sticky md:top-24">
@@ -275,7 +275,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
               {p.highlights.map((h: any, i: number) => {
                 const Icone = ICONES[h.icon] || Sparkles;
                 return (
-                  <Apparition as="li" key={h.title} delai={(i % 3) * 0.06} className="rounded-[24px] bg-white p-7">
+                  <Apparition as="li" key={h.title} delai={(i % 3) * 0.06} className="rounded-[24px] bg-fond p-7">
                     <span className="grid size-11 place-items-center rounded-2xl bg-bleu-pale text-bleu">
                       <Icone className="size-5" />
                     </span>
@@ -291,7 +291,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
 
       {/* Fonctionnalités */}
       {p.featureGroups?.length > 0 && (
-        <section className="bg-white py-24 md:py-32">
+        <section className="bg-fond py-24 md:py-32">
           <div className="conteneur">
             <Apparition>
               <h2 className="titre-section">{etape?.featuresTitle || "Fonctionnalités"}</h2>
@@ -317,7 +317,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
 
       {/* Parcours utilisateur */}
       {!enPreparation && p.parcours?.length > 0 && (
-        <section className="bg-white pb-24 md:pb-32">
+        <section className="bg-fond pb-24 md:pb-32">
           <div className="conteneur">
             <Apparition>
               <h2 className="titre-section">Le parcours utilisateur</h2>
@@ -351,7 +351,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
 
       {/* Technique et principes */}
       {(p.techGroups?.length > 0 || p.principles?.length > 0 || p.role_sirius?.length > 0) && (
-        <section className="bg-white py-24 md:py-32">
+        <section className="bg-fond py-24 md:py-32">
           <div className="conteneur grid gap-16 lg:grid-cols-2">
             {p.techGroups?.length > 0 && (
               <Apparition>
@@ -401,7 +401,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
         <section className="bg-doux py-16" aria-label="Aller plus loin">
           <div className={`conteneur grid gap-4 md:grid-cols-2 ${p.link_url && services.length > 1 ? "lg:grid-cols-3" : ""}`}>
             {p.link_url && (
-              <a href={p.link_url} target="_blank" rel="noopener" className="group flex min-h-24 items-center justify-between gap-6 rounded-[24px] bg-white p-7 transition-shadow hover:shadow-[0_20px_40px_-24px_rgb(10_30_80/0.3)]">
+              <a href={p.link_url} target="_blank" rel="noopener" className="group flex min-h-24 items-center justify-between gap-6 rounded-[24px] bg-fond p-7 transition-shadow hover:shadow-[0_20px_40px_-24px_rgb(10_30_80/0.3)]">
                 <span>
                   <span className="block text-[14px] text-gris">Le produit</span>
                   <span className="mt-1 block text-[20px] font-semibold tracking-[-0.02em]">{p.link_label || `Voir ${p.title} en ligne`}</span>
@@ -410,7 +410,7 @@ export default async function FicheProjet({ params }: { params: Promise<{ slug: 
               </a>
             )}
             {services.map((s) => (
-              <Link key={s.href} href={s.href} className="group flex min-h-24 items-center justify-between gap-6 rounded-[24px] bg-white p-7 transition-shadow hover:shadow-[0_20px_40px_-24px_rgb(10_30_80/0.3)]">
+              <Link key={s.href} href={s.href} className="group flex min-h-24 items-center justify-between gap-6 rounded-[24px] bg-fond p-7 transition-shadow hover:shadow-[0_20px_40px_-24px_rgb(10_30_80/0.3)]">
                 <span>
                   <span className="block text-[14px] text-gris">Le service correspondant</span>
                   <span className="mt-1 block text-[20px] font-semibold tracking-[-0.02em]">{s.label}</span>

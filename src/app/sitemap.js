@@ -7,7 +7,7 @@ export default async function sitemap() {
   const base = SITE.url.replace(/\/$/, "");
   const now = new Date();
 
-  const routes = ["", "/expertises", ...EXPERTISES.map((e) => `/expertises/${e.id}`), "/secteurs", "/realisations", "/approche", "/a-propos", "/contact", "/demo/gestion", "/demo/boutique", "/demo/institution"].map(
+  const routes = ["", "/expertises", ...EXPERTISES.map((e) => `/expertises/${e.id}`), "/secteurs", "/realisations", "/approche", "/tarifs", "/a-propos", "/contact", "/demo/gestion", "/demo/boutique", "/demo/institution"].map(
     (path) => ({
       url: `${base}${path}`,
       lastModified: now,

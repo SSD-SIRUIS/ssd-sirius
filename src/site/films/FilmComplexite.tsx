@@ -84,7 +84,7 @@ function Scene({ p }: { p: MotionValue<number> }) {
       {/* Plan 3-4 : la plateforme */}
       <motion.div
         style={{ opacity: plateO, scale: plateS, y: plateY, rotateX, transformOrigin: "50% 100%" }}
-        className="absolute left-[8cqw] top-[4cqw] h-[46cqw] w-[84cqw] overflow-hidden rounded-[1.6cqw] bg-white shadow-[0_3cqw_6cqw_-2cqw_rgb(6_26_77/0.35)] ring-1 ring-black/5"
+        className="absolute left-[8cqw] top-[4cqw] h-[46cqw] w-[84cqw] overflow-hidden rounded-[1.6cqw] bg-fond shadow-[0_3cqw_6cqw_-2cqw_rgb(6_26_77/0.35)] ring-1 ring-black/5"
       >
         <Plateforme p={p} />
       </motion.div>
@@ -137,7 +137,7 @@ function Plateforme({ p }: { p: MotionValue<number> }) {
       {/* Barre du navigateur */}
       <div className="flex h-[3.4cqw] items-center gap-[0.6cqw] border-b border-ligne bg-[#f6f6f8] px-[1.4cqw]">
         {["#ff5f57", "#febc2e", "#28c840"].map((c) => <span key={c} className="size-[0.8cqw] rounded-full" style={{ background: c }} />)}
-        <span className="mx-auto flex h-[1.8cqw] w-[26cqw] items-center justify-center rounded-[0.5cqw] bg-white text-[0.95cqw] text-gris">suivi.votre-organisation.ml</span>
+        <span className="mx-auto flex h-[1.8cqw] w-[26cqw] items-center justify-center rounded-[0.5cqw] bg-fond text-[0.95cqw] text-gris">suivi.votre-organisation.ml</span>
       </div>
 
       {/* Barre latérale */}
@@ -152,11 +152,11 @@ function Plateforme({ p }: { p: MotionValue<number> }) {
         {([["Tableau de bord", LayoutDashboard, ""], ["Demandes", Inbox, "312"], ["Usagers", Users, ""], ["Antennes", MapPin, "5"], ["Rapports", ChartColumn, ""], ["Réglages", Settings, ""]] as const).map(([t, Icone, n], i) => (
           <div key={t} className={`mb-[0.35cqw] flex items-center gap-[0.7cqw] rounded-[0.6cqw] px-[0.8cqw] py-[0.55cqw] text-[1cqw] ${i === 0 ? "bg-bleu-pale font-medium text-bleu" : "text-gris"}`}>
             <Icone className="size-[1.2cqw] shrink-0" />{t}
-            {n && <span className="chiffres ml-auto rounded-full bg-white px-[0.5cqw] text-[0.8cqw] text-gris ring-1 ring-ligne">{n}</span>}
+            {n && <span className="chiffres ml-auto rounded-full bg-fond px-[0.5cqw] text-[0.8cqw] text-gris ring-1 ring-ligne">{n}</span>}
           </div>
         ))}
         <div className="mt-auto flex items-center gap-[0.7cqw] border-t border-ligne pt-[1cqw]">
-          <span className="grid size-[2.2cqw] shrink-0 place-items-center rounded-full bg-encre text-[0.85cqw] font-semibold text-white">AD</span>
+          <span className="grid size-[2.2cqw] shrink-0 place-items-center rounded-full bg-sombre text-[0.85cqw] font-semibold text-white">AD</span>
           <span className="leading-tight">
             <span className="block text-[0.95cqw] font-medium">Awa Diallo</span>
             <span className="block text-[0.8cqw] text-gris">Cheffe de service</span>
@@ -183,9 +183,7 @@ function Plateforme({ p }: { p: MotionValue<number> }) {
       </Apparait>
 
       {/* Indicateurs */}
-      <Indicateur p={p} debut={0.58} x={15.6} titre="Demandes reçues" valeur={1248} tendance="+12 % vs T3" fleche="haut">
-        <MiniCourbe p={p} />
-      </Indicateur>
+      <Indicateur p={p} debut={0.58} x={15.6} titre="Demandes reçues" valeur={1248} tendance="+12 % vs T3" fleche="haut" />
       <Indicateur p={p} debut={0.6} x={32.6} titre="En traitement" valeur={312} tendance="dont 41 en attente de pièces">
         <Repartition p={p} />
       </Indicateur>
@@ -201,7 +199,7 @@ function Plateforme({ p }: { p: MotionValue<number> }) {
         <div className="flex items-center gap-[1cqw]">
           <p className="mr-auto text-[1.1cqw] font-semibold">Demandes par semaine</p>
           <span className="flex items-center gap-[0.4cqw] text-[0.85cqw] text-gris"><span className="size-[0.75cqw] rounded-[0.2cqw] bg-bleu" />Reçues</span>
-          <span className="flex items-center gap-[0.4cqw] text-[0.85cqw] text-gris"><span className="h-[0.2cqw] w-[1.1cqw] rounded-full bg-encre" />Traitées</span>
+          <span className="flex items-center gap-[0.4cqw] text-[0.85cqw] text-gris"><span className="h-[0.2cqw] w-[1.1cqw] rounded-full bg-sombre" />Traitées</span>
         </div>
         <Graphique p={p} />
       </Carte>
@@ -225,11 +223,11 @@ function Apparait({ p, debut, x, className, children }: { p: MotionValue<number>
 }
 
 function Carte(props: { p: MotionValue<number>; debut: number; x: number; className: string; children: React.ReactNode }) {
-  return <Apparait {...props} className={`rounded-[1cqw] bg-white p-[1.3cqw] shadow-[0_0.4cqw_1.2cqw_-0.6cqw_rgb(10_30_80/0.12)] ring-1 ring-ligne ${props.className}`} />;
+  return <Apparait {...props} className={`rounded-[1cqw] bg-fond p-[1.3cqw] shadow-[0_0.4cqw_1.2cqw_-0.6cqw_rgb(10_30_80/0.12)] ring-1 ring-ligne ${props.className}`} />;
 }
 
 function Indicateur({ p, debut, x, titre, valeur, decimales = 0, suffixe = "", tendance, fleche, children }: {
-  p: MotionValue<number>; debut: number; x: number; titre: string; valeur: number; decimales?: number; suffixe?: string; tendance: string; fleche?: "haut" | "bas"; children: React.ReactNode;
+  p: MotionValue<number>; debut: number; x: number; titre: string; valeur: number; decimales?: number; suffixe?: string; tendance: string; fleche?: "haut" | "bas"; children?: React.ReactNode;
 }) {
   const v = useTransform(p, [0.72, 0.88], [0, valeur], { clamp: true });
   const texte = useTransform(v, (n) => `${n.toLocaleString("fr-FR", { minimumFractionDigits: decimales, maximumFractionDigits: decimales })}${suffixe}`);
@@ -242,7 +240,7 @@ function Indicateur({ p, debut, x, titre, valeur, decimales = 0, suffixe = "", t
       <motion.p style={{ opacity: tendO }} className={`mt-[0.7cqw] flex items-center gap-[0.2cqw] whitespace-nowrap text-[0.8cqw] font-medium ${fleche ? "text-succes" : "text-gris"}`}>
         {fleche && <Fleche className="size-[0.9cqw]" />}{tendance}
       </motion.p>
-      <div className="absolute right-[1.2cqw] top-[1.1cqw]">{children}</div>
+      {children && <div className="absolute right-[1.2cqw] top-[1.1cqw]">{children}</div>}
     </Carte>
   );
 }
@@ -250,16 +248,6 @@ function Indicateur({ p, debut, x, titre, valeur, decimales = 0, suffixe = "", t
 function Pastille({ p }: { p: MotionValue<number> }) {
   const s = useTransform(p, [0.88, 0.91], [0, 1], { clamp: true });
   return <motion.span style={{ scale: s }} className="absolute right-[0.35cqw] top-[0.35cqw] size-[0.6cqw] rounded-full bg-alerte ring-[0.15cqw] ring-white" />;
-}
-
-function MiniCourbe({ p }: { p: MotionValue<number> }) {
-  const l = useTransform(p, [0.74, 0.88], [0, 1], { clamp: true });
-  const pts = RECUES.map((v, i) => `${(i / 11) * 60},${24 - ((v - 70) / 80) * 22}`).join(" ");
-  return (
-    <svg viewBox="-2 -2 64 28" className="h-[2.2cqw] w-[5cqw]" aria-hidden>
-      <motion.polyline points={pts} fill="none" stroke="#0a5cff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" style={{ pathLength: l }} />
-    </svg>
-  );
 }
 
 function Repartition({ p }: { p: MotionValue<number> }) {

@@ -56,7 +56,7 @@ export default async function PageExpertise({ params }: { params: Promise<{ id: 
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(donneesStructurees(e)).replace(/</g, "\\u003c") }} />
-      <header className="bg-white pb-16 pt-32 md:pt-40">
+      <header className="bg-fond pb-16 pt-32 md:pt-40">
         <div className="conteneur grid gap-12 lg:grid-cols-12 lg:items-center">
           <Apparition className="lg:col-span-7">
             <Link href="/expertises" className="inline-flex min-h-11 items-center gap-1 text-[15px] font-medium text-gris hover:text-encre">
@@ -67,14 +67,14 @@ export default async function PageExpertise({ params }: { params: Promise<{ id: 
             <p className="chapeau mt-6 max-w-2xl">{e.impact}</p>
           </Apparition>
           <Apparition delai={0.1} className="lg:col-span-5">
-            <div className="group rounded-[32px] bg-[radial-gradient(120%_90%_at_50%_30%,#ffffff,#e9effc)] p-8">
+            <div className="group rounded-[32px] bg-[radial-gradient(120%_90%_at_50%_30%,var(--color-fond),var(--color-scene))] p-8">
               <VisuelExpertise e={e} className="mx-auto max-w-lg" taille={560} />
             </div>
           </Apparition>
         </div>
       </header>
 
-      <section className="bg-white py-20">
+      <section className="bg-fond py-20">
         <div className="conteneur grid gap-14 lg:grid-cols-12">
           <Apparition className="lg:col-span-5">
             <h2 className="titre-moyen">Le problème que nous traitons</h2>
@@ -90,7 +90,7 @@ export default async function PageExpertise({ params }: { params: Promise<{ id: 
           <Apparition><h2 className="titre-section">Ce que nous construisons.</h2></Apparition>
           <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {e.capacites.map((c, i) => (
-              <Apparition as="li" key={c} delai={(i % 3) * 0.05} className="flex gap-4 rounded-[22px] bg-white p-6 text-[17px] leading-snug">
+              <Apparition as="li" key={c} delai={(i % 3) * 0.05} className="flex gap-4 rounded-[22px] bg-fond p-6 text-[17px] leading-snug">
                 <span className="grid size-9 shrink-0 place-items-center rounded-full bg-bleu-pale text-bleu"><Check className="size-4" /></span>
                 {c}
               </Apparition>
@@ -99,7 +99,7 @@ export default async function PageExpertise({ params }: { params: Promise<{ id: 
         </div>
       </section>
 
-      <section className="bg-white py-24">
+      <section className="bg-fond py-24">
         <div className="conteneur">
           <Apparition><h2 className="titre-section">Ce que vous y gagnez.</h2></Apparition>
           <ul className="mt-12 grid gap-10 md:grid-cols-3">
@@ -139,7 +139,7 @@ export default async function PageExpertise({ params }: { params: Promise<{ id: 
         </div>
       </section>
 
-      <section className="bg-white py-24">
+      <section className="bg-fond py-24">
         <div className="conteneur grid gap-14 lg:grid-cols-12">
           <Apparition className="lg:col-span-5">
             <h2 className="titre-moyen">Notre façon de travailler</h2>
@@ -168,6 +168,9 @@ export default async function PageExpertise({ params }: { params: Promise<{ id: 
         <div className="conteneur grid gap-14 lg:grid-cols-12">
           <Apparition className="lg:col-span-4">
             <h2 className="titre-moyen">Questions fréquentes</h2>
+            <Link href="/tarifs" className="lien-fleche mt-6 text-[16px]">
+              Voir nos tarifs indicatifs <ArrowUpRight className="size-4" />
+            </Link>
           </Apparition>
           <div className="divide-y divide-ligne border-y border-ligne lg:col-span-8">
             {e.faq.map((q) => (
@@ -183,7 +186,7 @@ export default async function PageExpertise({ params }: { params: Promise<{ id: 
         </div>
       </section>
 
-      <nav aria-label="Autres expertises" className="border-t border-ligne bg-white py-16">
+      <nav aria-label="Autres expertises" className="border-t border-ligne bg-fond py-16">
         <p className="conteneur mb-6 text-[15px] font-semibold text-gris">Nos autres services</p>
         <div className="conteneur grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {autres.map((a) => (
