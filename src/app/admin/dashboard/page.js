@@ -7,6 +7,7 @@ import { getSupabaseBrowser } from "@/lib/supabase";
 
 export default function DashboardPage() {
   const [stats, setStats] = useState(null);
+  const [crm, setCrm] = useState(null);
 
   useEffect(() => {
     const supabase = getSupabaseBrowser();
@@ -24,6 +25,27 @@ export default function DashboardPage() {
         leadsNew: leadsNew.count ?? 0,
         leadsTotal: leadsTotal.count ?? 0,
       });
+
+      // Indicateurs commerciaux (CRM)
+      const now = new Date().toISOString();
+      const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString();
+      const [actifs, aRelancer, rdv, envoyes, recus] = await Promise.all([
+        supabase.from("prospects").select("id", { count: "exact", head: true }).not("stage", "in", "(gagne,perdu)"),
+        supabase.from("prospects").select("id", { count: "exact", head: true }).lte("next_action_at", now),
+        supabase.from("meetings").select("id", { count: "exact", head: true }).eq("status", "prevu").gte("starts_at", now),
+        supabase.from("activities").select("prospect_id").eq("type", "email_out").gte("occurred_at", monthAgo),
+        supabase.from("activities").select("prospect_id, meta").eq("type", "email_in").gte("occurred_at", monthAgo),
+      ]);
+      const contactes = new Set((envoyes.data || []).map((a) => a.prospect_id));
+      const repondus = new Set(
+        (recus.data || []).filter((a) => !a.meta?.auto_reply && contactes.has(a.prospect_id)).map((a) => a.prospect_id)
+      );
+      setCrm({
+        actifs: actifs.count ?? 0,
+        aRelancer: aRelancer.count ?? 0,
+        rdv: rdv.count ?? 0,
+        taux: contactes.size ? `${Math.round((repondus.size / contactes.size) * 100)} %` : "—",
+      });
     })();
   }, []);
 
@@ -32,6 +54,13 @@ export default function DashboardPage() {
     { label: "Publiées", value: stats?.published, href: "/admin/projects", icon: "Check" },
     { label: "Demandes non traitées", value: stats?.leadsNew, href: "/admin/leads", icon: "Inbox" },
     { label: "Demandes (total)", value: stats?.leadsTotal, href: "/admin/leads", icon: "Users" },
+  ];
+
+  const crmCards = [
+    { label: "Prospects en cours", value: crm?.actifs, href: "/admin/crm", icon: "Workflow" },
+    { label: "Relances en retard ou du jour", value: crm?.aRelancer, href: "/admin/crm/prospects", icon: "BellRing" },
+    { label: "Rendez-vous à venir", value: crm?.rdv, href: "/admin/crm/rdv", icon: "Video" },
+    { label: "Taux de réponse (30 j)", value: crm?.taux, href: "/admin/crm/sequences", icon: "BarChart3" },
   ];
 
   return (
@@ -43,6 +72,20 @@ export default function DashboardPage() {
         </Link>
       </div>
 
+      <h2 className="stats__label" style={{ marginBottom: 12 }}>Commercial</h2>
+      <div className="grid grid-4" style={{ marginBottom: 28 }}>
+        {crmCards.map((c) => (
+          <Link key={c.label} href={c.href} className="card">
+            <span className="icon-orbit">
+              <Icon name={c.icon} />
+            </span>
+            <span className="stats__value">{c.value ?? "—"}</span>
+            <span className="stats__label">{c.label}</span>
+          </Link>
+        ))}
+      </div>
+
+      <h2 className="stats__label" style={{ marginBottom: 12 }}>Site</h2>
       <div className="grid grid-4">
         {cards.map((c) => (
           <Link key={c.label} href={c.href} className="card">

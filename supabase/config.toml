@@ -12,3 +12,10 @@ major_version = 15
 [auth]
 # Autoriser la connexion e-mail / mot de passe pour l'admin
 enable_signup = false
+
+# Boîte de test locale (Mailpit) : les e-mails du CRM envoyés en local
+# arrivent sur http://127.0.0.1:54324 au lieu de partir pour de vrai.
+[inbucket]
+enabled = true
+port = 54324
+smtp_port = 54325

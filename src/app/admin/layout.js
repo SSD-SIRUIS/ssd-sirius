@@ -1,6 +1,7 @@
 "use client";
 
 import "@/styles/legacy.css";
+import "@/styles/crm.css";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import Icon from "@/components/Icon";
@@ -9,6 +10,10 @@ import { useSession, signOut } from "@/lib/useSession";
 
 const LINKS = [
   { href: "/admin/dashboard", label: "Tableau de bord", icon: "LayoutDashboard" },
+  { href: "/admin/crm", label: "Pipeline", icon: "Workflow" },
+  { href: "/admin/crm/prospects", label: "Prospects", icon: "Users" },
+  { href: "/admin/crm/sequences", label: "Séquences", icon: "Send" },
+  { href: "/admin/crm/rdv", label: "Rendez-vous", icon: "Video" },
   { href: "/admin/projects", label: "Réalisations", icon: "FolderKanban" },
   { href: "/admin/leads", label: "Demandes", icon: "Inbox" },
   { href: "/admin/settings", label: "Paramètres", icon: "Settings" },
@@ -80,7 +85,11 @@ export default function AdminLayout({ children }) {
           <Link
             key={l.href}
             href={l.href}
-            aria-current={pathname === l.href ? "page" : undefined}
+            aria-current={
+              pathname === l.href || (l.href !== "/admin/crm" && pathname.startsWith(l.href + "/"))
+                ? "page"
+                : undefined
+            }
           >
             <Icon name={l.icon} />
             {l.label}

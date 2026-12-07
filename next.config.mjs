@@ -12,6 +12,9 @@ const supabaseHost = (() => {
 const nextConfig = {
   // Conteneur reproductible pour Google Cloud Run
   output: "standalone",
+  // Dossier de build : surchargeable pour lancer un second `next dev`
+  // en parallèle (scripts/dev-crm-local.mjs) sans conflit de verrou.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   poweredByHeader: false,
   redirects() {
