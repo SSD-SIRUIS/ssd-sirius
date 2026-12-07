@@ -63,7 +63,8 @@ export const CRM_CONFIG = {
   windowStart: Number(process.env.CRM_SEND_HOUR_START || 8),
   windowEnd: Number(process.env.CRM_SEND_HOUR_END || 18),
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, ""),
-  bookingUrl: process.env.NEXT_PUBLIC_BOOKING_URL || "",
+  // Variable serveur lue à l'exécution (les NEXT_PUBLIC_* sont figées au build).
+  bookingUrl: process.env.CRM_BOOKING_URL || process.env.NEXT_PUBLIC_BOOKING_URL || "",
 };
 
 /** Sommes-nous dans la plage d'envoi (lun.–ven., heures ouvrées, UTC) ? */
