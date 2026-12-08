@@ -12,6 +12,7 @@ import {
   OBJECTIONS,
   OBJECTION_LABEL,
   SOURCE_LABEL,
+  CHANNEL_LABEL,
   STAGES,
   STAGE_LABEL,
   formatDate,
@@ -65,7 +66,7 @@ export default function ProspectPage() {
     const [pr, ac, en, me] = await Promise.all([
       supabase.from("prospects").select("*").eq("id", id).maybeSingle(),
       supabase.from("activities").select("*").eq("prospect_id", id).order("occurred_at", { ascending: false }),
-      supabase.from("enrollments").select("*, sequences(name)").eq("prospect_id", id).order("created_at"),
+      supabase.from("enrollments").select("*, sequences(name), enrollment_steps(*)").eq("prospect_id", id).order("created_at"),
       supabase.from("meetings").select("*").eq("prospect_id", id).order("starts_at", { ascending: false }),
     ]);
     setP(pr.data || null);
@@ -371,6 +372,19 @@ export default function ProspectPage() {
               <dd>{p.website ? <a href={p.website.startsWith("http") ? p.website : `https://${p.website}`} target="_blank" rel="noopener noreferrer">{p.website}</a> : "—"}</dd>
               <dt>Secteur</dt>
               <dd>{p.sector || "—"}</dd>
+              <dt>Canal</dt>
+              <dd>{CHANNEL_LABEL[p.channel] || "—"}</dd>
+              <dt>Score</dt>
+              <dd>{p.score ? `${p.score} / 10` : "—"}</dd>
+              {Object.entries(p.links || {}).map(([k, v]) => (
+                <LinkRow key={k} label={k} url={v} />
+              ))}
+              {p.media && (
+                <>
+                  <dt>Médias</dt>
+                  <dd>{p.media}</dd>
+                </>
+              )}
               <dt>Source</dt>
               <dd>{SOURCE_LABEL[p.source] || p.source}</dd>
               <dt>Valeur</dt>
@@ -380,8 +394,21 @@ export default function ProspectPage() {
               <dt>Créé</dt>
               <dd>{formatDate(p.created_at)}</dd>
             </dl>
+            {p.reason && (
+              <div style={{ marginTop: 14 }}>
+                <div className="muted" style={{ fontSize: 12.5 }}>Pourquoi ce prospect</div>
+                <p className="timeline__body" style={{ marginTop: 4 }}>{p.reason}</p>
+              </div>
+            )}
             {p.notes && <p className="timeline__body" style={{ marginTop: 14 }}>{p.notes}</p>}
           </section>
+
+          {p.call_script && (
+            <section className="panel crm-card">
+              <h2>Script d'appel</h2>
+              <p className="timeline__body" style={{ marginTop: 0 }}>{p.call_script}</p>
+            </section>
+          )}
 
           <section className="panel crm-card">
             <h2>Prochaine action</h2>
@@ -404,11 +431,19 @@ export default function ProspectPage() {
             {enrs.length === 0 && <p className="muted" style={{ fontSize: 13.5, marginBottom: 12 }}>Ce prospect n'est dans aucune séquence.</p>}
             {enrs.map((e) => (
               <div key={e.id} style={{ fontSize: 13.5, paddingBottom: 10, marginBottom: 10, borderBottom: "1px solid var(--line)" }}>
-                <div style={{ color: "var(--text)" }}>{e.sequences?.name}</div>
+                <div style={{ color: "var(--text)" }}>{e.sequences?.name || "Séquence personnalisée"}</div>
                 <div className="muted" style={{ fontSize: 12.5 }}>
-                  {ENROLLMENT_LABEL[e.status]} · {e.steps_sent} e-mail(s) envoyé(s)
-                  {e.status === "active" && e.next_send_at ? ` · prochain ${relative(e.next_send_at)}` : ""}
+                  {ENROLLMENT_LABEL[e.status]} · {e.steps_sent}
+                  {e.enrollment_steps?.length ? ` / ${e.enrollment_steps.length}` : ""} e-mail(s) envoyé(s)
+                  {e.status === "active" && e.next_send_at
+                    ? e.enrollment_steps?.length && e.steps_sent >= e.enrollment_steps.length
+                      ? ` · classé « Sans réponse » ${relative(e.next_send_at)} sans réponse`
+                      : ` · prochain ${relative(e.next_send_at)}`
+                    : ""}
                 </div>
+                {e.enrollment_steps?.length > 0 && (
+                  <StepsEditor enrollment={e} supabase={supabase} onSaved={load} />
+                )}
                 {e.last_error && <div className="crm-msg crm-msg--err" style={{ marginTop: 4 }}>{e.last_error}</div>}
                 <div style={{ marginTop: 6 }}>
                   {e.status === "active" ? (
@@ -484,5 +519,92 @@ export default function ProspectPage() {
         />
       )}
     </div>
+  );
+}
+
+/** Ligne « réseau » de la fiche : libellé lisible + lien cliquable. */
+function LinkRow({ label, url }) {
+  const names = { linkedin: "LinkedIn", facebook: "Facebook", instagram: "Instagram", youtube: "YouTube", tiktok: "TikTok", autres: "Autres liens" };
+  const href = /^https?:\/\//.test(url) ? url : `https://${url}`;
+  return (
+    <>
+      <dt>{names[label] || label}</dt>
+      <dd>
+        {/^\S+$/.test(url) ? (
+          <a href={href} target="_blank" rel="noopener noreferrer">{url.replace(/^https?:\/\/(www\.)?/, "")}</a>
+        ) : (
+          url
+        )}
+      </dd>
+    </>
+  );
+}
+
+/**
+ * Messages d'une séquence personnalisée : ceux déjà partis sont en lecture
+ * seule, les suivants restent modifiables jusqu'à leur envoi.
+ */
+function StepsEditor({ enrollment, supabase, onSaved }) {
+  const steps = [...enrollment.enrollment_steps].sort((a, b) => a.position - b.position);
+  const [open, setOpen] = useState(null);
+  const [draft, setDraft] = useState({ subject: "", body: "" });
+  const [saving, setSaving] = useState(false);
+  let day = 0;
+
+  async function save(step) {
+    setSaving(true);
+    await supabase.from("enrollment_steps").update({ subject: draft.subject, body: draft.body }).eq("id", step.id);
+    setSaving(false);
+    setOpen(null);
+    onSaved();
+  }
+
+  return (
+    <ol style={{ listStyle: "none", margin: "8px 0 0", padding: 0 }}>
+      {steps.map((st, i) => {
+        day += st.delay_days;
+        const sent = i < enrollment.steps_sent;
+        const editing = open === st.id;
+        return (
+          <li key={st.id} style={{ padding: "6px 0", borderTop: "1px dashed var(--line)" }}>
+            <button
+              type="button"
+              onClick={() => {
+                setOpen(editing ? null : st.id);
+                setDraft({ subject: st.subject, body: st.body });
+              }}
+              aria-expanded={editing}
+              style={{ display: "flex", gap: 8, width: "100%", minHeight: 32, alignItems: "center", background: "none", border: 0, padding: 0, cursor: "pointer", color: "var(--text-2)", textAlign: "left", fontSize: 12.5 }}
+            >
+              <Icon name={sent ? "CheckCircle2" : "Clock"} width={14} height={14} style={{ flexShrink: 0, color: sent ? "var(--green)" : "var(--text-4)" }} />
+              <span style={{ flexShrink: 0, color: "var(--text-4)" }}>J+{day}</span>
+              <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{st.subject}</span>
+            </button>
+            {editing &&
+              (sent ? (
+                <div className="crm-preview" style={{ marginTop: 6, fontSize: 12.5 }}>{st.body}</div>
+              ) : (
+                <div style={{ marginTop: 6 }}>
+                  <input
+                    aria-label="Objet"
+                    value={draft.subject}
+                    onChange={(e) => setDraft({ ...draft, subject: e.target.value })}
+                    style={{ width: "100%", height: 34, padding: "0 10px", border: "1px solid var(--line-2)", borderRadius: 6, background: "var(--bg)", color: "var(--text)", fontSize: 13 }}
+                  />
+                  <textarea
+                    aria-label="Message"
+                    value={draft.body}
+                    onChange={(e) => setDraft({ ...draft, body: e.target.value })}
+                    style={{ width: "100%", minHeight: 160, marginTop: 6, padding: 10, border: "1px solid var(--line-2)", borderRadius: 6, background: "var(--bg)", color: "var(--text)", fontSize: 13, lineHeight: 1.5 }}
+                  />
+                  <button type="button" className="btn btn--ghost btn--sm" disabled={saving} onClick={() => save(st)} style={{ marginTop: 6 }}>
+                    <Icon name="Check" /> Enregistrer ce message
+                  </button>
+                </div>
+              ))}
+          </li>
+        );
+      })}
+    </ol>
   );
 }

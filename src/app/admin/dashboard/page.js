@@ -58,7 +58,7 @@ export default function DashboardPage() {
 
   const crmCards = [
     { label: "Prospects en cours", value: crm?.actifs, href: "/admin/crm", icon: "Workflow" },
-    { label: "Relances en retard ou du jour", value: crm?.aRelancer, href: "/admin/crm/prospects", icon: "BellRing" },
+    { label: "Relances en retard ou du jour", value: crm?.aRelancer, href: "/admin/crm/a-traiter", icon: "BellRing" },
     { label: "Rendez-vous à venir", value: crm?.rdv, href: "/admin/crm/rdv", icon: "Video" },
     { label: "Taux de réponse (30 j)", value: crm?.taux, href: "/admin/crm/sequences", icon: "BarChart3" },
   ];

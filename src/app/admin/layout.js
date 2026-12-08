@@ -10,6 +10,7 @@ import { useSession, signOut } from "@/lib/useSession";
 
 const LINKS = [
   { href: "/admin/dashboard", label: "Tableau de bord", icon: "LayoutDashboard" },
+  { href: "/admin/crm/a-traiter", label: "À traiter", icon: "BellRing" },
   { href: "/admin/crm", label: "Pipeline", icon: "Workflow" },
   { href: "/admin/crm/prospects", label: "Prospects", icon: "Users" },
   { href: "/admin/crm/sequences", label: "Séquences", icon: "Send" },

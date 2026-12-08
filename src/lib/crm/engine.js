@@ -3,9 +3,39 @@
 // SERVEUR UNIQUEMENT. Appelé par /api/crm/cron (planifié ou bouton admin).
 // ------------------------------------------------------------------
 import { CRM_CONFIG } from "@/lib/crm/server";
-import { mailConfigured, sendToProspect } from "@/lib/crm/mailer";
+import { mailConfigured, sendInternal, sendToProspect } from "@/lib/crm/mailer";
+import { replySignal } from "@/lib/crm/constants";
 
-const STOP_STAGES = ["gagne", "perdu"];
+const STOP_STAGES = ["gagne", "perdu", "sans_reponse"];
+
+// Délai après le dernier e-mail avant de classer le prospect « Sans réponse ».
+const CLOSE_AFTER_DAYS = Number(process.env.CRM_CLOSE_AFTER_DAYS || 5);
+
+/** Étapes d'une inscription : celles du prospect, sinon celles de la séquence commune. */
+async function stepsFor(client, enr) {
+  const q = enr.sequence_id
+    ? client.from("sequence_steps").select("position, delay_days, subject, body").eq("sequence_id", enr.sequence_id)
+    : client.from("enrollment_steps").select("position, delay_days, subject, body").eq("enrollment_id", enr.id);
+  const { data } = await q.order("position");
+  return data || [];
+}
+
+/** Toutes les relances sont parties sans réponse : on clôt. */
+async function closeWithoutReply(client, enr) {
+  await client.from("enrollments").update({ status: "terminee", next_send_at: null }).eq("id", enr.id);
+  const p = enr.prospects;
+  if (p && ["a_contacter", "contacte"].includes(p.stage)) {
+    await client.from("prospects").update({ stage: "sans_reponse" }).eq("id", p.id);
+    await client.from("activities").insert({
+      prospect_id: p.id,
+      type: "statut",
+      subject: "Contacté → Sans réponse",
+      body: `Aucune réponse ${CLOSE_AFTER_DAYS} jours après la dernière relance.`,
+      author_id: null,
+      meta: { from: p.stage, to: "sans_reponse", auto: true },
+    });
+  }
+}
 
 function startOfDayUtc() {
   const d = new Date();
@@ -60,7 +90,8 @@ export async function runDueSequences(client) {
       break;
     }
     const p = enr.prospects;
-    if (!enr.sequences?.active) {
+    // Séquence commune en pause : on attend. (Une séquence propre au prospect n'a pas de pause.)
+    if (enr.sequence_id && !enr.sequences?.active) {
       report.skipped++;
       continue;
     }
@@ -73,14 +104,11 @@ export async function runDueSequences(client) {
       continue;
     }
 
-    const { data: steps } = await client
-      .from("sequence_steps")
-      .select("position, delay_days, subject, body")
-      .eq("sequence_id", enr.sequence_id)
-      .order("position");
-    const step = steps?.[enr.steps_sent];
+    const steps = await stepsFor(client, enr);
+    const step = steps[enr.steps_sent];
     if (!step) {
-      await client.from("enrollments").update({ status: "terminee", next_send_at: null }).eq("id", enr.id);
+      await closeWithoutReply(client, enr);
+      report.closed = (report.closed || 0) + 1;
       continue;
     }
 
@@ -114,7 +142,7 @@ export async function runDueSequences(client) {
           auto: true,
           message_id: sent.messageId,
           sequence_id: enr.sequence_id,
-          sequence: enr.sequences?.name,
+          sequence: enr.sequences?.name || "Séquence personnalisée",
           step: step.position,
         },
       });
@@ -122,8 +150,12 @@ export async function runDueSequences(client) {
         .from("enrollments")
         .update({
           steps_sent: enr.steps_sent + 1,
-          status: next ? "active" : "terminee",
-          next_send_at: next ? new Date(now.getTime() + next.delay_days * 86400000).toISOString() : null,
+          // Après le dernier e-mail, l'inscription reste active le temps du délai
+          // de grâce : au passage suivant, elle sera close en « Sans réponse ».
+          status: "active",
+          next_send_at: new Date(
+            now.getTime() + (next ? next.delay_days : CLOSE_AFTER_DAYS) * 86400000
+          ).toISOString(),
           last_error: null,
         })
         .eq("id", enr.id);
@@ -235,7 +267,7 @@ export async function checkReplies(client) {
             .from("prospects")
             .update({
               last_reply_at: (parsed.date || new Date()).toISOString(),
-              ...(["a_contacter", "contacte"].includes(prospect.stage) ? { stage: "en_discussion" } : {}),
+              ...(["a_contacter", "contacte", "sans_reponse"].includes(prospect.stage) ? { stage: "en_discussion" } : {}),
             })
             .eq("id", prospect.id);
         }
@@ -254,5 +286,95 @@ export async function checkReplies(client) {
   await client
     .from("crm_state")
     .upsert({ key: "imap", value: { lastUid, uidValidity, checkedAt: new Date().toISOString() } });
+  return report;
+}
+
+// ------------------------------------------------------------------
+// Alertes aux associés : une réponse de prospect ou une demande via le site
+// -> un e-mail à chaque associé (profils admin ayant une adresse).
+// ------------------------------------------------------------------
+
+async function alertRecipients(client) {
+  const extra = (process.env.CRM_ALERT_TO || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const { data } = await client.from("profiles").select("email").eq("role", "admin").not("email", "is", null);
+  return [...new Set([...(data || []).map((p) => p.email), ...extra])];
+}
+
+export async function sendAlerts(client) {
+  const report = { sent: 0, errors: [] };
+  if (!mailConfigured()) return { ...report, skipped: "SMTP non configuré" };
+
+  // Seulement les 2 derniers jours : pas de rafale au premier déploiement.
+  const since = new Date(Date.now() - 2 * 86400000).toISOString();
+  const { data: items, error } = await client
+    .from("activities")
+    .select("id, type, subject, body, meta, occurred_at, prospects(id, name, company, phone, owner_id)")
+    .in("type", ["email_in", "formulaire"])
+    .gte("occurred_at", since)
+    .is("meta->>alerted", null)
+    .order("occurred_at")
+    .limit(20);
+  if (error) return { ...report, errors: [error.message] };
+  if (!items?.length) return report;
+
+  const to = await alertRecipients(client);
+  if (!to.length) return { ...report, skipped: "Aucun associé avec une adresse e-mail" };
+
+  const { data: team } = await client.from("profiles").select("user_id, display_name");
+  const nameOf = (id) => team?.find((m) => m.user_id === id)?.display_name || "personne";
+  const base = CRM_CONFIG.siteUrl;
+  const NL = String.fromCharCode(10);
+
+  for (const a of items) {
+    // Réserve l'alerte avant l'envoi (deux passages simultanés n'envoient qu'une fois).
+    const { data: claimed } = await client
+      .from("activities")
+      .update({ meta: { ...(a.meta || {}), alerted: true } })
+      .eq("id", a.id)
+      .is("meta->>alerted", null)
+      .select("id");
+    if (!claimed?.length) continue;
+    if (a.meta?.auto_reply) continue; // réponse automatique : pas d'alerte
+
+    const p = a.prospects || {};
+    const who = p.company && p.name && p.company !== p.name ? `${p.name} (${p.company})` : p.company || p.name || "Un prospect";
+    const signal = a.type === "formulaire" ? "formulaire" : replySignal(`${a.subject} ${a.body}`);
+    const title = {
+      chaud: `Prospect chaud : ${who} a répondu`,
+      formulaire: `Nouvelle demande via le site : ${who}`,
+      refus: `Refus : ${who}`,
+      reponse: `Réponse de ${who}`,
+    }[signal];
+    const excerpt = String(a.body || "").trim().slice(0, 1200);
+
+    try {
+      await sendInternal({
+        to,
+        subject: `[CRM] ${title}`,
+        text: [
+          title,
+          "",
+          `Responsable : ${nameOf(p.owner_id)}`,
+          p.phone ? `Téléphone : ${p.phone}` : null,
+          "",
+          a.subject ? `Objet : ${a.subject}` : null,
+          excerpt ? ["", excerpt, ""].join(NL) : null,
+          `Ouvrir la fiche : ${base}/admin/crm/prospects/${p.id}`,
+          `Tout ce qui attend une réponse : ${base}/admin/crm/a-traiter`,
+          "",
+          signal === "refus"
+            ? "Pensez à passer le prospect en « Perdu » (ou à le désinscrire s'il le demande)."
+            : "Répondez vous-même depuis la boîte mail, puis cliquez « Traité » dans le CRM.",
+        ]
+          .filter((l) => l !== null)
+          .join(NL),
+      });
+      report.sent++;
+    } catch (e) {
+      // On rend l'alerte au prochain passage.
+      await client.from("activities").update({ meta: a.meta || {} }).eq("id", a.id);
+      report.errors.push(`Alerte ${who} : ${e.message}`);
+    }
+  }
   return report;
 }

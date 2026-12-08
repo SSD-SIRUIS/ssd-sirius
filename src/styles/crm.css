@@ -197,3 +197,56 @@
 @media (prefers-reduced-motion: reduce) {
   .kanban__col, .kanban__card { transition: none; }
 }
+
+/* -------- À traiter -------- */
+.todo-summary { margin: -12px 0 24px; font-size: 14px; color: var(--text-2); }
+.todo-section { margin-bottom: 28px; }
+.todo-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 590;
+  color: var(--text);
+}
+.todo-section h2 svg { width: 16px; height: 16px; color: var(--text-3); }
+.todo-section h2 span { font-weight: 400; color: var(--text-4); }
+.todo-empty { margin: 0; font-size: 13px; color: var(--text-4); }
+.todo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.todo-item {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--bg-2);
+}
+.todo-item[data-signal="chaud"],
+.todo-item[data-signal="formulaire"] { border-color: var(--green); box-shadow: inset 3px 0 0 var(--green); }
+.todo-item__main { flex: 1 1 320px; min-width: 0; }
+.todo-item__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.todo-item__name { font-size: 14px; font-weight: 590; color: var(--text); text-decoration: none; }
+.todo-item__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.todo-item__meta { font-size: 12.5px; color: var(--text-4); }
+.todo-item__meta.late { color: var(--red); }
+.todo-item__excerpt {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: var(--text-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.todo-item__excerpt strong { color: var(--text-2); font-weight: 590; }
+.todo-item__script { margin-top: 8px; font-size: 13px; color: var(--text-3); }
+.todo-item__script summary { cursor: pointer; min-height: 28px; color: var(--text-2); }
+.todo-item__script p { margin: 6px 0 0; white-space: pre-wrap; }
+.todo-item__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.todo-item__actions .btn { min-height: 36px; }

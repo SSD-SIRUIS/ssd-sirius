@@ -7,47 +7,7 @@ import { getSupabaseBrowser } from "@/lib/supabase";
 import { SOURCE_LABEL, STAGES, STAGE_LABEL, STAGE_TONE, formatDate, relative } from "@/lib/crm/constants";
 import { memberName, useRealtime, useTeam } from "@/lib/crm/client";
 import ProspectForm from "../_components/ProspectForm";
-
-// ------------------------------------------------------------------
-// Import CSV : séparateur « , » ou « ; », première ligne = en-têtes.
-// En-têtes reconnus (insensibles à la casse et aux accents) :
-// nom, email, entreprise, telephone, poste, site, ville, secteur, etiquettes
-// ------------------------------------------------------------------
-const HEADER_MAP = {
-  nom: "name", name: "name", contact: "name",
-  email: "email", "e-mail": "email", mail: "email",
-  entreprise: "company", societe: "company", company: "company",
-  telephone: "phone", tel: "phone", phone: "phone",
-  poste: "job_title", fonction: "job_title",
-  site: "website", "site web": "website", website: "website",
-  ville: "city", city: "city",
-  secteur: "sector", sector: "sector",
-  etiquettes: "tags", tags: "tags",
-};
-
-function parseCsv(text) {
-  const firstLine = text.split(/\r?\n/)[0] || "";
-  const sep = (firstLine.match(/;/g) || []).length > (firstLine.match(/,/g) || []).length ? ";" : ",";
-  const rows = [];
-  let row = [], cell = "", quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else cell += c;
-    } else if (c === '"') quoted = true;
-    else if (c === sep) { row.push(cell); cell = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(cell); rows.push(row); row = []; cell = "";
-    } else cell += c;
-  }
-  if (cell || row.length) { row.push(cell); rows.push(row); }
-  return rows.filter((r) => r.some((v) => v.trim()));
-}
-
-const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").trim().toLowerCase();
+import { importProspectingCsv } from "@/lib/crm/importCsv";
 
 export default function ProspectsPage() {
   const supabase = getSupabaseBrowser();
@@ -65,7 +25,7 @@ export default function ProspectsPage() {
   const load = useCallback(async () => {
     const { data } = await supabase
       .from("prospects")
-      .select("id, name, email, company, stage, source, owner_id, city, next_action_at, last_contacted_at, unsubscribed_at, created_at")
+      .select("id, name, email, company, stage, source, owner_id, city, channel, score, next_action, next_action_at, last_contacted_at, unsubscribed_at, created_at")
       .order("created_at", { ascending: false })
       .limit(2000);
     setRows(data || []);
@@ -99,40 +59,14 @@ export default function ProspectsPage() {
 
   async function importCsv(file) {
     setMsg(null);
-    const table = parseCsv(await file.text());
-    if (table.length < 2) {
-      setMsg({ ok: false, text: "Fichier vide ou sans ligne de données." });
-      return;
+    try {
+      const r = await importProspectingCsv(supabase, file, team);
+      const parts = [`${r.created} prospect(s) importé(s)`, `${r.sequences} séquence(s) programmée(s)`, `${r.calls} appel(s) à passer`];
+      if (r.duplicates.length) parts.push(`${r.duplicates.length} doublon(s) ignoré(s) : ${r.duplicates.join(", ")}`);
+      setMsg({ ok: r.errors.length === 0, text: parts.join(" · ") + "." + (r.errors.length ? ` Erreurs : ${r.errors.join(" ; ")}` : "") });
+    } catch (e) {
+      setMsg({ ok: false, text: e.message });
     }
-    const headers = table[0].map((h) => HEADER_MAP[norm(h)] || null);
-    if (!headers.includes("name")) {
-      setMsg({ ok: false, text: "Colonne « nom » introuvable dans la première ligne." });
-      return;
-    }
-    const existing = new Set((rows || []).map((r) => (r.email || "").toLowerCase()).filter(Boolean));
-    const seen = new Set();
-    const toInsert = [];
-    let dup = 0;
-    for (const line of table.slice(1)) {
-      const p = { source: "import", stage: "a_contacter" };
-      headers.forEach((h, i) => {
-        const v = (line[i] || "").trim();
-        if (h && v) p[h] = h === "tags" ? v.split(/[|,]/).map((t) => t.trim()).filter(Boolean) : v;
-      });
-      if (!p.name) continue;
-      const em = (p.email || "").toLowerCase();
-      if (em && (existing.has(em) || seen.has(em))) { dup++; continue; }
-      if (em) seen.add(em);
-      toInsert.push(p);
-    }
-    if (toInsert.length) {
-      const { error } = await supabase.from("prospects").insert(toInsert, { defaultToNull: false });
-      if (error) {
-        setMsg({ ok: false, text: error.message });
-        return;
-      }
-    }
-    setMsg({ ok: true, text: `${toInsert.length} prospect(s) importé(s)${dup ? `, ${dup} doublon(s) ignoré(s)` : ""}.` });
     load();
   }
 
@@ -192,7 +126,7 @@ export default function ProspectsPage() {
       </div>
 
       <p className="crm-hint" style={{ marginTop: -16, marginBottom: 18 }}>
-        CSV : colonnes <code>nom</code>, <code>email</code>, <code>entreprise</code>, <code>telephone</code>, <code>poste</code>, <code>site</code>, <code>ville</code>, <code>secteur</code>, <code>etiquettes</code> (séparateur virgule ou point-virgule).
+        Importez ici le fichier de prospection du jour : chaque prospect avec e-mail reçoit sa propre séquence de 5 messages (J+0, 3, 7, 12, 20) ; ceux à joindre par téléphone arrivent dans « Appeler » pour aujourd'hui.
       </p>
 
       {selected.size > 0 && (
@@ -249,13 +183,15 @@ export default function ProspectsPage() {
                     <div className="muted" style={{ fontSize: 12.5 }}>
                       {r.company ? r.name : ""}{r.company && r.email ? " · " : ""}{r.email || ""}
                       {r.unsubscribed_at ? " · désinscrit" : ""}
+                      {r.channel !== "email" ? " · à appeler" : ""}
+                      {r.score ? ` · score ${r.score}/10` : ""}
                     </div>
                   </td>
                   <td><span className={`stage stage--${STAGE_TONE[r.stage]}`}>{STAGE_LABEL[r.stage]}</span></td>
                   <td>{memberName(team, r.owner_id)}</td>
                   <td>{SOURCE_LABEL[r.source] || r.source}</td>
                   <td>{r.last_contacted_at ? relative(r.last_contacted_at) : "—"}</td>
-                  <td>{r.next_action_at ? formatDate(r.next_action_at, true) : "—"}</td>
+                  <td>{r.next_action_at ? `${r.next_action || "Relancer"} · ${formatDate(r.next_action_at, true)}` : "—"}</td>
                 </tr>
               ))}
             </tbody>

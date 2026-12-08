@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { clientForCron, inSendWindow, requireAdmin, CRM_CONFIG } from "@/lib/crm/server";
-import { checkReplies, runDueSequences, sentToday } from "@/lib/crm/engine";
+import { checkReplies, runDueSequences, sendAlerts, sentToday } from "@/lib/crm/engine";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -26,6 +26,7 @@ async function handle(request) {
   }
 
   const replies = await checkReplies(client);
+  const alerts = await sendAlerts(client); // à toute heure, même hors plage d'envoi
   const send =
     manual || inSendWindow()
       ? await runDueSequences(client)
@@ -35,6 +36,7 @@ async function handle(request) {
     ok: true,
     manual,
     replies,
+    alerts,
     send,
     sentToday: await sentToday(client),
     dailyCap: CRM_CONFIG.dailyCap,

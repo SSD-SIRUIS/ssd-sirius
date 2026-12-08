@@ -10,7 +10,19 @@ export const STAGES = [
   { id: "proposition", label: "Proposition", tone: "yellow" },
   { id: "gagne", label: "Gagné", tone: "green" },
   { id: "perdu", label: "Perdu", tone: "red" },
+  { id: "sans_reponse", label: "Sans réponse", tone: "neutral" },
 ];
+
+export const CHANNELS = [
+  ["email", "E-mail"],
+  ["telephone", "Téléphone"],
+  ["les_deux", "E-mail et téléphone"],
+];
+export const CHANNEL_LABEL = Object.fromEntries(CHANNELS);
+
+// Écart en jours entre deux e-mails d'une séquence importée :
+// J+0, J+3, J+7, J+12, J+20.
+export const IMPORT_DELAYS = [0, 3, 4, 5, 8];
 
 export const STAGE_LABEL = Object.fromEntries(STAGES.map((s) => [s.id, s.label]));
 export const STAGE_TONE = Object.fromEntries(STAGES.map((s) => [s.id, s.tone]));
@@ -86,3 +98,27 @@ export function relative(d) {
   if (abs < 86400000) return rtf.format(Math.round(diff / 3600000), "hour");
   return rtf.format(Math.round(diff / 86400000), "day");
 }
+
+/**
+ * Lecture rapide d'une réponse de prospect, pour trier ce qui est urgent.
+ * - « chaud »  : parle de rendez-vous, d'appel, de prix, de devis…
+ * - « refus »  : pas intéressé, stop, désinscription…
+ * - « reponse » : le reste (à lire).
+ * Simple et volontairement prudent : un humain relit toujours.
+ */
+export function replySignal(text) {
+  const t = String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  if (/pas interess|non merci|ne m'interesse pas|stop|desinscri|retirez|ne plus (me )?(contacter|ecrire)|pas besoin|unsubscribe/.test(t)) return "refus";
+  if (/rendez-vous|rdv|appel|appelez|telephon|whatsapp|disponible|dispo |prix|tarif|cout|combien|devis|budget|interess|en savoir plus|plus d'info|rencontr|discuter|call/.test(t)) return "chaud";
+  return "reponse";
+}
+
+export const SIGNAL = {
+  chaud: { label: "Chaud", tone: "green" },
+  reponse: { label: "À lire", tone: "accent" },
+  refus: { label: "Refus", tone: "red" },
+  formulaire: { label: "Demande site", tone: "green" },
+};

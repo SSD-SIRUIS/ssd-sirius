@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase";
-import { SOURCES, STAGES } from "@/lib/crm/constants";
+import { CHANNELS, SOURCES, STAGES } from "@/lib/crm/constants";
 
 const EMPTY = {
   name: "",
@@ -14,6 +14,7 @@ const EMPTY = {
   city: "Bamako",
   sector: "",
   source: "manuel",
+  channel: "email",
   stage: "a_contacter",
   owner_id: "",
   estimated_value: "",
@@ -58,6 +59,7 @@ export default function ProspectForm({ initial, team, onClose, onSaved }) {
       city: form.city.trim() || null,
       sector: form.sector.trim() || null,
       source: form.source,
+      channel: form.channel || "email",
       stage: form.stage,
       owner_id: form.owner_id || null,
       estimated_value: form.estimated_value === "" ? null : Number(form.estimated_value),
@@ -132,6 +134,14 @@ export default function ProspectForm({ initial, team, onClose, onSaved }) {
             <label htmlFor="pf-source">Source</label>
             <select id="pf-source" value={form.source} onChange={set("source")}>
               {SOURCES.map(([v, l]) => (
+                <option key={v} value={v}>{l}</option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="pf-channel">Canal à privilégier</label>
+            <select id="pf-channel" value={form.channel} onChange={set("channel")}>
+              {CHANNELS.map(([v, l]) => (
                 <option key={v} value={v}>{l}</option>
               ))}
             </select>

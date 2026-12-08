@@ -75,3 +75,15 @@ export async function sendToProspect(prospect, { subject, body, senderName }) {
 
   return { messageId: info.messageId, subject: finalSubject, body: finalBody };
 }
+
+/** E-mail interne (alertes aux associés). Texte brut, sans pied de désinscription. */
+export async function sendInternal({ to, subject, text }) {
+  if (!mailConfigured()) throw new Error("SMTP non configuré.");
+  return getTransport().sendMail({
+    from: process.env.MAIL_FROM,
+    to,
+    subject,
+    text,
+    headers: { "Auto-Submitted": "auto-generated" },
+  });
+}
