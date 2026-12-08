@@ -19,7 +19,7 @@ let transport = null;
 
 // Modifiable sans redéploiement par la variable MAIL_SIGNATURE (« \n » = retour à la ligne).
 export const DEFAULT_SIGNATURE =
-  "Développeur chez Sirius, sites web, applications et logiciels sur mesure\nBamako · sirius-mali.tech";
+  "Développeur chez Sirius\nhttps://sirius-mali.tech";
 
 export function mailConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.MAIL_FROM);
