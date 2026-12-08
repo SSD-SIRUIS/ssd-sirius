@@ -168,7 +168,7 @@ export default function PipelinePage() {
                         <span>{memberName(team, r.owner_id)}</span>
                         {r.next_action_at && (
                           <span className={late ? "late" : undefined}>
-                            Relance {relative(r.next_action_at)}
+                            {r.next_action || "Relance"} · {relative(r.next_action_at)}
                           </span>
                         )}
                         {r.last_reply_at && <span>Réponse {relative(r.last_reply_at)}</span>}

@@ -29,7 +29,23 @@ function tomorrowNine() {
   d.setHours(9, 0, 0, 0);
   return d.toISOString();
 }
+function inDays(n) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  d.setHours(9, 0, 0, 0);
+  return d.toISOString();
+}
 const waLink = (phone) => `https://wa.me/${String(phone).replace(/[^\d]/g, "")}`;
+
+// Résultat d'un appel (ou d'une action) : ce qu'on enregistre et où va le prospect.
+// `from` : étapes depuis lesquelles le prospect avance (on ne le fait jamais reculer).
+const OUTCOMES = [
+  { id: "injoignable", label: "Pas de réponse", subject: "Appel sans réponse", next: ["Rappeler", 1] },
+  { id: "interesse", label: "Intéressé", subject: "Appel : intéressé", stage: "en_discussion", from: ["a_contacter", "contacte", "sans_reponse"], next: ["Relancer", 2], stop: true },
+  { id: "rdv", label: "Rendez-vous pris", subject: "Appel : rendez-vous pris", stage: "rdv", from: ["a_contacter", "contacte", "sans_reponse", "en_discussion"], stop: true },
+  { id: "pas_interesse", label: "Pas intéressé", subject: "Appel : pas intéressé", stage: "perdu", from: ["a_contacter", "contacte", "sans_reponse", "en_discussion", "rdv", "proposition"], stop: true },
+  { id: "autre", label: "Autre (juste noter)" },
+];
 
 export default function TodoPage() {
   const supabase = getSupabaseBrowser();
@@ -38,6 +54,8 @@ export default function TodoPage() {
   const [scope, setScope] = useState("moi");
   const [data, setData] = useState(null);
   const [busy, setBusy] = useState(null);
+  const [outcomeFor, setOutcomeFor] = useState(null);
+  const [callNote, setCallNote] = useState("");
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setMe(data.user?.id || null));
@@ -119,10 +137,36 @@ export default function TodoPage() {
     setBusy(null);
     load();
   }
-  async function actionDone(p) {
+  async function actionDone(p, o) {
     setBusy(p.id);
-    await supabase.from("prospects").update({ next_action: null, next_action_at: null }).eq("id", p.id);
-    await note(p.id, `Fait : ${p.next_action || "action"}`);
+    const text = callNote.trim() || null;
+    if (o.id === "autre") {
+      await supabase.from("prospects").update({ next_action: null, next_action_at: null }).eq("id", p.id);
+      await supabase.from("activities").insert({ prospect_id: p.id, type: "note", subject: `Fait : ${p.next_action || "action"}`, body: text, author_id: me });
+    } else {
+      const now = new Date().toISOString();
+      const patch = o.next ? { next_action: o.next[0], next_action_at: inDays(o.next[1]) } : { next_action: null, next_action_at: null };
+      if (o.id !== "injoignable") patch.last_contacted_at = now;
+      const move = o.stage && o.from.includes(p.stage);
+      if (move) patch.stage = o.stage;
+      await supabase.from("prospects").update(patch).eq("id", p.id);
+      await supabase.from("activities").insert({ prospect_id: p.id, type: "appel", subject: o.subject, body: text, author_id: me, meta: { outcome: o.id } });
+      if (move) {
+        await supabase.from("activities").insert({
+          prospect_id: p.id,
+          type: "statut",
+          subject: `${STAGE_LABEL[p.stage]} → ${STAGE_LABEL[o.stage]}`,
+          author_id: me,
+          meta: { from: p.stage, to: o.stage },
+        });
+      }
+      // On parle désormais de vive voix : les e-mails automatiques s'arrêtent.
+      if (o.stop) {
+        await supabase.from("enrollments").update({ status: "arretee", next_send_at: null }).eq("prospect_id", p.id).eq("status", "active");
+      }
+    }
+    setOutcomeFor(null);
+    setCallNote("");
     setBusy(null);
     load();
   }
@@ -252,10 +296,45 @@ export default function TodoPage() {
                         <button type="button" className="btn btn--ghost btn--sm" disabled={busy === p.id} onClick={() => postpone(p)}>
                           Demain
                         </button>
-                        <button type="button" className="btn btn--primary btn--sm" disabled={busy === p.id} onClick={() => actionDone(p)}>
+                        <button
+                          type="button"
+                          className="btn btn--primary btn--sm"
+                          disabled={busy === p.id}
+                          aria-expanded={outcomeFor === p.id}
+                          onClick={() => {
+                            setOutcomeFor(outcomeFor === p.id ? null : p.id);
+                            setCallNote("");
+                          }}
+                        >
                           <Icon name="Check" /> Fait
                         </button>
                       </div>
+                      {outcomeFor === p.id && (
+                        <div className="todo-outcome">
+                          <label htmlFor={`call-note-${p.id}`}>Ce qui s'est dit (facultatif)</label>
+                          <input
+                            id={`call-note-${p.id}`}
+                            value={callNote}
+                            onChange={(e) => setCallNote(e.target.value)}
+                            placeholder="Ex. : rappeler le directeur jeudi, intéressé par la prise de rendez-vous"
+                          />
+                          <p className="todo-outcome__q">Résultat de l'appel :</p>
+                          <div className="todo-outcome__choices">
+                            {OUTCOMES.map((o) => (
+                              <button
+                                key={o.id}
+                                type="button"
+                                className="btn btn--ghost btn--sm"
+                                data-outcome={o.id}
+                                disabled={busy === p.id}
+                                onClick={() => actionDone(p, o)}
+                              >
+                                {o.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </li>
                   );
                 })}

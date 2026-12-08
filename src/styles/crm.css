@@ -250,3 +250,12 @@
 .todo-item__script p { margin: 6px 0 0; white-space: pre-wrap; }
 .todo-item__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .todo-item__actions .btn { min-height: 36px; }
+
+/* « Fait » : choix du résultat de l'appel */
+.todo-outcome { flex-basis: 100%; display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line-2); }
+.todo-outcome label, .todo-outcome__q { font-size: 13px; color: var(--text-2); margin: 0; }
+.todo-outcome input { width: 100%; min-height: 40px; }
+.todo-outcome__choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.todo-outcome__choices .btn { min-height: 44px; border: 1px solid var(--line-2); }
+.todo-outcome__choices [data-outcome="interesse"], .todo-outcome__choices [data-outcome="rdv"] { color: var(--green); }
+.todo-outcome__choices [data-outcome="pas_interesse"] { color: var(--red); }
