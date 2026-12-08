@@ -4,8 +4,12 @@
 //
 // Choix délibérés pour la délivrabilité de la prospection :
 // - texte brut, sans pixel de suivi ni lien raccourci ;
-// - en-têtes List-Unsubscribe (lien + désinscription en un clic, RFC 8058) ;
-// - pied de message avec lien de désinscription lisible.
+// - format d'un e-mail de personne à personne : nom de l'expéditeur seul,
+//   pas d'en-tête List-Unsubscribe ni de lien de désinscription (signaux
+//   d'envoi de masse qui envoient le message dans l'onglet Promotions de
+//   Gmail, constaté le 2026-12-08) ;
+// - sortie par simple réponse : toute réponse arrête les relances.
+// (Le lien en un clic n'est exigé par Gmail qu'au-delà de 5 000 envois/jour.)
 // ------------------------------------------------------------------
 import nodemailer from "nodemailer";
 import { CRM_CONFIG } from "@/lib/crm/server";
@@ -55,22 +59,16 @@ export async function sendToProspect(prospect, { subject, body, senderName }) {
   const finalSubject = renderTemplate(subject, vars).trim();
   const finalBody = renderTemplate(body, vars).trim();
 
-  const unsub = unsubscribeUrl(prospect.unsubscribe_token);
-  const text = `${finalBody}\n\n--\nSirius — sirius-mali.tech\nPour ne plus recevoir de messages de notre part : ${unsub}\n`;
+  const text = `${finalBody}\nSirius · sirius-mali.tech\n\nSi ce n'est pas le sujet, répondez simplement « non » et je ne vous écrirai plus.\n`;
 
   const address = fromAddress();
-  const from = senderName ? `"${senderName.replace(/"/g, "")} — Sirius" <${address}>` : process.env.MAIL_FROM;
+  const from = senderName ? `"${senderName.replace(/"/g, "")}" <${address}>` : process.env.MAIL_FROM;
 
   const info = await getTransport().sendMail({
     from,
-    to: prospect.name ? `"${prospect.name.replace(/"/g, "")}" <${prospect.email}>` : prospect.email,
-    replyTo: address,
+    to: prospect.email,
     subject: finalSubject,
     text,
-    headers: {
-      "List-Unsubscribe": `<${unsub}>, <mailto:${address}?subject=desinscription>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    },
   });
 
   return { messageId: info.messageId, subject: finalSubject, body: finalBody };

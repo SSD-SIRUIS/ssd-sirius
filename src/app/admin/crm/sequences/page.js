@@ -120,7 +120,7 @@ export default function SequencesPage() {
 
       <p className="crm-hint" style={{ marginTop: -16, marginBottom: 20, maxWidth: 760 }}>
         Une séquence envoie ses étapes une à une, en texte brut, aux heures ouvrées (lun.–ven.), dans la limite de {mail?.dailyCap ?? "…"} e-mails par jour.
-        Elle s'arrête dès que le prospect répond, se désinscrit ou passe en « Gagné » / « Perdu ». Un lien de désinscription est ajouté automatiquement en bas de chaque e-mail.
+        Elle s'arrête dès que le prospect répond (quoi qu'il écrive) ou passe en « Gagné » / « Perdu ». Une phrase de sortie (« répondez simplement non ») est ajoutée en bas de chaque e-mail.
       </p>
 
       {list === null ? (
@@ -218,7 +218,7 @@ export default function SequencesPage() {
                         <strong>{renderTemplate(st.subject, vars)}</strong>
                         {"\n\n"}
                         {renderTemplate(st.body, vars)}
-                        {"\n\n--\nSirius — sirius-mali.tech\nPour ne plus recevoir de messages de notre part : [lien de désinscription]"}
+                        {"\nSirius · sirius-mali.tech\n\nSi ce n'est pas le sujet, répondez simplement « non » et je ne vous écrirai plus."}
                       </div>
                     )}
                   </div>
