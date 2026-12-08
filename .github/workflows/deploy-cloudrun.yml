@@ -60,6 +60,18 @@ jobs:
 
       - uses: google-github-actions/setup-gcloud@v2
 
+      # Les NEXT_PUBLIC_* sont figées dans le code navigateur au moment du build :
+      # --update-env-vars arrive trop tard pour elles. On les écrit dans
+      # .env.production, envoyé avec les sources et lu par `next build`.
+      # (Valeurs publiques par nature : URL et clé anonyme, protégées par la RLS.)
+      - name: Variables publiques pour le build
+        run: |
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}"
+            echo "NEXT_PUBLIC_SITE_URL=${{ secrets.NEXT_PUBLIC_SITE_URL }}"
+          } > .env.production
+
       # --update-env-vars (et non --set-env-vars) : seules ces variables sont
       # écrites, celles ajoutées à la main sur le service sont conservées.
       - name: Deploy
