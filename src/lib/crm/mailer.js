@@ -17,6 +17,10 @@ import { renderTemplate, templateVars } from "@/lib/crm/template";
 
 let transport = null;
 
+// Modifiable sans redéploiement par la variable MAIL_SIGNATURE (« \n » = retour à la ligne).
+export const DEFAULT_SIGNATURE =
+  "Développeur chez Sirius, sites web, applications et logiciels sur mesure\nBamako · sirius-mali.tech";
+
 export function mailConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.MAIL_FROM);
 }
@@ -59,7 +63,9 @@ export async function sendToProspect(prospect, { subject, body, senderName }) {
   const finalSubject = renderTemplate(subject, vars).trim();
   const finalBody = renderTemplate(body, vars).trim();
 
-  const text = `${finalBody}\nSirius · sirius-mali.tech\n\nSi ce n'est pas le sujet, répondez simplement « non » et je ne vous écrirai plus.\n`;
+  // Signature : dit qui écrit et ce que fait Sirius (le nom vient du corps, {{expediteur}}).
+  const signature = (process.env.MAIL_SIGNATURE || DEFAULT_SIGNATURE).replace(/\\n/g, "\n");
+  const text = `${finalBody}\n${signature}\n\nSi ce n'est pas le sujet, répondez simplement « non » et je ne vous écrirai plus.\n`;
 
   const address = fromAddress();
   const from = senderName ? `"${senderName.replace(/"/g, "")}" <${address}>` : process.env.MAIL_FROM;

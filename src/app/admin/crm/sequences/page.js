@@ -218,7 +218,7 @@ export default function SequencesPage() {
                         <strong>{renderTemplate(st.subject, vars)}</strong>
                         {"\n\n"}
                         {renderTemplate(st.body, vars)}
-                        {"\nSirius · sirius-mali.tech\n\nSi ce n'est pas le sujet, répondez simplement « non » et je ne vous écrirai plus."}
+                        {"\nDéveloppeur chez Sirius, sites web, applications et logiciels sur mesure\nBamako · sirius-mali.tech\n\nSi ce n'est pas le sujet, répondez simplement « non » et je ne vous écrirai plus."}
                       </div>
                     )}
                   </div>
