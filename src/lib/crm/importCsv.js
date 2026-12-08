@@ -118,7 +118,8 @@ export async function importProspectingCsv(supabase, file, team = []) {
     if (k.company) companies.add(norm(k.company));
   }
 
-  const owners = team.map((m) => m.user_id);
+  // Répartition entre les associés nommés seulement (pas le compte commun contact@).
+  const owners = team.filter((m) => m.display_name).map((m) => m.user_id);
   const batch = new Date().toISOString().slice(0, 10);
   const report = { created: 0, sequences: 0, calls: 0, duplicates: [], errors: [] };
   let turn = 0;
