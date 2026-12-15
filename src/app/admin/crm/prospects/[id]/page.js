@@ -197,7 +197,9 @@ export default function ProspectPage() {
                   ? phones.map((n) => (
                       <div key={n.intl}>
                         <a href={`tel:+${n.intl}`}>{n.display}</a>{" "}
-                        <a href={waLink(n.intl)} target="_blank" rel="noopener noreferrer" className="muted">WhatsApp</a>
+                        {!p.tags?.includes("pas_whatsapp") && (
+                          <a href={waLink(n.intl)} target="_blank" rel="noopener noreferrer" className="muted">WhatsApp</a>
+                        )}
                       </div>
                     ))
                   : p.phone || "—"}

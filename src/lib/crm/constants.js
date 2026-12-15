@@ -39,6 +39,7 @@ export function whatsappStatus(p) {
   if (RESULT_OF[p.stage]) return { id: "resultat", ...RESULT_OF[p.stage] };
   if (p.tags?.includes("a_verifier")) return { id: "verifier", label: "À vérifier", tone: "yellow" };
   if (p.last_contacted_at) return { id: "contacte", label: "Contacté", tone: "blue" };
+  if (p.tags?.includes("pas_whatsapp")) return { id: "a_contacter", label: "À contacter (SMS / appel)", tone: "neutral" };
   return { id: "a_contacter", label: "À contacter", tone: "neutral" };
 }
 
@@ -72,6 +73,14 @@ export function waLink(intl, text) {
   return `https://wa.me/${intl}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
 
+/**
+ * Lien SMS avec le message pré-rempli. « ?&body= » est compris à la fois
+ * par Android et par l'iPhone.
+ */
+export function smsLink(intl, text) {
+  return `sms:+${intl}${text ? `?&body=${encodeURIComponent(text)}` : ""}`;
+}
+
 // ------------------------------------------------------------------
 // Historique
 // ------------------------------------------------------------------
@@ -80,7 +89,7 @@ export const ACTIVITY = {
   note: { label: "Note", icon: "FileText" },
   email_out: { label: "E-mail envoyé", icon: "Send" },
   email_in: { label: "E-mail reçu", icon: "Inbox" },
-  appel: { label: "Contact WhatsApp / appel", icon: "Phone" },
+  appel: { label: "Contact WhatsApp, SMS ou appel", icon: "Phone" },
   objection: { label: "Objection", icon: "MessageCircle" },
   relance: { label: "Relance planifiée", icon: "BellRing" },
   rdv: { label: "Rendez-vous", icon: "Video" },
