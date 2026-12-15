@@ -111,6 +111,14 @@ export async function runDueSequences(client) {
       report.closed = (report.closed || 0) + 1;
       continue;
     }
+    if (!step.subject?.trim() || !step.body?.trim()) {
+      await client
+        .from("enrollments")
+        .update({ status: "arretee", next_send_at: null, last_error: `L'e-mail ${enr.steps_sent + 1} n'a pas d'objet ou de message : séquence mise en pause.` })
+        .eq("id", enr.id);
+      report.skipped++;
+      continue;
+    }
 
     // Réserve l'étape avant d'envoyer : si deux passages se chevauchent,
     // le second ne trouvera plus la ligne (steps_sent a changé).
@@ -360,11 +368,11 @@ export async function sendAlerts(client) {
           a.subject ? `Objet : ${a.subject}` : null,
           excerpt ? ["", excerpt, ""].join(NL) : null,
           `Ouvrir la fiche : ${base}/admin/crm/prospects/${p.id}`,
-          `Tout ce qui attend une réponse : ${base}/admin/crm/a-traiter`,
+          `Tous les prospects e-mail : ${base}/admin/crm`,
           "",
           signal === "refus"
             ? "Pensez à passer le prospect en « Perdu » (ou à le désinscrire s'il le demande)."
-            : "Répondez vous-même depuis la boîte mail, puis cliquez « Traité » dans le CRM.",
+            : "Répondez vous-même depuis la boîte mail, puis notez le résultat sur la fiche.",
         ]
           .filter((l) => l !== null)
           .join(NL),

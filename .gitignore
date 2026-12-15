@@ -36,3 +36,6 @@ yarn-error.log*
 # Supabase CLI (fichiers locaux)
 supabase/.branches/
 supabase/.temp/
+
+# Listes de prospection (données de prospects, hors dépôt)
+/prospection/

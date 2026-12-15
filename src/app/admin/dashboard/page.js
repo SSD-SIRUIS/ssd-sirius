@@ -27,12 +27,11 @@ export default function DashboardPage() {
       });
 
       // Indicateurs commerciaux (CRM)
-      const now = new Date().toISOString();
       const monthAgo = new Date(Date.now() - 30 * 86400000).toISOString();
-      const [actifs, aRelancer, rdv, envoyes, recus] = await Promise.all([
-        supabase.from("prospects").select("id", { count: "exact", head: true }).not("stage", "in", "(gagne,perdu)"),
-        supabase.from("prospects").select("id", { count: "exact", head: true }).lte("next_action_at", now),
-        supabase.from("meetings").select("id", { count: "exact", head: true }).eq("status", "prevu").gte("starts_at", now),
+      const [emails, repondu, whatsapp, envoyes, recus] = await Promise.all([
+        supabase.from("prospects").select("id", { count: "exact", head: true }).eq("channel", "email"),
+        supabase.from("prospects").select("id", { count: "exact", head: true }).eq("channel", "email").eq("stage", "en_discussion"),
+        supabase.from("prospects").select("id", { count: "exact", head: true }).eq("channel", "whatsapp").is("last_contacted_at", null).not("stage", "in", "(rdv,gagne,perdu)"),
         supabase.from("activities").select("prospect_id").eq("type", "email_out").gte("occurred_at", monthAgo),
         supabase.from("activities").select("prospect_id, meta").eq("type", "email_in").gte("occurred_at", monthAgo),
       ]);
@@ -41,9 +40,9 @@ export default function DashboardPage() {
         (recus.data || []).filter((a) => !a.meta?.auto_reply && contactes.has(a.prospect_id)).map((a) => a.prospect_id)
       );
       setCrm({
-        actifs: actifs.count ?? 0,
-        aRelancer: aRelancer.count ?? 0,
-        rdv: rdv.count ?? 0,
+        emails: emails.count ?? 0,
+        repondu: repondu.count ?? 0,
+        whatsapp: whatsapp.count ?? 0,
         taux: contactes.size ? `${Math.round((repondus.size / contactes.size) * 100)} %` : "—",
       });
     })();
@@ -57,10 +56,10 @@ export default function DashboardPage() {
   ];
 
   const crmCards = [
-    { label: "Prospects en cours", value: crm?.actifs, href: "/admin/crm", icon: "Workflow" },
-    { label: "Relances en retard ou du jour", value: crm?.aRelancer, href: "/admin/crm/a-traiter", icon: "BellRing" },
-    { label: "Rendez-vous à venir", value: crm?.rdv, href: "/admin/crm/rdv", icon: "Video" },
-    { label: "Taux de réponse (30 j)", value: crm?.taux, href: "/admin/crm/sequences", icon: "BarChart3" },
+    { label: "Prospects e-mail", value: crm?.emails, href: "/admin/crm", icon: "Mail" },
+    { label: "Réponses à traiter", value: crm?.repondu, href: "/admin/crm", icon: "Inbox" },
+    { label: "WhatsApp à contacter", value: crm?.whatsapp, href: "/admin/crm/whatsapp", icon: "MessageCircle" },
+    { label: "Taux de réponse (30 j)", value: crm?.taux, href: "/admin/crm", icon: "BarChart3" },
   ];
 
   return (

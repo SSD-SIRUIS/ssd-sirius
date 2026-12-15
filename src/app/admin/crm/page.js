@@ -1,66 +1,87 @@
 "use client";
 
+// ------------------------------------------------------------------
+// Prospects e-mail : la seule liste suivie par le CRM.
+// Chaque prospect a sa séquence ; ceux qui ont répondu remontent en haut.
+// ------------------------------------------------------------------
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Icon from "@/components/Icon";
 import { getSupabaseBrowser } from "@/lib/supabase";
-import { STAGES, STAGE_LABEL, relative } from "@/lib/crm/constants";
-import { crmApi, memberName, useRealtime, useTeam } from "@/lib/crm/client";
+import { emailStatus, relative } from "@/lib/crm/constants";
+import { crmApi, useRealtime, useTeam } from "@/lib/crm/client";
 import ProspectForm from "./_components/ProspectForm";
+import ImportButton from "./_components/ImportButton";
 
-export default function PipelinePage() {
+const FILTERS = [
+  ["all", "Tous"],
+  ["repondu", "Ont répondu"],
+  ["sequence", "En séquence"],
+  ["sans_reponse", "Sans réponse"],
+  ["autres", "Autres"],
+];
+const ORDER = { repondu: 0, erreur: 1, sequence: 2, pause: 3, resultat: 4, sans_reponse: 5, stop: 6 };
+
+/** Nombre d'étapes d'une inscription (séquence propre ou commune). */
+const stepCount = (e) => e?.enrollment_steps?.[0]?.count || e?.sequences?.sequence_steps?.[0]?.count || 0;
+
+export default function EmailProspectsPage() {
   const supabase = getSupabaseBrowser();
   const team = useTeam();
   const [rows, setRows] = useState(null);
-  const [owner, setOwner] = useState("all");
+  const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const [dragId, setDragId] = useState(null);
-  const [overStage, setOverStage] = useState(null);
   const [creating, setCreating] = useState(false);
   const [mail, setMail] = useState(null);
   const [runMsg, setRunMsg] = useState(null);
   const [running, setRunning] = useState(false);
 
   const load = useCallback(async () => {
-    const { data } = await supabase
-      .from("prospects")
-      .select("id, name, company, stage, owner_id, next_action, next_action_at, last_contacted_at, last_reply_at, estimated_value, unsubscribed_at, updated_at")
-      .order("updated_at", { ascending: false })
-      .limit(1000);
-    setRows(data || []);
+    const [pr, en] = await Promise.all([
+      supabase
+        .from("prospects")
+        .select("id, name, company, email, sector, score, stage, last_contacted_at, last_reply_at, unsubscribed_at, created_at")
+        .eq("channel", "email")
+        .limit(2000),
+      supabase
+        .from("enrollments")
+        .select("id, prospect_id, status, steps_sent, next_send_at, created_at, enrollment_steps(count), sequences(sequence_steps(count))")
+        .order("created_at")
+        .limit(4000),
+    ]);
+    const enrOf = {};
+    for (const e of en.data || []) enrOf[e.prospect_id] = e; // la plus récente gagne
+    setRows(
+      (pr.data || []).map((p) => {
+        const enr = enrOf[p.id] || null;
+        return { ...p, enr, status: emailStatus(p, enr) };
+      })
+    );
   }, [supabase]);
 
   useEffect(() => {
     load();
     crmApi("/api/crm/email").then(setMail).catch(() => setMail({ error: true }));
   }, [load]);
-  useRealtime(["prospects"], load, "pipeline");
+  useRealtime(["prospects", "enrollments"], load, "emails");
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return (rows || []).filter(
-      (r) =>
-        (owner === "all" || (owner === "none" ? !r.owner_id : r.owner_id === owner)) &&
-        (!q || `${r.name} ${r.company || ""}`.toLowerCase().includes(q))
-    );
-  }, [rows, owner, query]);
-
-  async function moveTo(id, stage) {
-    const row = rows.find((r) => r.id === id);
-    if (!row || row.stage === stage) return;
-    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, stage } : r)));
-    const { error } = await supabase.from("prospects").update({ stage }).eq("id", id);
-    if (error) {
-      load();
-      return;
+  const counts = useMemo(() => {
+    const c = { all: 0, repondu: 0, sequence: 0, sans_reponse: 0, autres: 0 };
+    for (const r of rows || []) {
+      c.all++;
+      c[c[r.status.id] !== undefined && r.status.id !== "all" ? r.status.id : "autres"]++;
     }
-    await supabase.from("activities").insert({
-      prospect_id: id,
-      type: "statut",
-      subject: `${STAGE_LABEL[row.stage]} → ${STAGE_LABEL[stage]}`,
-      meta: { from: row.stage, to: stage },
-    });
-  }
+    return c;
+  }, [rows]);
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const main = ["repondu", "sequence", "sans_reponse"];
+    return (rows || [])
+      .filter((r) => filter === "all" || (filter === "autres" ? !main.includes(r.status.id) : r.status.id === filter))
+      .filter((r) => !q || `${r.company || ""} ${r.name} ${r.email || ""} ${r.sector || ""}`.toLowerCase().includes(q))
+      .sort((a, b) => (ORDER[a.status.id] ?? 9) - (ORDER[b.status.id] ?? 9) || (b.score || 0) - (a.score || 0));
+  }, [rows, filter, query]);
 
   async function runNow() {
     setRunning(true);
@@ -77,27 +98,19 @@ export default function PipelinePage() {
       setRunMsg({ ok: false, text: e.message });
     }
     setRunning(false);
+    load();
   }
-
-  const now = Date.now();
 
   return (
     <div className="crm-wide">
       <div className="admin-topbar">
-        <h1 className="h3">Pipeline commercial</h1>
+        <h1 className="h3">Prospects e-mail {rows ? <span className="muted">({rows.length})</span> : null}</h1>
         <div className="crm-toolbar">
-          <input type="search" placeholder="Rechercher un prospect" aria-label="Rechercher un prospect" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <select aria-label="Filtrer par responsable" value={owner} onChange={(e) => setOwner(e.target.value)}>
-            <option value="all">Tous les responsables</option>
-            <option value="none">Non attribués</option>
-            {team.map((m) => (
-              <option key={m.user_id} value={m.user_id}>{m.display_name || m.email || "Associé"}</option>
-            ))}
-          </select>
+          <input type="search" placeholder="Rechercher" aria-label="Rechercher un prospect" value={query} onChange={(e) => setQuery(e.target.value)} />
           <button className="btn btn--ghost btn--sm" onClick={runNow} disabled={running}>
-            <Icon name={running ? "Loader2" : "RefreshCw"} className={running ? "spin" : undefined} />
-            Lancer l'envoi
+            <Icon name={running ? "Loader2" : "RefreshCw"} className={running ? "spin" : undefined} /> Envoyer maintenant
           </button>
+          <ImportButton team={team} onDone={load} />
           <button className="btn btn--primary btn--sm" onClick={() => setCreating(true)}>
             <Icon name="Plus" /> Prospect
           </button>
@@ -106,80 +119,70 @@ export default function PipelinePage() {
 
       {mail && !mail.error && (
         <p className="crm-status-line">
-          <span><span className={`dot ${mail.smtp ? "dot--ok" : "dot--off"}`} />Envoi {mail.smtp ? `actif (${mail.from})` : "non configuré"}</span>
+          <span><span className={`dot ${mail.smtp ? "dot--ok" : "dot--off"}`} />Envoi {mail.smtp ? "actif" : "non configuré"}</span>
           <span><span className={`dot ${mail.imap ? "dot--ok" : "dot--off"}`} />Lecture des réponses {mail.imap ? "active" : "non configurée"}</span>
-          <span>{mail.sentToday} / {mail.dailyCap} e-mails automatiques aujourd'hui</span>
+          <span>{mail.sentToday} / {mail.dailyCap} e-mails envoyés aujourd'hui</span>
         </p>
       )}
       {runMsg && <p className={`crm-msg ${runMsg.ok ? "crm-msg--ok" : "crm-msg--err"}`} role="status" style={{ marginTop: -8, marginBottom: 18 }}>{runMsg.text}</p>}
 
+      <div className="crm-tabs" role="group" aria-label="Filtrer">
+        {FILTERS.map(([k, l]) => (
+          <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)}>
+            {l} · {counts[k]}
+          </button>
+        ))}
+      </div>
+
       {rows === null ? (
         <Icon name="Loader2" className="spin" width={24} height={24} />
+      ) : shown.length === 0 ? (
+        <p className="muted">{rows.length ? "Aucun prospect dans ce filtre." : "Aucun prospect e-mail. Importez votre liste (CSV)."}</p>
       ) : (
-        <div className="kanban">
-          {STAGES.map((s) => {
-            const items = filtered.filter((r) => r.stage === s.id);
-            const total = items.reduce((sum, r) => sum + (Number(r.estimated_value) || 0), 0);
-            return (
-              <section
-                key={s.id}
-                className="kanban__col"
-                aria-label={s.label}
-                data-over={overStage === s.id}
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setOverStage(s.id);
-                }}
-                onDragLeave={() => setOverStage((o) => (o === s.id ? null : o))}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setOverStage(null);
-                  const id = e.dataTransfer.getData("text/plain") || dragId;
-                  if (id) moveTo(id, s.id);
-                }}
-              >
-                <div className="kanban__head">
-                  <span className={`stage stage--${s.tone}`}>{s.label}</span>
-                  <span>
-                    <strong>{items.length}</strong>
-                    {total > 0 ? ` · ${total.toLocaleString("fr-FR")} F` : ""}
-                  </span>
-                </div>
-                {items.length === 0 && <p className="kanban__empty">Glissez une carte ici</p>}
-                {items.map((r) => {
-                  const late = r.next_action_at && new Date(r.next_action_at).getTime() < now;
-                  return (
-                    <Link
-                      key={r.id}
-                      href={`/admin/crm/prospects/${r.id}`}
-                      className="kanban__card"
-                      draggable
-                      data-dragging={dragId === r.id}
-                      onDragStart={(e) => {
-                        e.dataTransfer.setData("text/plain", r.id);
-                        e.dataTransfer.effectAllowed = "move";
-                        setDragId(r.id);
-                      }}
-                      onDragEnd={() => setDragId(null)}
-                    >
-                      <h3>{r.company || r.name}</h3>
-                      {r.company && <p>{r.name}</p>}
-                      <div className="kanban__meta">
-                        <span>{memberName(team, r.owner_id)}</span>
-                        {r.next_action_at && (
-                          <span className={late ? "late" : undefined}>
-                            {r.next_action || "Relance"} · {relative(r.next_action_at)}
-                          </span>
-                        )}
-                        {r.last_reply_at && <span>Réponse {relative(r.last_reply_at)}</span>}
-                        {r.unsubscribed_at && <span className="late">Désinscrit</span>}
-                      </div>
-                    </Link>
-                  );
-                })}
-              </section>
-            );
-          })}
+        <div style={{ overflowX: "auto" }}>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Prospect</th>
+                <th>Score</th>
+                <th>Statut</th>
+                <th>Séquence</th>
+                <th>Dernier e-mail</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map((r) => {
+                const total = stepCount(r.enr);
+                return (
+                  <tr key={r.id}>
+                    <td>
+                      <Link href={`/admin/crm/prospects/${r.id}`} style={{ color: "var(--text)", fontWeight: 510 }}>
+                        {r.company || r.name}
+                      </Link>
+                      <div className="muted" style={{ fontSize: 12.5 }}>{[r.sector, r.email].filter(Boolean).join(" · ")}</div>
+                    </td>
+                    <td>{r.score ?? "—"}</td>
+                    <td><span className={`stage stage--${r.status.tone}`}>{r.status.label}</span></td>
+                    <td style={{ fontSize: 12.5 }}>
+                      {r.enr ? (
+                        <>
+                          {Math.min(r.enr.steps_sent, total || r.enr.steps_sent)} / {total || "?"} envoyé(s)
+                          {r.enr.status === "active" && r.enr.next_send_at && r.enr.steps_sent < total && (
+                            <div className="muted">prochain {relative(r.enr.next_send_at)}</div>
+                          )}
+                        </>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td style={{ fontSize: 12.5 }}>
+                      {r.last_reply_at ? <strong style={{ color: "var(--accent)" }}>Réponse {relative(r.last_reply_at)}</strong> : r.last_contacted_at ? relative(r.last_contacted_at) : "—"}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       )}
 

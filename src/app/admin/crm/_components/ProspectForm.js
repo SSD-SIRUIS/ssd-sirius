@@ -2,36 +2,31 @@
 
 import { useEffect, useState } from "react";
 import { getSupabaseBrowser } from "@/lib/supabase";
-import { CHANNELS, SOURCES, STAGES } from "@/lib/crm/constants";
 
 const EMPTY = {
+  company: "",
   name: "",
   email: "",
   phone: "",
-  company: "",
-  job_title: "",
   website: "",
   city: "Bamako",
   sector: "",
-  source: "manuel",
-  channel: "email",
-  stage: "a_contacter",
-  owner_id: "",
-  estimated_value: "",
-  tags: "",
+  score: "",
+  reason: "",
+  angle: "",
+  message: "",
   notes: "",
+  owner_id: "",
 };
 
-/** Formulaire de création / modification d'un prospect, en fenêtre. */
+/**
+ * Création / modification d'un prospect, en fenêtre.
+ * Le canal se déduit tout seul : une adresse e-mail -> liste e-mail,
+ * sinon -> liste WhatsApp / téléphone.
+ */
 export default function ProspectForm({ initial, team, onClose, onSaved }) {
   const [form, setForm] = useState(() =>
-    initial
-      ? {
-          ...EMPTY,
-          ...Object.fromEntries(Object.entries(initial).map(([k, v]) => [k, v ?? ""])),
-          tags: (initial.tags || []).join(", "),
-        }
-      : EMPTY
+    initial ? { ...EMPTY, ...Object.fromEntries(Object.keys(EMPTY).map((k) => [k, initial[k] ?? ""])) } : EMPTY
   );
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -43,41 +38,37 @@ export default function ProspectForm({ initial, team, onClose, onSaved }) {
   }, [onClose]);
 
   const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const clean = (v) => String(v).trim() || null;
 
   async function submit(e) {
     e.preventDefault();
     setBusy(true);
     setErr("");
     const supabase = getSupabaseBrowser();
+    const email = clean(form.email);
     const row = {
-      name: form.name.trim(),
-      email: form.email.trim() || null,
-      phone: form.phone.trim() || null,
-      company: form.company.trim() || null,
-      job_title: form.job_title.trim() || null,
-      website: form.website.trim() || null,
-      city: form.city.trim() || null,
-      sector: form.sector.trim() || null,
-      source: form.source,
-      channel: form.channel || "email",
-      stage: form.stage,
+      company: clean(form.company),
+      name: clean(form.name) || clean(form.company),
+      email,
+      phone: clean(form.phone),
+      website: clean(form.website),
+      city: clean(form.city),
+      sector: clean(form.sector),
+      score: form.score === "" ? null : Math.max(0, Math.min(100, Number(form.score))),
+      reason: clean(form.reason),
+      angle: clean(form.angle),
+      message: clean(form.message),
+      notes: clean(form.notes),
       owner_id: form.owner_id || null,
-      estimated_value: form.estimated_value === "" ? null : Number(form.estimated_value),
-      tags: form.tags
-        .split(",")
-        .map((t) => t.trim())
-        .filter(Boolean),
-      notes: form.notes.trim() || null,
+      channel: email ? "email" : "whatsapp",
     };
     const q = initial?.id
       ? supabase.from("prospects").update(row).eq("id", initial.id).select().single()
-      : supabase.from("prospects").insert(row).select().single();
+      : supabase.from("prospects").insert({ ...row, source: "manuel" }).select().single();
     const { data, error } = await q;
     setBusy(false);
     if (error) {
-      setErr(
-        error.code === "23505" ? "Un prospect avec cette adresse e-mail existe déjà." : error.message
-      );
+      setErr(error.code === "23505" ? "Un prospect avec cette adresse e-mail existe déjà." : error.message);
       return;
     }
     onSaved?.(data);
@@ -86,66 +77,59 @@ export default function ProspectForm({ initial, team, onClose, onSaved }) {
   return (
     <div className="crm-modal" role="dialog" aria-modal="true" aria-labelledby="prospect-form-title" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <form className="panel crm-modal__box" onSubmit={submit}>
-        <h2 id="prospect-form-title" className="h3" style={{ marginBottom: 18 }}>
+        <h2 id="prospect-form-title" className="h3" style={{ marginBottom: 6 }}>
           {initial?.id ? "Modifier le prospect" : "Nouveau prospect"}
         </h2>
+        <p className="crm-hint" style={{ marginBottom: 16 }}>
+          Avec une adresse e-mail, il rejoint la liste e-mail ; sans, la liste WhatsApp / téléphone.
+        </p>
         <div className="form-row">
           <div className="field">
-            <label htmlFor="pf-name">Nom du contact *</label>
-            <input id="pf-name" required value={form.name} onChange={set("name")} autoFocus />
+            <label htmlFor="pf-company">Entreprise *</label>
+            <input id="pf-company" required value={form.company} onChange={set("company")} autoFocus />
           </div>
           <div className="field">
-            <label htmlFor="pf-company">Entreprise</label>
-            <input id="pf-company" value={form.company} onChange={set("company")} />
+            <label htmlFor="pf-name">Contact (si connu)</label>
+            <input id="pf-name" value={form.name} onChange={set("name")} />
           </div>
           <div className="field">
             <label htmlFor="pf-email">E-mail</label>
             <input id="pf-email" type="email" value={form.email} onChange={set("email")} />
           </div>
           <div className="field">
-            <label htmlFor="pf-phone">Téléphone</label>
-            <input id="pf-phone" value={form.phone} onChange={set("phone")} />
-          </div>
-          <div className="field">
-            <label htmlFor="pf-job">Poste</label>
-            <input id="pf-job" value={form.job_title} onChange={set("job_title")} />
+            <label htmlFor="pf-phone">Téléphone / WhatsApp</label>
+            <input id="pf-phone" value={form.phone} onChange={set("phone")} placeholder="+223 …" />
           </div>
           <div className="field">
             <label htmlFor="pf-web">Site web</label>
             <input id="pf-web" value={form.website} onChange={set("website")} placeholder="https://" />
           </div>
           <div className="field">
-            <label htmlFor="pf-city">Ville</label>
+            <label htmlFor="pf-city">Ville / quartier</label>
             <input id="pf-city" value={form.city} onChange={set("city")} />
           </div>
           <div className="field">
             <label htmlFor="pf-sector">Secteur</label>
-            <input id="pf-sector" value={form.sector} onChange={set("sector")} placeholder="Commerce, santé, école…" />
+            <input id="pf-sector" value={form.sector} onChange={set("sector")} placeholder="Agence immobilière, vente auto…" />
           </div>
           <div className="field">
-            <label htmlFor="pf-stage">Étape</label>
-            <select id="pf-stage" value={form.stage} onChange={set("stage")}>
-              {STAGES.map((s) => (
-                <option key={s.id} value={s.id}>{s.label}</option>
-              ))}
-            </select>
+            <label htmlFor="pf-score">Score (sur 100)</label>
+            <input id="pf-score" type="number" min="0" max="100" value={form.score} onChange={set("score")} />
           </div>
-          <div className="field">
-            <label htmlFor="pf-source">Source</label>
-            <select id="pf-source" value={form.source} onChange={set("source")}>
-              {SOURCES.map(([v, l]) => (
-                <option key={v} value={v}>{l}</option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label htmlFor="pf-channel">Canal à privilégier</label>
-            <select id="pf-channel" value={form.channel} onChange={set("channel")}>
-              {CHANNELS.map(([v, l]) => (
-                <option key={v} value={v}>{l}</option>
-              ))}
-            </select>
-          </div>
+        </div>
+        <div className="field">
+          <label htmlFor="pf-reason">Faiblesse repérée</label>
+          <textarea id="pf-reason" value={form.reason} onChange={set("reason")} style={{ minHeight: 70 }} />
+        </div>
+        <div className="field">
+          <label htmlFor="pf-angle">Angle d'approche</label>
+          <textarea id="pf-angle" value={form.angle} onChange={set("angle")} style={{ minHeight: 70 }} />
+        </div>
+        <div className="field">
+          <label htmlFor="pf-message">Message WhatsApp / appel</label>
+          <textarea id="pf-message" value={form.message} onChange={set("message")} style={{ minHeight: 110 }} />
+        </div>
+        <div className="form-row">
           <div className="field">
             <label htmlFor="pf-owner">Responsable</label>
             <select id="pf-owner" value={form.owner_id} onChange={set("owner_id")}>
@@ -155,18 +139,10 @@ export default function ProspectForm({ initial, team, onClose, onSaved }) {
               ))}
             </select>
           </div>
-          <div className="field">
-            <label htmlFor="pf-value">Valeur estimée (FCFA)</label>
-            <input id="pf-value" type="number" min="0" step="1000" value={form.estimated_value} onChange={set("estimated_value")} />
-          </div>
-        </div>
-        <div className="field">
-          <label htmlFor="pf-tags">Étiquettes (séparées par des virgules)</label>
-          <input id="pf-tags" value={form.tags} onChange={set("tags")} placeholder="e-commerce, priorité" />
         </div>
         <div className="field">
           <label htmlFor="pf-notes">Notes</label>
-          <textarea id="pf-notes" value={form.notes} onChange={set("notes")} style={{ minHeight: 90 }} />
+          <textarea id="pf-notes" value={form.notes} onChange={set("notes")} style={{ minHeight: 70 }} />
         </div>
         {err && <p className="crm-msg crm-msg--err" role="alert">{err}</p>}
         <div style={{ display: "flex", gap: 10, justifyContent: "flex-end", marginTop: 8 }}>

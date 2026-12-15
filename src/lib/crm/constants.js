@@ -1,83 +1,93 @@
 // ------------------------------------------------------------------
-// CRM — libellés partagés (client et serveur).
+// CRM — libellés et petites fonctions partagés (client et serveur).
+//
+// Deux listes :
+// - « e-mail »   : le CRM envoie la séquence et suit les réponses ;
+// - « whatsapp » : pas d'e-mail, on contacte à la main (WhatsApp ou appel)
+//                  avec le message préparé ; le CRM note juste « contacté ».
 // ------------------------------------------------------------------
-
-export const STAGES = [
-  { id: "a_contacter", label: "À contacter", tone: "neutral" },
-  { id: "contacte", label: "Contacté", tone: "blue" },
-  { id: "en_discussion", label: "En discussion", tone: "accent" },
-  { id: "rdv", label: "Rendez-vous", tone: "yellow" },
-  { id: "proposition", label: "Proposition", tone: "yellow" },
-  { id: "gagne", label: "Gagné", tone: "green" },
-  { id: "perdu", label: "Perdu", tone: "red" },
-  { id: "sans_reponse", label: "Sans réponse", tone: "neutral" },
-];
-
-export const CHANNELS = [
-  ["email", "E-mail"],
-  ["telephone", "Téléphone"],
-  ["les_deux", "E-mail et téléphone"],
-];
-export const CHANNEL_LABEL = Object.fromEntries(CHANNELS);
 
 // Écart en jours entre deux e-mails d'une séquence importée :
 // J+0, J+3, J+7, J+12, J+20.
 export const IMPORT_DELAYS = [0, 3, 4, 5, 8];
 
-export const STAGE_LABEL = Object.fromEntries(STAGES.map((s) => [s.id, s.label]));
-export const STAGE_TONE = Object.fromEntries(STAGES.map((s) => [s.id, s.tone]));
-
-export const SOURCES = [
-  ["site", "Formulaire du site"],
-  ["manuel", "Saisie manuelle"],
-  ["import", "Import CSV"],
-  ["dm", "DM réseaux sociaux"],
-  ["recommandation", "Recommandation"],
-  ["salon", "Salon / événement"],
-  ["autre", "Autre"],
+// Résultat posé à la main après une réponse ou un échange WhatsApp.
+export const RESULTS = [
+  { stage: "rdv", label: "Intéressé", tone: "green" },
+  { stage: "gagne", label: "Client", tone: "green" },
+  { stage: "perdu", label: "Pas intéressé", tone: "red" },
 ];
-export const SOURCE_LABEL = Object.fromEntries(SOURCES);
+const RESULT_OF = Object.fromEntries(RESULTS.map((r) => [r.stage, r]));
 
-export const OBJECTIONS = [
-  ["prix", "Trop cher / budget"],
-  ["timing", "Pas le bon moment"],
-  ["deja_prestataire", "Déjà un prestataire"],
-  ["pas_besoin", "Pas de besoin perçu"],
-  ["confiance", "Manque de confiance / références"],
-  ["decideur", "Pas le décideur"],
-  ["technique", "Doute technique"],
-  ["autre", "Autre"],
-];
-export const OBJECTION_LABEL = Object.fromEntries(OBJECTIONS);
+/**
+ * Statut lisible d'un prospect e-mail, à partir de sa fiche et de sa
+ * séquence (la plus récente). Renvoie { id, label, tone }.
+ */
+export function emailStatus(p, enr) {
+  if (p.unsubscribed_at) return { id: "stop", label: "Désinscrit", tone: "red" };
+  if (RESULT_OF[p.stage]) return { id: "resultat", ...RESULT_OF[p.stage] };
+  if (p.last_reply_at || p.stage === "en_discussion") return { id: "repondu", label: "A répondu", tone: "accent" };
+  if (enr?.status === "erreur") return { id: "erreur", label: "Erreur d'envoi", tone: "red" };
+  if (enr?.status === "active") return { id: "sequence", label: "En séquence", tone: "blue" };
+  if (p.stage === "sans_reponse" || enr?.status === "terminee") return { id: "sans_reponse", label: "Sans réponse", tone: "neutral" };
+  if (enr) return { id: "pause", label: "En pause", tone: "yellow" };
+  return { id: "pause", label: "Pas de séquence", tone: "yellow" };
+}
+
+/** Statut d'un prospect WhatsApp / téléphone. */
+export function whatsappStatus(p) {
+  if (RESULT_OF[p.stage]) return { id: "resultat", ...RESULT_OF[p.stage] };
+  if (p.tags?.includes("a_verifier")) return { id: "verifier", label: "À vérifier", tone: "yellow" };
+  if (p.last_contacted_at) return { id: "contacte", label: "Contacté", tone: "blue" };
+  return { id: "a_contacter", label: "À contacter", tone: "neutral" };
+}
+
+// ------------------------------------------------------------------
+// Téléphones
+// ------------------------------------------------------------------
+
+/**
+ * Découpe un champ téléphone (« +223 77 80 97 87 / +223 61 76 79 73 »,
+ * « 76 56 65 15 », « 00223 76 33 61 81 »…) en numéros utilisables.
+ * Un numéro à 8 chiffres sans indicatif est considéré malien (+223).
+ */
+export function phoneList(text) {
+  return String(text || "")
+    .split(/[\/;,]| ou /)
+    .map((part) => {
+      let digits = part.replace(/\(.*?\)/g, "").replace(/[^\d+]/g, "");
+      if (digits.startsWith("00")) digits = "+" + digits.slice(2);
+      const bare = digits.replace(/\D/g, "");
+      if (bare.length < 8) return null;
+      const intl = digits.startsWith("+") ? bare : bare.length === 8 ? "223" + bare : bare;
+      // Affichage : +223 77 80 97 87
+      const local = intl.startsWith("223") ? intl.slice(3).replace(/(\d{2})(?=\d)/g, "$1 ") : intl.slice(-9);
+      return { intl, display: intl.startsWith("223") ? `+223 ${local}` : `+${intl}` };
+    })
+    .filter(Boolean);
+}
+
+/** Lien WhatsApp qui ouvre la conversation avec le message déjà écrit. */
+export function waLink(intl, text) {
+  return `https://wa.me/${intl}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
+}
+
+// ------------------------------------------------------------------
+// Historique
+// ------------------------------------------------------------------
 
 export const ACTIVITY = {
   note: { label: "Note", icon: "FileText" },
   email_out: { label: "E-mail envoyé", icon: "Send" },
   email_in: { label: "E-mail reçu", icon: "Inbox" },
-  appel: { label: "Appel", icon: "Phone" },
+  appel: { label: "Contact WhatsApp / appel", icon: "Phone" },
   objection: { label: "Objection", icon: "MessageCircle" },
   relance: { label: "Relance planifiée", icon: "BellRing" },
   rdv: { label: "Rendez-vous", icon: "Video" },
-  statut: { label: "Changement d'étape", icon: "Workflow" },
+  statut: { label: "Changement de statut", icon: "Workflow" },
   formulaire: { label: "Demande via le site", icon: "Globe" },
   desinscription: { label: "Désinscription", icon: "X" },
 };
-
-export const ENROLLMENT_LABEL = {
-  active: "En cours",
-  terminee: "Terminée",
-  arretee: "Arrêtée",
-  repondu: "A répondu",
-  erreur: "Erreur",
-};
-
-export const MEETING_STATUS = [
-  ["prevu", "Prévu"],
-  ["fait", "Fait"],
-  ["annule", "Annulé"],
-  ["absent", "Absent"],
-];
-export const MEETING_LABEL = Object.fromEntries(MEETING_STATUS);
 
 export function formatDate(d, withTime = false) {
   if (!d) return "—";
@@ -100,25 +110,17 @@ export function relative(d) {
 }
 
 /**
- * Lecture rapide d'une réponse de prospect, pour trier ce qui est urgent.
+ * Lecture rapide d'une réponse de prospect, pour l'alerte aux associés.
  * - « chaud »  : parle de rendez-vous, d'appel, de prix, de devis…
  * - « refus »  : pas intéressé, stop, désinscription…
  * - « reponse » : le reste (à lire).
- * Simple et volontairement prudent : un humain relit toujours.
  */
 export function replySignal(text) {
   const t = String(text || "")
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[̀-ͯ]/g, "")
     .toLowerCase();
-  if (/pas interess|non merci|ne m'interesse pas|stop|desinscri|retirez|ne plus (me )?(contacter|ecrire)|pas besoin|unsubscribe/.test(t)) return "refus";
+  if (/pas interess|non merci|ne m'interesse pas|stop|desinscri|retirez|ne plus (me )?(contacter|ecrire)|pas besoin|unsubscribe|^\s*non\b/.test(t)) return "refus";
   if (/rendez-vous|rdv|appel|appelez|telephon|whatsapp|disponible|dispo |prix|tarif|cout|combien|devis|budget|interess|en savoir plus|plus d'info|rencontr|discuter|call/.test(t)) return "chaud";
   return "reponse";
 }
-
-export const SIGNAL = {
-  chaud: { label: "Chaud", tone: "green" },
-  reponse: { label: "À lire", tone: "accent" },
-  refus: { label: "Refus", tone: "red" },
-  formulaire: { label: "Demande site", tone: "green" },
-};

@@ -52,55 +52,6 @@
 .stage--green::before { background: var(--green); }
 .stage--red::before { background: var(--red); }
 
-/* -------- Pipeline -------- */
-.kanban {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(232px, 1fr);
-  gap: 12px;
-  overflow-x: auto;
-  padding-bottom: 12px;
-  align-items: start;
-}
-.kanban__col {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 240px;
-  padding: 10px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  background: var(--bg-2);
-  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
-}
-.kanban__col[data-over="true"] { border-color: var(--accent); background: var(--accent-soft); }
-.kanban__head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 2px 4px 6px;
-  font-size: 12.5px;
-  color: var(--text-3);
-}
-.kanban__head strong { color: var(--text); font-weight: 590; }
-.kanban__card {
-  display: block;
-  padding: 11px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-md);
-  background: var(--bg-3);
-  cursor: grab;
-  font-size: 13px;
-}
-.kanban__card:hover { border-color: var(--line-3); }
-.kanban__card:active { cursor: grabbing; }
-.kanban__card[data-dragging="true"] { opacity: 0.45; }
-.kanban__card h3 { font-size: 13.5px; font-weight: 590; color: var(--text); margin: 0; }
-.kanban__card p { margin: 3px 0 0; color: var(--text-3); font-size: 12.5px; }
-.kanban__meta { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 8px; font-size: 11.5px; color: var(--text-4); }
-.kanban__meta .late { color: var(--red); }
-.kanban__empty { padding: 18px 6px; text-align: center; font-size: 12.5px; color: var(--text-4); }
-
 /* -------- Fiche prospect -------- */
 .crm-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 20px; align-items: start; }
 .crm-card { padding: 18px 20px; }
@@ -194,11 +145,7 @@
   .form-row { grid-template-columns: 1fr; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .kanban__col, .kanban__card { transition: none; }
-}
-
-/* -------- À traiter -------- */
+/* -------- Liste WhatsApp / téléphone -------- */
 .todo-summary { margin: -12px 0 24px; font-size: 14px; color: var(--text-2); }
 .todo-section { margin-bottom: 28px; }
 .todo-section h2 {
@@ -251,11 +198,10 @@
 .todo-item__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .todo-item__actions .btn { min-height: 36px; }
 
-/* « Fait » : choix du résultat de l'appel */
-.todo-outcome { flex-basis: 100%; display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line-2); }
-.todo-outcome label, .todo-outcome__q { font-size: 13px; color: var(--text-2); margin: 0; }
-.todo-outcome input { width: 100%; min-height: 40px; }
-.todo-outcome__choices { display: flex; flex-wrap: wrap; gap: 8px; }
-.todo-outcome__choices .btn { min-height: 44px; border: 1px solid var(--line-2); }
-.todo-outcome__choices [data-outcome="interesse"], .todo-outcome__choices [data-outcome="rdv"] { color: var(--green); }
-.todo-outcome__choices [data-outcome="pas_interesse"] { color: var(--red); }
+/* Boutons WhatsApp / appel / contacté */
+.wa-actions { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 12px; }
+.wa-actions__phone { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.wa-actions__num { font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.wa-actions .btn { min-height: 40px; }
+.wa-actions__done { display: inline-flex; gap: 8px; align-items: center; min-height: 40px; font-size: 13px; color: var(--text-2); cursor: pointer; }
+.wa-actions__done input { width: 18px; height: 18px; }
