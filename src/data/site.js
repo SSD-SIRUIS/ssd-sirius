@@ -47,8 +47,8 @@ export const CONTACT = {
 // ------------------------------------------------------------------
 // Équipe — affichée sur /a-propos et en version courte sur la home.
 // Les photos vivent dans public/equipe/.
-// Les deux associés suivent le même cursus : cycle ingénieur à EFREI Paris,
-// spécialité cybersécurité, avec un profil d'ingénieur logiciel généraliste
+// Les deux associés suivent un cycle ingénieur (Sidi à EFREI Paris, Mohamed Lamine à
+// CY Tech), spécialité cybersécurité, avec un profil d'ingénieur logiciel généraliste
 // (back-end, front-end, mobile). Ne pas réduire l'un à la cybersécurité
 // et l'autre au développement : le profil est le même, les rôles diffèrent.
 // ------------------------------------------------------------------
@@ -67,8 +67,8 @@ export const TEAM = [
     name: "Mohamed Lamine Koné",
     role: "Cofondateur",
     focus: "Ingénierie & plateformes",
-    school: "EFREI Paris",
-    education: "Élève-ingénieur à EFREI Paris — cycle ingénieur, spécialité cybersécurité",
+    school: "CY Tech",
+    education: "Élève-ingénieur à CY Tech — cycle ingénieur, spécialité cybersécurité",
     photo: "/equipe/mohamed-lamine.jpg",
     linkedin: "https://www.linkedin.com/in/mlkon%C3%A9-3ac5/",
     bio: "Ingénieur logiciel, spécialisé en cybersécurité. Sur les produits SSD Sirius : développement web, back-end et infrastructure. Il construit les plateformes, les API et la chaîne de mise en production.",

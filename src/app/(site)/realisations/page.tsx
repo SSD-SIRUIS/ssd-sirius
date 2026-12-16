@@ -29,8 +29,8 @@ export default async function PageRealisations() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <EnTetePage
         surtitre="Réalisations"
-        titre={<>Des solutions numériques conçues pour répondre à des <span className="accent-serif text-bleu">besoins concrets</span>.</>}
-        chapeau="Découvrez les applications mobiles, plateformes web et logiciels métier développés par notre équipe pour des entreprises et des projets en Afrique."
+        titre={<>Nos <span className="text-bleu">réalisations.</span></>}
+        chapeau="Des sites et des applications livrés, en ligne aujourd'hui."
       />
       <Realisations projets={projets} mode="page" />
       <section className="bg-doux py-24 md:py-32">

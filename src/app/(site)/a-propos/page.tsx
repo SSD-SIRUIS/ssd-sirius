@@ -4,22 +4,22 @@ import Image from "next/image";
 import { LEGAL, TEAM } from "@/data/site";
 import EnTetePage from "@/site/ui/EnTetePage";
 import Apparition from "@/site/ui/Apparition";
-import { Objet3D } from "@/site/ui/Objets3D";
-import Region from "@/site/accueil/Region";
-import ContactAccueil from "@/site/accueil/ContactAccueil";
+import ContactSimple from "@/site/accueil/ContactSimple";
 
 export const metadata: Metadata = balises({
   titre: "Sirius – Agence de développement logiciel au Mali",
   description:
-    "SSD Sirius, agence de développement logiciel basée à Bamako : deux ingénieurs logiciels, leur parcours, leurs rôles et leur façon de mener vos projets.",
+    "SSD Sirius, agence de développement logiciel basée à Bamako : deux ingénieurs logiciels, leur parcours et leur méthode en quatre étapes.",
   chemin: "/a-propos",
 });
 
-const PRINCIPES = [
-  { objet: "boussole" as const, titre: "Partir du terrain", texte: "Comprendre comment votre organisation travaille vraiment, avant d'écrire la moindre ligne de code." },
-  { objet: "crayon" as const, titre: "Faire simple", texte: "Un outil se juge à la première utilisation : des écrans clairs, des gestes évidents, rien de caché." },
-  { objet: "bouclier" as const, titre: "Construire solide", texte: "Accès contrôlés côté serveur, sauvegardes, environnements séparés : la fiabilité se construit dès le départ." },
-  { objet: "outils" as const, titre: "Rester après", texte: "La mise en ligne n'est pas la fin. Nous formons vos équipes et faisons évoluer l'outil avec vous." },
+// Page À propos minimaliste (16/12/2026) : l'équipe, la méthode en 4 étapes
+// (elle remplace la page Approche, redirigée ici), l'entreprise, le contact.
+const METHODE = [
+  { titre: "On vous écoute", texte: "Un premier échange gratuit, à Bamako, par téléphone ou en visio, pour comprendre votre activité et votre besoin." },
+  { titre: "On vous montre avant de construire", texte: "Vous recevez un devis clair et des maquettes de vos écrans. Rien n'est développé sans votre accord." },
+  { titre: "On construit et on teste avec vous", texte: "Vous suivez l'avancement et vous essayez l'outil avec vos équipes avant la mise en ligne." },
+  { titre: "On met en ligne et on reste", texte: "Formation de vos équipes, puis maintenance : corrections, sécurité et évolutions, avec le même interlocuteur." },
 ];
 
 export default function PageAPropos() {
@@ -27,52 +27,14 @@ export default function PageAPropos() {
     <>
       <EnTetePage
         surtitre="À propos"
-        titre={<>Une agence de développement logiciel <span className="accent-serif text-bleu">née à Bamako.</span></>}
-        chapeau="SSD Sirius conçoit, développe et fait évoluer des applications mobiles, des plateformes web et des logiciels de gestion pour les entreprises et les organisations du Mali et de l'Afrique de l'Ouest."
+        titre={<>Deux ingénieurs, <span className="text-bleu">à Bamako.</span></>}
+        chapeau="SSD Sirius conçoit et fait évoluer des sites, des applications et des logiciels de gestion pour les entreprises du Mali et de l'Afrique de l'Ouest."
       />
 
-      <section className="bg-fond pb-24 md:pb-32" aria-label="Mission et vision">
-        <div className="conteneur grid gap-4 md:grid-cols-2">
-          <Apparition className="rounded-[28px] bg-doux p-8 md:p-10">
-            <p className="surtitre">Mission</p>
-            <p className="mt-4 text-[24px] font-semibold leading-snug tracking-[-0.025em] md:text-[28px]">
-              Transformer les besoins d&apos;une entreprise en outils simples, réellement adoptés par ses équipes.
-            </p>
-          </Apparition>
-          <Apparition delai={0.08} className="rounded-[28px] bg-sombre p-8 text-white md:p-10">
-            <p className="surtitre text-white/60">Vision</p>
-            <p className="mt-4 text-[24px] font-semibold leading-snug tracking-[-0.025em] md:text-[28px]">
-              Des logiciels pensés pour la façon dont on travaille au Mali : usage d&apos;abord sur téléphone, connexions modestes, paiement Mobile Money.
-            </p>
-          </Apparition>
-        </div>
-      </section>
-
-      <section className="bg-doux py-24 md:py-36">
+      <section className="bg-fond pb-24 md:pb-32" aria-labelledby="titre-equipe">
         <div className="conteneur">
-          <Apparition>
-            <p className="surtitre">Principes</p>
-            <h2 className="titre-section mt-3 max-w-3xl">Ce qui guide chaque projet.</h2>
-          </Apparition>
-          <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {PRINCIPES.map(({ objet, titre, texte }, i) => (
-              <Apparition as="li" key={titre} delai={i * 0.06} className="rounded-[24px] bg-fond p-7">
-                <Objet3D nom={objet} taille={96} className="-ml-2 -mt-2 size-24" />
-                <h3 className="mt-3 text-[20px] font-semibold tracking-[-0.02em]">{titre}</h3>
-                <p className="mt-2 text-[16px] leading-relaxed text-gris">{texte}</p>
-              </Apparition>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="bg-fond py-24 md:py-32" aria-labelledby="titre-equipe">
-        <div className="conteneur">
-          <Apparition>
-            <p className="surtitre">Équipe</p>
-            <h2 id="titre-equipe" className="titre-section mt-3 max-w-3xl">Les deux fondateurs de Sirius.</h2>
-          </Apparition>
-          <div className="mt-14 grid gap-4 md:grid-cols-2">
+          <h2 id="titre-equipe" className="sr-only">Les deux fondateurs de Sirius</h2>
+          <div className="grid gap-4 md:grid-cols-2">
             {TEAM.map((m, i) => (
               <Apparition key={m.name} delai={i * 0.08} className="overflow-hidden rounded-[28px] bg-doux">
                 <div className="relative aspect-[4/3.6] overflow-hidden bg-ligne">
@@ -99,7 +61,23 @@ export default function PageAPropos() {
         </div>
       </section>
 
-      <Region />
+      <section className="bg-doux py-24 md:py-32" aria-labelledby="titre-methode">
+        <div className="conteneur">
+          <Apparition>
+            <p className="surtitre">Notre méthode</p>
+            <h2 id="titre-methode" className="titre-section mt-3 max-w-3xl">Quatre étapes, sans surprise.</h2>
+          </Apparition>
+          <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {METHODE.map(({ titre, texte }, i) => (
+              <Apparition as="li" key={titre} delai={i * 0.06} className="rounded-[24px] bg-fond p-7">
+                <span className="chiffres grid size-10 place-items-center rounded-full bg-bleu text-[15px] font-semibold text-white">{i + 1}</span>
+                <h3 className="mt-5 text-[20px] font-semibold tracking-[-0.02em]">{titre}</h3>
+                <p className="mt-2 text-[16px] leading-relaxed text-gris">{texte}</p>
+              </Apparition>
+            ))}
+          </ol>
+        </div>
+      </section>
 
       <section className="bg-fond py-24 md:py-32">
         <div className="conteneur grid gap-12 md:grid-cols-2 md:items-start">
@@ -125,7 +103,7 @@ export default function PageAPropos() {
         </div>
       </section>
 
-      <ContactAccueil />
+      <ContactSimple />
     </>
   );
 }
