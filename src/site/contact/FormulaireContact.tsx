@@ -1,7 +1,7 @@
 "use client";
 
-// Formulaire de contact (cahier des charges §10, audit du 04/12/2026) : trois champs obligatoires
-// (nom, e-mail, projet) ; type de projet, téléphone, organisation et budget restent facultatifs.
+// Formulaire de contact, version courte (16/12/2026) : trois champs obligatoires
+// (nom, e-mail, projet) ; téléphone et budget restent facultatifs.
 // Envoi par Formspree depuis le navigateur, archivage pour l'espace admin.
 
 import Link from "next/link";
@@ -9,14 +9,13 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check, ChevronDown, Loader2 } from "lucide-react";
 import { envoyerAFormspree, normaliserLead, validerLead } from "@/lib/lead";
-import { BESOINS, BUDGETS, DELAI_REPONSE } from "../contenu";
+import { BUDGETS, DELAI_REPONSE } from "../contenu";
 
 type Champs = { name: string; email: string; phone: string; company: string; message: string; website: string };
 const VIDE: Champs = { name: "", email: "", phone: "", company: "", message: "", website: "" };
 
 export default function FormulaireContact({ sombre = false }: { sombre?: boolean }) {
   const [f, setF] = useState<Champs>(VIDE);
-  const [besoin, setBesoin] = useState("");
   const [budget, setBudget] = useState("");
   const [etat, setEtat] = useState<"repos" | "envoi" | "ok" | "erreur">("repos");
   const [erreur, setErreur] = useState("");
@@ -25,7 +24,7 @@ export default function FormulaireContact({ sombre = false }: { sombre?: boolean
   async function envoyer(e: FormEvent) {
     e.preventDefault();
     if (f.website) return setEtat("ok");
-    const entete = [besoin && `Type de projet : ${besoin}`, budget && `Budget indicatif : ${budget}`].filter(Boolean).join("\n");
+    const entete = budget ? `Budget indicatif : ${budget}` : "";
     const donnees = { ...f, message: entete ? `${entete}\n\n${f.message}` : f.message };
     const lead = normaliserLead(donnees);
     const probleme = validerLead({ ...lead, message: f.message.trim() });
@@ -50,7 +49,6 @@ export default function FormulaireContact({ sombre = false }: { sombre?: boolean
     }
     setEtat("ok");
     setF(VIDE);
-    setBesoin("");
     setBudget("");
   }
 
@@ -79,40 +77,17 @@ export default function FormulaireContact({ sombre = false }: { sombre?: boolean
                 <input className={champ} value={f.name} onChange={maj("name")} autoComplete="name" required />
               </label>
               <label className={etiquette}>
-                Organisation <span className="font-normal text-gris">(facultatif)</span>
-                <input className={champ} value={f.company} onChange={maj("company")} autoComplete="organization" />
-              </label>
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              <label className={etiquette}>
-                Adresse e-mail
-                <input className={champ} type="email" inputMode="email" value={f.email} onChange={maj("email")} autoComplete="email" required />
-              </label>
-              <label className={etiquette}>
                 Téléphone ou WhatsApp <span className="font-normal text-gris">(facultatif)</span>
                 <input className={champ} type="tel" inputMode="tel" value={f.phone} onChange={maj("phone")} autoComplete="tel" placeholder="+223 …" />
               </label>
             </div>
-            <fieldset>
-              <legend className={etiquette}>Type de projet <span className="font-normal text-gris">(facultatif)</span></legend>
-              <div className="mt-2 flex flex-wrap gap-1.5 sm:gap-2" role="radiogroup">
-                {BESOINS.map((b) => (
-                  <button
-                    key={b}
-                    type="button"
-                    role="radio"
-                    aria-checked={besoin === b}
-                    onClick={() => setBesoin(besoin === b ? "" : b)}
-                    className={`min-h-11 rounded-full px-3.5 text-[14px] font-medium transition-colors sm:px-4 sm:text-[15px] ${besoin === b ? "bg-bleu text-white" : "bg-doux text-encre/80 hover:bg-ligne"}`}
-                  >
-                    {b}
-                  </button>
-                ))}
-              </div>
-            </fieldset>
+            <label className={etiquette}>
+              Adresse e-mail
+              <input className={champ} type="email" inputMode="email" value={f.email} onChange={maj("email")} autoComplete="email" required />
+            </label>
             <label className={etiquette}>
               Votre projet
-              <textarea className={`${champ} min-h-52 resize-y leading-relaxed`} rows={7} value={f.message} onChange={maj("message")} placeholder="Votre activité, ce que l'outil doit permettre, qui l'utilisera et, si vous le connaissez, le calendrier souhaité." required />
+              <textarea className={`${champ} min-h-36 resize-y leading-relaxed`} rows={5} value={f.message} onChange={maj("message")} placeholder="Votre activité et ce dont vous avez besoin, en quelques lignes." required />
             </label>
             <label className={etiquette}>
               Budget indicatif <span className="font-normal text-gris">(facultatif)</span>
