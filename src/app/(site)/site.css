@@ -116,7 +116,9 @@ html[data-mode="sombre"] .theme-clair {
 }
 
 @layer components {
-  .accent-serif { font-family: var(--font-serif); font-style: italic; font-weight: 400; letter-spacing: -0.02em; }
+  /* Une seule police sur tout le site (décision du 16/12/2026) : les mots d'accent
+     gardent la police et la graisse du titre, sans italique serif. */
+  .accent-serif { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; }
   .titre-hero { font-size: clamp(40px, 5.4vw, 84px); line-height: 1.02; letter-spacing: -0.042em; font-weight: 700; }
   .titre-geant { font-size: clamp(48px, 9vw, 128px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 700; }
   .titre-section { font-size: clamp(40px, 6.2vw, 88px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 700; }

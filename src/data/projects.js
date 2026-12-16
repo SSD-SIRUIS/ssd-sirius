@@ -163,12 +163,13 @@ export const PROJECTS = [
     ],
     // Les 3 premières servent aussi de trio de tête sur la fiche projet.
     screens: [
-      flashShot("01-recherche.jpg", "flash", "Recherche géolocalisée et catégories"),
-      flashShot("05-accueil.jpg", "flash", "Accueil — pros et annonces récentes"),
-      flashShot("06-espace-pro.jpg", "flash-2", "Espace pro — statistiques et contacts reçus"),
-      flashShot("04-profil-vendeur.jpg", "flash-2", "Profil vendeur — annonces & espace pro"),
-      flashShot("03-choix-operateur.jpg", "flash-pay", "Paiement — choix du pays et de l'opérateur"),
-      flashShot("02-paiement-orange-money.jpg", "flash-pay", "Confirmation Orange Money"),
+      // Captures de l'application en décembre 2026 (dossier chap chap/marketing/captures).
+      flashShot("ecran-01-accueil.jpg", "flash", "Accueil — boutiques certifiées et tendances"),
+      flashShot("ecran-02-recherche.jpg", "flash", "Recherche par catégorie"),
+      flashShot("ecran-03-boutique-certifiee.jpg", "flash-2", "Boutique certifiée — paiement Orange Money"),
+      flashShot("ecran-04-publier.jpg", "flash-2", "Publier une annonce en quelques secondes"),
+      flashShot("ecran-05-espace-vendeur.jpg", "flash-pay", "Espace vendeur — ventes du mois"),
+      flashShot("ecran-06-paiements.jpg", "flash-pay", "Paiements reçus et retraits"),
     ],
     techGroups: [
       { label: "Application mobile", items: ["React Native", "Expo", "TypeScript"] },
@@ -226,7 +227,7 @@ export const PROJECTS = [
     link_label: "Découvrir Picasso Resolve",
     cover: "picasso",
     logo_url: "/realisations/picasso-resolve/logo.svg",
-    cover_url: "/realisations/picasso-resolve/02-vue-principale.jpg",
+    cover_url: "/realisations/picasso-resolve/site-ordi.jpg",
     platforms: ["Web"],
     summary:
       "Picasso Resolve transforme une simple photo de produit en visuels prêts pour une boutique en ligne, grâce à l’intelligence artificielle. Un service en ligne conçu et développé par Sirius.",
@@ -279,6 +280,7 @@ export const PROJECTS = [
       "Système de crédits intégré",
     ],
     screens: [
+      { url: "/realisations/picasso-resolve/site-ordi.jpg", tone: "picasso", label: "Le site picassoresolve.com aujourd'hui" },
       { url: "/realisations/picasso-resolve/01-photo-brute.jpg", tone: "picasso", label: "Photo produit brute, avant traitement" },
       { url: "/realisations/picasso-resolve/02-vue-principale.jpg", tone: "picasso", label: "Vue principale générée" },
       { url: "/realisations/picasso-resolve/03-mise-en-scene.jpg", tone: "picasso", label: "Mise en scène générée" },
@@ -327,7 +329,7 @@ export const PROJECTS = [
     link_label: "Voir MaliLink en ligne",
     cover: "market",
     logo_url: "/realisations/malilink/logo.svg",
-    cover_url: "/realisations/malilink/01-accueil.jpg",
+    cover_url: "/realisations/malilink/site-ordi.jpg",
     platforms: ["Web", "Mobile & desktop"],
     summary:
       "MaliLink met en relation les candidats du Mali et de la diaspora avec les entreprises qui recrutent : inscription par téléphone, documents déposés une seule fois, employeurs vérifiés. Une plateforme conçue et développée par Sirius.",
@@ -401,11 +403,11 @@ export const PROJECTS = [
         ],
       },
     ],
+    // Plateforme en ligne, capturée le 16/12/2026.
     screens: [
-      { url: "/realisations/malilink/01-accueil.jpg", tone: "market", label: "Accueil — l'emploi au Mali, repensé" },
-      { url: "/realisations/malilink/02-processus.jpg", tone: "market-2", label: "Postuler en trois étapes" },
-      { url: "/realisations/malilink/03-fonctionnalites.jpg", tone: "market-3", label: "Coffre-fort, diaspora et employeurs vérifiés" },
-      { url: "/realisations/malilink/04-inscription.jpg", tone: "dark", label: "Création de compte candidat ou recruteur" },
+      { url: "/realisations/malilink/site-01.jpg", tone: "market", label: "Accueil — l'emploi au Mali, repensé" },
+      { url: "/realisations/malilink/site-02.jpg", tone: "market-2", label: "Chiffres clés et postuler en trois étapes" },
+      { url: "/realisations/malilink/site-03.jpg", tone: "market-3", label: "Candidature en un clic, coffre-fort, diaspora, employeurs vérifiés" },
     ],
     techGroups: [
       { label: "Interface web", items: ["Next.js", "React", "Rendu prérendu (ISR)"] },
@@ -454,7 +456,7 @@ export const PROJECTS = [
       google_play: "https://play.google.com/store/apps/details?id=ml.ssd.bama&pcampaignid=web_share",
     },
     cover: "bama",
-    cover_url: "/realisations/bama/01-accueil.jpeg",
+    cover_url: "/realisations/bama/site-ordi.jpg",
     logo_url: "/realisations/bama/logo.png",
     platforms: ["Web", "Android / Google Play", "iOS / App Store"],
     payment: {
@@ -520,11 +522,12 @@ export const PROJECTS = [
       "Proposer des moyens de paiement adaptés aux usages maliens.",
       "Sécuriser la remise de chaque commande.",
     ],
+    // Site bama-mali.com sur téléphone, capturé le 16/12/2026.
     screens: [
-      { url: "/realisations/bama/01-accueil.jpeg", tone: "bama", label: "Accueil — les boutiques de Bamako dans votre poche" },
-      { url: "/realisations/bama/02-restaurants.jpeg", tone: "bama-2", label: "Restaurants et livraison à Bamako" },
-      { url: "/realisations/bama/03-connexion.jpeg", tone: "bama-3", label: "Connexion BAMA" },
-      { url: "/realisations/bama/04-profil.jpeg", tone: "bama-4", label: "Profil, commandes et services BAMA" },
+      { url: "/realisations/bama/site-01.jpg", tone: "bama", label: "Toutes les boutiques de Bamako, dans votre poche" },
+      { url: "/realisations/bama/site-02.jpg", tone: "bama-2", label: "Acheter en ligne, enfin simple et sûr" },
+      { url: "/realisations/bama/site-03.jpg", tone: "bama-3", label: "Mobile Money, code de remise et restaurants" },
+      { url: "/realisations/bama/site-04.jpg", tone: "bama-4", label: "Comment ça marche : payez, suivez, recevez" },
     ],
     techGroups: [
       { label: "Produit", items: ["Application mobile", "Marketplace e-commerce"] },
@@ -568,7 +571,7 @@ export const PROJECTS = [
     link_url: "https://mk-auto.store/",
     link_label: "Visiter MK Auto",
     cover: "mk-auto",
-    cover_url: "/realisations/mk-auto/hero-car-bg.png",
+    cover_url: "/realisations/mk-auto/site-ordi.jpg",
     logo_url: "/realisations/mk-auto/logo.jpg",
     platforms: ["Web"],
     payment: null,
@@ -625,9 +628,11 @@ export const PROJECTS = [
       "Créer de la confiance avant le premier échange.",
       "Relier une offre canadienne aux besoins des acheteurs ouest-africains.",
     ],
+    // Site mk-auto.store, capturé le 16/12/2026.
     screens: [
-      { url: "/realisations/mk-auto/hero-car-bg.png", tone: "mk-auto", label: "Accueil MK AUTO — véhicules du Canada vers l’Afrique de l’Ouest" },
-      { url: "/realisations/mk-auto/map-bg.png", tone: "mk-auto-2", label: "Réseau de livraison en Afrique de l’Ouest" },
+      { url: "/realisations/mk-auto/site-01.jpg", tone: "mk-auto", label: "Accueil — votre voiture importée d'Amérique du Nord" },
+      { url: "/realisations/mk-auto/site-02.jpg", tone: "mk-auto-2", label: "Dernières voitures ajoutées, prix en FCFA" },
+      { url: "/realisations/mk-auto/site-03.jpg", tone: "mk-auto", label: "Comment ça fonctionne, en six étapes" },
     ],
     techGroups: [
       { label: "Produit", items: ["Site vitrine", "Catalogue automobile"] },

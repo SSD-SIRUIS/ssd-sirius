@@ -1,30 +1,23 @@
-import HeroStudio from "./HeroStudio";
-import ExpertisesAccueil from "./ExpertisesAccueil";
-import FilmComplexite from "../films/FilmComplexite";
-import SecteursAccueil from "./SecteursAccueil";
+import HeroSimple from "./HeroSimple";
 import Realisations from "./Realisations";
-import FilmMobile from "../films/FilmMobile";
-import MethodeAccueil from "./MethodeAccueil";
-import AproposAccueil from "./AproposAccueil";
-import ContactAccueil from "./ContactAccueil";
+import ContactSimple from "./ContactSimple";
 import { chargerVitrine } from "../realisations/vitrine";
 
-// L'accueil suit le storyboard du cahier des charges (§4) :
-// identité → capacités → preuve institutionnelle → secteurs → réalisations
-// → écosystème mobile → méthode → équipe → contact.
+// L'accueil minimaliste (décision du 16/12/2026) : trois blocs, un seul parcours.
+// Qui nous sommes → la preuve (trois projets livrés) → comment nous joindre.
+// Le détail (méthode, secteurs, équipe) vit sur les pages Réalisations, Tarifs et À propos.
+// Le héros montre MK Auto : ici, trois autres projets livrés.
+const VEDETTES = ["malilink", "bama", "picasso-resolve"];
+
 export default async function PageAccueil() {
   const { projets } = await chargerVitrine();
+  const vedettes = VEDETTES.map((s) => projets.find((p) => p.slug === s)).filter((p) => p !== undefined);
+  const affiches = vedettes.length === 3 ? vedettes : projets.slice(0, 3);
   return (
     <>
-      <HeroStudio />
-      <ExpertisesAccueil />
-      <FilmComplexite />
-      <SecteursAccueil />
-      <Realisations projets={projets} />
-      <FilmMobile />
-      <MethodeAccueil />
-      <AproposAccueil />
-      <ContactAccueil />
+      <HeroSimple />
+      <Realisations projets={affiches} />
+      <ContactSimple />
     </>
   );
 }

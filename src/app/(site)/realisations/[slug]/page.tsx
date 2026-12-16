@@ -29,16 +29,8 @@ const ICONES: Record<string, LucideIcon> = {
 // Les projets qui ont une démonstration vivante sur le site.
 const DEMO_LIEE: Record<string, { href: string; label: string }> = {};
 const TYPES: Record<string, string> = { site: "Site web", application: "Application mobile", plateforme: "Plateforme web" };
-// Le service correspondant à chaque réalisation (maillage fiche projet → expertise).
-const MOBILE = { href: "/expertises/mobile", label: "Applications mobiles" };
-const WEB = { href: "/expertises/plateformes", label: "Plateformes web" };
-const SERVICES_LIES: Record<string, { href: string; label: string }[]> = {
-  "flash-market": [MOBILE, { href: "/expertises/mobile-money", label: "Intégration Mobile Money" }],
-  bama: [{ href: "/expertises/ecommerce", label: "Création de sites e-commerce" }, MOBILE],
-  malilink: [WEB],
-  "picasso-resolve": [WEB, { href: "/expertises/integrations", label: "API et automatisation" }],
-  "mk-auto": [WEB],
-};
+// Les pages Expertises ont été retirées (16/12/2026) : la fiche ne renvoie plus vers un service.
+const SERVICES_LIES: Record<string, { href: string; label: string }[]> = {};
 
 type Projet = Awaited<ReturnType<typeof getProject>> & Record<string, any>;
 

@@ -44,7 +44,13 @@ const nextConfig = {
         permanent: true,
       },
       // Pages remplacées lors de la refonte de décembre 2026.
-      { source: "/services", destination: "/expertises", permanent: true },
+      { source: "/services", destination: "/tarifs", permanent: true },
+      // Site minimaliste (16/12/2026) : quatre pages publiques. Les offres par type
+      // de projet sont sur Tarifs, les projets par secteur sur Réalisations.
+      { source: "/expertises", destination: "/tarifs", permanent: true },
+      { source: "/expertises/:id", destination: "/tarifs", permanent: true },
+      { source: "/secteurs", destination: "/realisations", permanent: true },
+      { source: "/approche", destination: "/a-propos", permanent: true },
       // Démonstrations retirées (décembre 2026) : école -> pharmacie, boutique -> restaurant.
       { source: "/pour/ecole", destination: "/pour/entreprise", permanent: true },
       { source: "/pour/boutique", destination: "/pour/restaurant", permanent: true },

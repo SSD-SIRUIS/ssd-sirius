@@ -459,7 +459,7 @@ export const GARANTIES = [
 
 export const BESOINS = ["Application mobile", "Plateforme web", "Logiciel de gestion", "Boutique en ligne", "Paiement Mobile Money", "API ou automatisation", "Autre"];
 // Fourchettes indicatives (facultatives) : elles aident à préparer le premier échange, sans engager personne.
-export const BUDGETS = ["Moins de 500 000 FCFA", "500 000 à 1,5 million FCFA", "1,5 à 3 millions FCFA", "3 à 6 millions FCFA", "Plus de 6 millions FCFA", "Je ne sais pas encore"];
+export const BUDGETS = ["Moins de 500 000 FCFA", "500 000 à 1 million FCFA", "1 à 3 millions FCFA", "3 à 6 millions FCFA", "Plus de 6 millions FCFA", "Je ne sais pas encore"];
 
 // ------------------------------------------------------------------
 // Tarifs indicatifs (prix « à partir de »), pensés pour le Mali et l'Afrique de l'Ouest.
@@ -483,7 +483,7 @@ export const OFFRES: Offre[] = [
     id: "site-web",
     titre: "Site web",
     pour: "Présenter votre activité, être trouvé sur Google et recevoir des demandes.",
-    apartir: 500_000,
+    apartir: 200_000, // décision du 16/12/2026 (avant : 500 000)
     inclus: [
       "Design sur mesure, adapté au téléphone",
       "Jusqu'à 5 pages : accueil, services, à propos, contact…",
@@ -498,7 +498,7 @@ export const OFFRES: Offre[] = [
     id: "application-web",
     titre: "Application web",
     pour: "Un outil en ligne avec des comptes, des données et des règles métier.",
-    apartir: 1_500_000,
+    apartir: 1_000_000, // décision du 16/12/2026 (avant : 1,5 million)
     inclus: [
       "Cadrage et maquettes validées avec vous",
       "Comptes utilisateurs et rôles (administrateur, agent, client…)",

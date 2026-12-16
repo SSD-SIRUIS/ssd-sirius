@@ -5,12 +5,12 @@ import { ArrowUpRight, Check } from "lucide-react";
 import EnTetePage from "@/site/ui/EnTetePage";
 import Apparition from "@/site/ui/Apparition";
 import ContactAccueil from "@/site/accueil/ContactAccueil";
-import { EUROS_PAR_FCFA, EXPERTISES, FACTEURS_PRIX, MAINTENANCE, OFFRES } from "@/site/contenu";
+import { EUROS_PAR_FCFA, FACTEURS_PRIX, MAINTENANCE, OFFRES } from "@/site/contenu";
 
 export const metadata: Metadata = balises({
   titre: "Tarifs : site web, application web et mobile au Mali | Sirius",
   description:
-    "Prix indicatifs en FCFA : intégration dès 300 000 FCFA, site web dès 500 000 FCFA, application web dès 1,5 million, mobile dès 2 millions. Devis gratuit.",
+    "Prix indicatifs en FCFA : intégration dès 300 000 FCFA, site web dès 200 000 FCFA, application web dès 1 million, mobile dès 2 millions. Devis gratuit.",
   chemin: "/tarifs",
 });
 
@@ -49,11 +49,6 @@ export default function PageTarifs() {
                 <Link href="/contact" className="bouton bouton-bleu">
                   Demander un devis
                 </Link>
-                {o.services.map((id) => (
-                  <Link key={id} href={`/expertises/${id}`} className="lien-fleche text-[15px]">
-                    {EXPERTISES.find((e) => e.id === id)!.court} <ArrowUpRight className="size-4" />
-                  </Link>
-                ))}
               </div>
             </Apparition>
           ))}
@@ -107,8 +102,8 @@ export default function PageTarifs() {
               <li><strong className="font-semibold text-encre">Des frais tiers à part.</strong> Nom de domaine, hébergement, comptes développeur des stores et commissions de l&apos;agrégateur de paiement restent à votre nom et sont réglés directement aux fournisseurs.</li>
               <li><strong className="font-semibold text-encre">Les prix sont en francs CFA.</strong> L&apos;équivalent en euros est donné à titre indicatif, à la parité fixe de 655,957 FCFA pour 1 €.</li>
             </ul>
-            <Link href="/approche" className="lien-fleche mt-8 text-[16px]">
-              Notre façon de travailler <ArrowUpRight className="size-4" />
+            <Link href="/a-propos" className="lien-fleche mt-8 text-[16px]">
+              Qui nous sommes <ArrowUpRight className="size-4" />
             </Link>
           </Apparition>
         </div>

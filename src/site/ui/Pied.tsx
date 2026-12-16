@@ -2,31 +2,18 @@ import Link from "next/link";
 import { CONTACT, LEGAL, SOCIAL } from "@/data/site";
 import { Marque } from "./Marque";
 import { NAVIGATION, lienWhatsapp, telLien } from "./liens";
-import { EXPERTISES } from "../contenu";
 
 export default function Pied() {
   const annee = new Date().getFullYear();
   return (
     <footer className="border-t border-ligne bg-doux text-[13px] text-gris">
-      <div className="conteneur grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="conteneur grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr]">
         <div>
           <Marque className="text-encre" />
           <p className="mt-3 max-w-xs leading-relaxed">
             Développement de logiciels sur mesure : applications mobiles, plateformes web et logiciels de gestion.
             Basés à Niamakoro, Bamako. Nous intervenons dans tout le Mali et, à distance, en Afrique de l&apos;Ouest.
           </p>
-        </div>
-        <div>
-          <p className="font-semibold text-encre">Nos services</p>
-          <ul className="mt-3 space-y-2">
-            {EXPERTISES.map((e) => (
-              <li key={e.id}>
-                <Link href={`/expertises/${e.id}`} className="hover:text-encre">
-                  {e.court}
-                </Link>
-              </li>
-            ))}
-          </ul>
         </div>
         <div>
           <p className="font-semibold text-encre">Le site</p>
@@ -38,6 +25,11 @@ export default function Pied() {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link href="/contact" className="hover:text-encre">
+                Contact
+              </Link>
+            </li>
             <li>
               <Link href="/mentions-legales" className="hover:text-encre">
                 Mentions légales

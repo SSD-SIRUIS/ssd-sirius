@@ -8,14 +8,12 @@ export const lienEmail = `mailto:${CONTACT.email}?subject=${encodeURIComponent("
 export const lienVisio = MEETING.bookingUrl;
 export const telLien = (numero: string) => `tel:${numero.replace(/\s/g, "")}`;
 
+// Menu minimaliste (décision du 16/12/2026) : trois pages, le contact passe par le bouton.
+// Expertises, Secteurs et Approche sont redirigées (next.config.mjs).
 export const NAVIGATION = [
-  { href: "/expertises", label: "Expertises" },
-  { href: "/secteurs", label: "Secteurs" },
   { href: "/realisations", label: "Réalisations" },
-  { href: "/approche", label: "Approche" },
   { href: "/tarifs", label: "Tarifs" },
   { href: "/a-propos", label: "À propos" },
-  { href: "/contact", label: "Contact" },
 ];
 
 export const CTA_PRINCIPAL = { href: "/contact", label: "Parler de votre projet" };
