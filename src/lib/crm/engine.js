@@ -3,7 +3,8 @@
 // SERVEUR UNIQUEMENT. Appelé par /api/crm/cron (planifié ou bouton admin).
 // ------------------------------------------------------------------
 import { CRM_CONFIG } from "@/lib/crm/server";
-import { mailConfigured, sendInternal, sendToProspect } from "@/lib/crm/mailer";
+import { fromAddress, mailConfigured, sendInternal, sendToProspect } from "@/lib/crm/mailer";
+import { findProspects, isAutomatic, threadIds } from "@/lib/crm/replyMatch";
 import { replySignal } from "@/lib/crm/constants";
 
 const STOP_STAGES = ["gagne", "perdu", "sans_reponse"];
@@ -74,7 +75,7 @@ export async function runDueSequences(client) {
 
   const { data: due, error } = await client
     .from("enrollments")
-    .select("id, sequence_id, prospect_id, steps_sent, sequences(name, active), prospects(*)")
+    .select("id, sequence_id, prospect_id, steps_sent, created_at, sequences(name, active), prospects(*)")
     .eq("status", "active")
     .lte("next_send_at", new Date().toISOString())
     .order("next_send_at", { ascending: true })
@@ -100,6 +101,13 @@ export async function runDueSequences(client) {
         .from("enrollments")
         .update({ status: "arretee", next_send_at: null, last_error: "Prospect non joignable (désinscrit, clos ou sans e-mail)." })
         .eq("id", enr.id);
+      report.skipped++;
+      continue;
+    }
+
+    // Dernier garde-fou : le prospect a écrit depuis le début de cette séquence.
+    if (p.last_reply_at && new Date(p.last_reply_at) >= new Date(enr.created_at)) {
+      await client.from("enrollments").update({ status: "repondu", next_send_at: null }).eq("id", enr.id);
       report.skipped++;
       continue;
     }
@@ -154,19 +162,20 @@ export async function runDueSequences(client) {
           step: step.position,
         },
       });
+      await client.from("enrollments").update({ steps_sent: enr.steps_sent + 1, last_error: null }).eq("id", enr.id);
+      // La suite n'est programmée que si la séquence est toujours active : une
+      // réponse ou une pause arrivée pendant l'envoi ne doit pas être écrasée.
+      // Après le dernier e-mail, elle reste active le temps du délai de grâce :
+      // au passage suivant, elle sera close en « Sans réponse ».
       await client
         .from("enrollments")
         .update({
-          steps_sent: enr.steps_sent + 1,
-          // Après le dernier e-mail, l'inscription reste active le temps du délai
-          // de grâce : au passage suivant, elle sera close en « Sans réponse ».
-          status: "active",
           next_send_at: new Date(
             now.getTime() + (next ? next.delay_days : CLOSE_AFTER_DAYS) * 86400000
           ).toISOString(),
-          last_error: null,
         })
-        .eq("id", enr.id);
+        .eq("id", enr.id)
+        .eq("status", "active");
       await client
         .from("prospects")
         .update({
@@ -179,7 +188,8 @@ export async function runDueSequences(client) {
       await client
         .from("enrollments")
         .update({ status: "erreur", last_error: String(e.message).slice(0, 500) })
-        .eq("id", enr.id);
+        .eq("id", enr.id)
+        .eq("status", "active");
       report.errors.push(`${p.email} : ${e.message}`);
     }
   }
@@ -194,11 +204,104 @@ export function imapConfigured() {
   return Boolean(process.env.IMAP_HOST && (process.env.IMAP_USER || process.env.SMTP_USER));
 }
 
+/** Enregistre un e-mail reçu ; une vraie réponse arrête les séquences du prospect. */
+async function recordMessage(client, msg, { simpleParser, uidValidity, ownDomain }) {
+  const fromAddr = msg.envelope?.from?.[0]?.address?.toLowerCase();
+  if (!fromAddr) return false;
+
+  const parsed = await simpleParser(msg.source);
+  const auto = isAutomatic(parsed.headers, fromAddr);
+  const prospects = await findProspects(client, {
+    fromAddr,
+    refs: threadIds(parsed),
+    automatic: auto,
+    newsletter: parsed.headers.has("list-unsubscribe") || parsed.headers.has("list"),
+    ownDomain,
+  });
+  if (!prospects.length) return false;
+
+  // Date de réception par le serveur : celle de l'expéditeur peut être fausse.
+  const receivedAt = new Date(msg.internalDate || Date.now()).toISOString();
+  const messageId = parsed.messageId || `imap-${uidValidity}-${msg.uid}`;
+  const text = (parsed.text || "").split(/\n(?:Le .+a écrit|On .+wrote)\s*:/)[0].replaceAll("\0", "").trim();
+  let recorded = false;
+
+  for (const [i, prospect] of prospects.entries()) {
+    // L'arrêt passe en premier : c'est ce qui compte si la suite échoue.
+    if (!auto) {
+      const { error: stopErr } = await client
+        .from("enrollments")
+        .update({ status: "repondu", next_send_at: null })
+        .eq("prospect_id", prospect.id)
+        .eq("status", "active")
+        .lte("created_at", receivedAt);
+      if (stopErr) throw new Error(stopErr.message);
+    }
+
+    const { error: insErr } = await client.from("activities").insert({
+      prospect_id: prospect.id,
+      type: "email_in",
+      subject: (parsed.subject || "(sans objet)").replaceAll("\0", ""),
+      body: text.slice(0, 8000),
+      author_id: null,
+      occurred_at: (parsed.date || new Date(receivedAt)).toISOString(),
+      meta: {
+        // message_id est unique : suffixe pour les autres fiches de la même entreprise.
+        message_id: i ? `${messageId}#${prospect.id}` : messageId,
+        auto_reply: auto,
+        from: fromAddr,
+        ...(i ? { alerted: true } : {}),
+      },
+    });
+    // 23505 : message déjà enregistré lors d'un passage précédent.
+    if (insErr && insErr.code !== "23505") throw new Error(insErr.message);
+    if (!insErr) recorded = true;
+
+    if (!auto) {
+      const { error: upErr } = await client
+        .from("prospects")
+        .update({
+          last_reply_at: receivedAt,
+          ...(["a_contacter", "contacte", "sans_reponse"].includes(prospect.stage) ? { stage: "en_discussion" } : {}),
+        })
+        .eq("id", prospect.id);
+      if (upErr) throw new Error(upErr.message);
+    }
+  }
+  return recorded;
+}
+
+/** Lit les nouveaux messages d'un dossier. `state` avance message par message. */
+async function readFolder(client, imap, path, state, report, ctx) {
+  const lock = await imap.getMailboxLock(path);
+  try {
+    const uidValidity = String(imap.mailbox.uidValidity);
+    if (state.uidValidity !== uidValidity) state.lastUid = 0;
+    state.uidValidity = uidValidity;
+
+    // Premier passage : on ne remonte que les 14 derniers jours.
+    const from = state.lastUid || 0;
+    const range = from > 0 ? { uid: `${from + 1}:*` } : { since: new Date(Date.now() - 14 * 86400000) };
+
+    for await (const msg of imap.fetch(range, { uid: true, envelope: true, internalDate: true, source: true })) {
+      if (msg.uid <= (state.lastUid || 0)) continue;
+      report.scanned++;
+      // En cas d'échec, l'exception remonte sans avancer : le message sera relu.
+      if (await recordMessage(client, msg, { ...ctx, uidValidity })) report.matched++;
+      state.lastUid = msg.uid;
+    }
+  } finally {
+    lock.release();
+  }
+}
+
 /**
- * Parcourt la boîte de réception depuis le dernier passage. Chaque message
- * dont l'expéditeur est un prospect est ajouté à son historique ; une vraie
- * réponse (pas un message automatique) arrête ses séquences et le passe
- * « En discussion ».
+ * Lit la boîte de réception et les indésirables depuis le dernier passage.
+ * Une vraie réponse (pas un message automatique) arrête les séquences du
+ * prospect et le passe « En discussion » : les associés prennent le relais.
+ *
+ * Si `errors` n'est pas vide, une réponse a pu échapper au CRM : l'appelant
+ * ne doit rien envoyer.
  */
 export async function checkReplies(client) {
   const report = { scanned: 0, matched: 0, errors: [] };
@@ -206,6 +309,12 @@ export async function checkReplies(client) {
 
   const { ImapFlow } = await import("imapflow");
   const { simpleParser } = await import("mailparser");
+
+  const { data: saved, error: stateErr } = await client.from("crm_state").select("value").eq("key", "imap").maybeSingle();
+  if (stateErr) return { ...report, errors: [`Lecture des réponses : ${stateErr.message}`] };
+
+  const inbox = { lastUid: Number(saved?.value?.lastUid || 0), uidValidity: saved?.value?.uidValidity ?? null };
+  const junk = { lastUid: 0, uidValidity: null, ...saved?.value?.junk };
 
   const imap = new ImapFlow({
     host: process.env.IMAP_HOST,
@@ -217,83 +326,25 @@ export async function checkReplies(client) {
     },
     logger: false,
   });
-
-  const { data: state } = await client.from("crm_state").select("value").eq("key", "imap").maybeSingle();
-  let lastUid = Number(state?.value?.lastUid || 0);
-  let uidValidity = state?.value?.uidValidity ?? null;
+  const ctx = { simpleParser, ownDomain: fromAddress().split("@")[1]?.toLowerCase() || "" };
 
   try {
     await imap.connect();
-    const lock = await imap.getMailboxLock("INBOX");
-    try {
-      const box = imap.mailbox;
-      if (uidValidity !== null && String(box.uidValidity) !== String(uidValidity)) lastUid = 0;
-      uidValidity = String(box.uidValidity);
-
-      // Premier passage : on ne remonte que les 14 derniers jours.
-      const range = lastUid > 0 ? { uid: `${lastUid + 1}:*` } : { since: new Date(Date.now() - 14 * 86400000) };
-
-      for await (const msg of imap.fetch(range, { uid: true, envelope: true, source: true })) {
-        if (msg.uid <= lastUid) continue;
-        lastUid = Math.max(lastUid, msg.uid);
-        report.scanned++;
-
-        const fromAddr = msg.envelope?.from?.[0]?.address?.toLowerCase();
-        if (!fromAddr) continue;
-
-        const { data: prospect } = await client
-          .from("prospects")
-          .select("id, stage")
-          .ilike("email", fromAddr.replace(/[%_\\]/g, "\\$&"))
-          .maybeSingle();
-        if (!prospect) continue;
-
-        const parsed = await simpleParser(msg.source);
-        const auto = String(parsed.headers.get("auto-submitted") || "no").toLowerCase() !== "no";
-        const messageId = parsed.messageId || `imap-${uidValidity}-${msg.uid}`;
-        const text = (parsed.text || "").split(/\n(?:Le .+a écrit|On .+wrote)\s*:/)[0].trim();
-
-        const { error: insErr } = await client.from("activities").insert({
-          prospect_id: prospect.id,
-          type: "email_in",
-          subject: parsed.subject || "(sans objet)",
-          body: text.slice(0, 8000),
-          author_id: null,
-          occurred_at: (parsed.date || new Date()).toISOString(),
-          meta: { message_id: messageId, auto_reply: auto, from: fromAddr },
-        });
-        if (insErr) continue; // déjà enregistré (message_id unique)
-        report.matched++;
-
-        if (!auto) {
-          await client
-            .from("enrollments")
-            .update({ status: "repondu", next_send_at: null })
-            .eq("prospect_id", prospect.id)
-            .eq("status", "active");
-          await client
-            .from("prospects")
-            .update({
-              last_reply_at: (parsed.date || new Date()).toISOString(),
-              ...(["a_contacter", "contacte", "sans_reponse"].includes(prospect.stage) ? { stage: "en_discussion" } : {}),
-            })
-            .eq("id", prospect.id);
-        }
-      }
-    } finally {
-      lock.release();
-    }
+    await readFolder(client, imap, "INBOX", inbox, report, ctx);
+    const spam = (await imap.list()).find((f) => f.specialUse === "\\Junk");
+    if (spam) await readFolder(client, imap, spam.path, junk, report, ctx);
     await imap.logout();
   } catch (e) {
-    report.errors.push(`IMAP : ${e.message}`);
+    report.errors.push(`Lecture des réponses : ${e.message}`);
     try {
       imap.close();
     } catch {}
   }
 
-  await client
-    .from("crm_state")
-    .upsert({ key: "imap", value: { lastUid, uidValidity, checkedAt: new Date().toISOString() } });
+  await client.from("crm_state").upsert({
+    key: "imap",
+    value: { ...inbox, junk, checkedAt: new Date().toISOString(), error: report.errors[0] || null },
+  });
   return report;
 }
 

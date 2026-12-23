@@ -10,9 +10,11 @@ export const dynamic = "force-dynamic";
 export async function GET(request) {
   const auth = await requireAdmin(request);
   if (auth.error) return NextResponse.json({ error: auth.error }, { status: auth.status });
+  const { data: state } = await auth.client.from("crm_state").select("value").eq("key", "imap").maybeSingle();
   return NextResponse.json({
     smtp: mailConfigured(),
     imap: imapConfigured(),
+    imapError: state?.value?.error || null,
     from: fromAddress(),
     bookingUrl: CRM_CONFIG.bookingUrl,
     dailyCap: CRM_CONFIG.dailyCap,

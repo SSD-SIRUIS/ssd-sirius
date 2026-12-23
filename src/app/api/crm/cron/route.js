@@ -27,10 +27,12 @@ async function handle(request) {
 
   const replies = await checkReplies(client);
   const alerts = await sendAlerts(client); // à toute heure, même hors plage d'envoi
-  const send =
-    manual || inSendWindow()
-      ? await runDueSequences(client)
-      : { sent: 0, skipped: 0, errors: [], outsideWindow: true };
+  // Réponses illisibles : on n'envoie rien, sous peine de relancer quelqu'un
+  // qui a déjà répondu. Les étapes dues partiront au prochain passage réussi.
+  let send;
+  if (replies.errors.length) send = { sent: 0, skipped: 0, errors: ["Envois suspendus : réponses non vérifiées."], blocked: true };
+  else if (manual || inSendWindow()) send = await runDueSequences(client);
+  else send = { sent: 0, skipped: 0, errors: [], outsideWindow: true };
 
   return NextResponse.json({
     ok: true,

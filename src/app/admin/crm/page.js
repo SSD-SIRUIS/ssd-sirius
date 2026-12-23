@@ -120,7 +120,7 @@ export default function EmailProspectsPage() {
       {mail && !mail.error && (
         <p className="crm-status-line">
           <span><span className={`dot ${mail.smtp ? "dot--ok" : "dot--off"}`} />Envoi {mail.smtp ? "actif" : "non configuré"}</span>
-          <span><span className={`dot ${mail.imap ? "dot--ok" : "dot--off"}`} />Lecture des réponses {mail.imap ? "active" : "non configurée"}</span>
+          <span><span className={`dot ${mail.imap && !mail.imapError ? "dot--ok" : "dot--off"}`} />Lecture des réponses {!mail.imap ? "non configurée" : mail.imapError ? "en panne, envois suspendus" : "active"}</span>
           <span>{mail.sentToday} / {mail.dailyCap} e-mails envoyés aujourd'hui</span>
         </p>
       )}
