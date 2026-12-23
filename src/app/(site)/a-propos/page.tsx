@@ -9,17 +9,17 @@ import ContactSimple from "@/site/accueil/ContactSimple";
 export const metadata: Metadata = balises({
   titre: "Sirius – Agence de développement logiciel au Mali",
   description:
-    "SSD Sirius, agence de développement logiciel basée à Bamako : deux ingénieurs logiciels, leur parcours et leur méthode en quatre étapes.",
+    "SSD Sirius, agence malienne de développement logiciel : deux ingénieurs logiciels, leur parcours et leur méthode en quatre étapes.",
   chemin: "/a-propos",
 });
 
 // Page À propos minimaliste (16/12/2026) : l'équipe, la méthode en 4 étapes
 // (elle remplace la page Approche, redirigée ici), l'entreprise, le contact.
 const METHODE = [
-  { titre: "On vous écoute", texte: "Un premier échange gratuit, à Bamako, par téléphone ou en visio, pour comprendre votre activité et votre besoin." },
+  { titre: "On vous écoute", texte: "Un premier échange gratuit, en visio ou par téléphone, pour comprendre votre activité et votre besoin." },
   { titre: "On vous montre avant de construire", texte: "Vous recevez un devis clair et des maquettes de vos écrans. Rien n'est développé sans votre accord." },
-  { titre: "On construit et on teste avec vous", texte: "Vous suivez l'avancement et vous essayez l'outil avec vos équipes avant la mise en ligne." },
-  { titre: "On met en ligne et on reste", texte: "Formation de vos équipes, puis maintenance : corrections, sécurité et évolutions, avec le même interlocuteur." },
+  { titre: "On construit et on teste avec vous", texte: "Vous suivez l'avancement et vous essayez l'outil avec vos équipes avant la mise en ligne. Nos points se font en visio." },
+  { titre: "On met en ligne et on reste", texte: "Formation de vos équipes en visio, puis maintenance : corrections, sécurité et évolutions, avec le même interlocuteur." },
 ];
 
 export default function PageAPropos() {
@@ -27,7 +27,7 @@ export default function PageAPropos() {
     <>
       <EnTetePage
         surtitre="À propos"
-        titre={<>Deux ingénieurs, <span className="text-bleu">à Bamako.</span></>}
+        titre={<>Deux ingénieurs, <span className="text-bleu">un seul interlocuteur.</span></>}
         chapeau="SSD Sirius conçoit et fait évoluer des sites, des applications et des logiciels de gestion pour les entreprises du Mali et de l'Afrique de l'Ouest."
       />
 
@@ -83,7 +83,7 @@ export default function PageAPropos() {
         <div className="conteneur grid gap-12 md:grid-cols-2 md:items-start">
           <Apparition>
             <h2 className="titre-moyen">Une entreprise malienne, immatriculée et joignable.</h2>
-            <p className="chapeau mt-5">Basés à Bamako, présents à Paris, nous travaillons à distance avec toute l&apos;Afrique de l&apos;Ouest.</p>
+            <p className="chapeau mt-5">L&apos;entreprise est immatriculée à Bamako et notre équipe travaille depuis Paris. Tous nos rendez-vous se font en visio, au Mali comme dans toute l&apos;Afrique de l&apos;Ouest.</p>
           </Apparition>
           <Apparition delai={0.08}>
             <dl className="text-[16px]">

@@ -20,13 +20,13 @@ export default function HeroSimple() {
     <section className="overflow-hidden bg-fond pt-32 md:pt-44" aria-labelledby="hero-titre">
       <div className="conteneur text-center">
         <motion.p {...entree(0)} className="surtitre">
-          SSD Sirius · Bamako
+          SSD Sirius · Entreprise malienne
         </motion.p>
         <motion.h1 {...entree(0.06)} id="hero-titre" className="titre-hero mx-auto mt-4 max-w-4xl text-balance">
           Sites et logiciels sur mesure pour les entreprises du Mali.
         </motion.h1>
         <motion.p {...entree(0.12)} className="chapeau mx-auto mt-6 max-w-2xl text-balance">
-          Nous concevons, développons et maintenons votre site, votre application ou votre logiciel de gestion. Une équipe à Bamako, un seul interlocuteur.
+          Nous concevons, développons et maintenons votre site, votre application ou votre logiciel de gestion. Une équipe de deux ingénieurs, un seul interlocuteur.
         </motion.p>
         <motion.div {...entree(0.18)} className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-8">
           <Link href={CTA_PRINCIPAL.href} className="bouton bouton-bleu">

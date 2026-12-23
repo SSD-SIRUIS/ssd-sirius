@@ -13,7 +13,7 @@ export const revalidate = 300;
 export const metadata: Metadata = balises({
   titre: "Contacter Sirius – Développement logiciel au Mali",
   description:
-    "Parlez-nous de votre site, de votre application ou de votre logiciel de gestion : WhatsApp, téléphone ou formulaire. Équipe basée à Bamako, réponse sous 24 h ouvrées.",
+    "Parlez-nous de votre site, de votre application ou de votre logiciel de gestion : WhatsApp, téléphone ou formulaire. Rendez-vous en visio, réponse sous 24 h ouvrées.",
   chemin: "/contact",
 });
 
@@ -61,7 +61,7 @@ export default async function PageContact() {
               </a>
             </li>
             <li className="inline-flex min-h-11 items-center gap-3">
-              <MapPin className="size-5 text-gris" /> Niamakoro, Bamako · tout le Mali et l&apos;Afrique de l&apos;Ouest à distance
+              <MapPin className="size-5 text-gris" /> Siège à Niamakoro, Bamako · rendez-vous en visio
             </li>
           </ul>
         </Apparition>

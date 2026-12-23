@@ -12,7 +12,7 @@ export default function Pied() {
           <Marque className="text-encre" />
           <p className="mt-3 max-w-xs leading-relaxed">
             Développement de logiciels sur mesure : applications mobiles, plateformes web et logiciels de gestion.
-            Basés à Niamakoro, Bamako. Nous intervenons dans tout le Mali et, à distance, en Afrique de l&apos;Ouest.
+            Entreprise immatriculée à Bamako, équipe à Paris. Nous travaillons en visio avec le Mali et toute l&apos;Afrique de l&apos;Ouest.
           </p>
         </div>
         <div>

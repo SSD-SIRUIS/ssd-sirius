@@ -7,7 +7,7 @@ export const revalidate = 300;
 export const metadata: Metadata = balises({
   titre: "Développement logiciel et applications au Mali | Sirius",
   description:
-    "Applications mobiles, plateformes web et logiciels de gestion sur mesure pour les entreprises du Mali et d'Afrique de l'Ouest. Équipe basée à Bamako.",
+    "Applications mobiles, plateformes web et logiciels de gestion sur mesure pour les entreprises du Mali et d'Afrique de l'Ouest. Entreprise malienne, échanges en visio.",
   chemin: "/",
 });
 
