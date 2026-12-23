@@ -2,7 +2,8 @@
 
 import { AnimatePresence, animate, motion, useInView, useReducedMotion } from "motion/react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { Check, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, Check, X } from "lucide-react";
 
 // ------------------------------------------------------------------
 // Outils partagés par les trois démonstrations.
@@ -66,6 +67,35 @@ export function BadgeDemo({ sombre = false }: { sombre?: boolean }) {
       <span className="size-1.5 shrink-0 rounded-full bg-current" />
       Démo · données fictives
     </span>
+  );
+}
+
+/** Vrai quand la démonstration occupe toute la page (/demo/…), faux quand elle est présentée dans une fenêtre. */
+export const PleinePage = createContext(false);
+
+/** La seule barre au-dessus d'une démonstration : retour, choix de l'écran, contact. */
+export function BarreDemo({ children }: { children: ReactNode }) {
+  const plein = useContext(PleinePage);
+  if (!plein)
+    return (
+      <div className="flex items-center justify-between gap-2 border-b border-ligne bg-white px-3 py-2 @xl:px-4">
+        <span className="hidden @xl:inline-flex"><BadgeDemo /></span>
+        {children}
+      </div>
+    );
+  return (
+    <div className="grid shrink-0 grid-cols-[auto_1fr] items-center gap-1 border-b border-ligne bg-white py-1.5 pl-1 pr-2 @3xl:grid-cols-[1fr_auto_1fr] @3xl:gap-3 @3xl:px-4">
+      <div className="flex items-center gap-3">
+        <Link href="/realisations#demos" aria-label="Toutes les démonstrations" className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full text-[14px] font-medium text-gris hover:text-encre @6xl:px-2">
+          <ArrowLeft className="size-[18px]" /> <span className="hidden @6xl:inline">Toutes les démos</span>
+        </Link>
+        <span className="hidden @4xl:inline-flex"><BadgeDemo /></span>
+      </div>
+      <div className="flex min-w-0 justify-center">{children}</div>
+      <Link href="/contact" className="hidden min-h-10 items-center justify-self-end whitespace-nowrap rounded-full bg-bleu px-4 text-[14px] font-medium text-white hover:bg-bleu-fonce @3xl:inline-flex">
+        Parler de votre projet
+      </Link>
+    </div>
   );
 }
 
@@ -164,7 +194,8 @@ export function Interrupteur<T extends string>({
   sombre = false,
   id,
 }: {
-  options: { id: NoInfer<T>; label: string }[];
+  /** court : le libellé affiché quand la place manque. */
+  options: { id: NoInfer<T>; label: string; court?: string }[];
   valeur: T;
   changer: (v: NoInfer<T>) => void;
   sombre?: boolean;
@@ -180,7 +211,7 @@ export function Interrupteur<T extends string>({
             role="tab"
             aria-selected={actif}
             onClick={() => changer(o.id)}
-            className={`relative z-10 min-h-8 rounded-full px-3.5 text-[13px] font-medium transition-colors ${
+            className={`relative z-10 min-h-9 whitespace-nowrap rounded-full px-3 text-[13px] @xl:px-3.5 font-medium transition-colors ${
               actif ? (sombre ? "text-encre" : "text-encre") : sombre ? "text-white/70 hover:text-white" : "text-gris hover:text-encre"
             }`}
           >
@@ -191,7 +222,7 @@ export function Interrupteur<T extends string>({
                 transition={ressort}
               />
             )}
-            {o.label}
+            {o.court ? <><span className="@3xl:hidden">{o.court}</span><span className="hidden @3xl:inline">{o.label}</span></> : o.label}
           </button>
         );
       })}

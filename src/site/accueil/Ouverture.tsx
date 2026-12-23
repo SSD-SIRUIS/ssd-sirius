@@ -183,10 +183,10 @@ export default function Ouverture({
                 </div>
                 <Link
                   href={`/demo/${demo}`}
-                  aria-label="Ouvrir la démonstration en plein écran"
-                  className="hidden size-10 place-items-center rounded-full bg-white/12 text-white backdrop-blur hover:bg-white/20 sm:grid"
+                  aria-label="Voir la démonstration en grand"
+                  className="hidden min-h-10 items-center gap-2 rounded-full bg-white px-4 text-[13px] font-medium text-[#0b0b0f] hover:bg-white/90 sm:inline-flex"
                 >
-                  <Maximize2 className="size-4" />
+                  <Maximize2 className="size-4" /> Voir en grand
                 </Link>
               </div>
             </div>
@@ -201,17 +201,22 @@ export default function Ouverture({
               </AnimatePresence>
             </FenetreNavigateur>
             {/* Au doigt, la démo occupe l'écran : un bouton visible pour reprendre la visite */}
-            {!reduit && (
-              <button
-                onClick={() => {
-                  const el = section.current;
-                  if (el) window.scrollTo({ top: el.offsetTop + el.offsetHeight, behavior: "smooth" });
-                }}
-                className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-5 text-[14px] font-medium text-white backdrop-blur hover:bg-white/20 sm:hidden"
-              >
-                Continuer la visite <ArrowDown className="size-4" />
-              </button>
-            )}
+            <div className="mt-3 flex justify-center gap-2 sm:hidden">
+              <Link href={`/demo/${demo}`} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-[14px] font-medium text-[#0b0b0f]">
+                <Maximize2 className="size-4" /> Voir en grand
+              </Link>
+              {!reduit && (
+                <button
+                  onClick={() => {
+                    const el = section.current;
+                    if (el) window.scrollTo({ top: el.offsetTop + el.offsetHeight, behavior: "smooth" });
+                  }}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white/12 px-4 text-[14px] font-medium text-white backdrop-blur hover:bg-white/20"
+                >
+                  Continuer la visite <ArrowDown className="size-4" />
+                </button>
+              )}
+            </div>
           </motion.div>
         </motion.div>
       </div>

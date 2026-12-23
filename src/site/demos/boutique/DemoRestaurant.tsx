@@ -7,7 +7,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
 import { ArrowRight, Clock, MapPin, Minus, Plus } from "lucide-react";
-import { BadgeDemo, Interrupteur, NombreAnime, ToastZone, fcfa, ressort, useToast } from "../commun";
+import { BarreDemo, Interrupteur, NombreAnime, ToastZone, fcfa, ressort, useToast } from "../commun";
 
 const BRUN = "#8a4b2a";
 const BRUN_FONCE = "#5a2f18";
@@ -41,8 +41,7 @@ export default function DemoRestaurant() {
   return (
     <ToastZone>
       <div className="@container relative flex h-full flex-col overflow-hidden bg-white text-encre">
-        <div className="flex items-center justify-between gap-2 border-b border-ligne bg-white px-3 py-2 @xl:px-4">
-          <span className="hidden @xl:inline-flex"><BadgeDemo /></span>
+        <BarreDemo>
           <Interrupteur
             id="restaurant-cote"
             options={[
@@ -52,7 +51,7 @@ export default function DemoRestaurant() {
             valeur={cote}
             changer={setCote}
           />
-        </div>
+        </BarreDemo>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={cote} className="relative min-h-0 flex-1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
             {cote === "client" ? (

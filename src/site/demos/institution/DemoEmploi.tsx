@@ -8,7 +8,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useMemo, useState } from "react";
 import { ArrowRight, Check, MapPin, Search } from "lucide-react";
-import { BadgeDemo, Courbe, Interrupteur, NombreAnime, ToastZone, nombre, ressort, useToast } from "../commun";
+import { BarreDemo, Courbe, Interrupteur, NombreAnime, ToastZone, nombre, ressort, useToast } from "../commun";
 import { MOIS, PAYS, statsPour, type Pays } from "./donnees";
 
 const NUIT = "#0b2e6f";
@@ -68,8 +68,7 @@ export default function DemoEmploi() {
   return (
     <ToastZone>
       <div className="@container relative flex h-full flex-col overflow-hidden bg-white text-encre">
-        <div className="flex items-center justify-between gap-2 border-b border-ligne bg-white px-3 py-2 @xl:px-4">
-          <span className="hidden @xl:inline-flex"><BadgeDemo /></span>
+        <BarreDemo>
           <Interrupteur
             id="emploi-cote"
             options={[
@@ -79,7 +78,7 @@ export default function DemoEmploi() {
             valeur={cote}
             changer={setCote}
           />
-        </div>
+        </BarreDemo>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={cote} className="relative min-h-0 flex-1" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }}>
             {cote === "candidat" ? (
