@@ -13,13 +13,10 @@
 // ------------------------------------------------------------------
 import nodemailer from "nodemailer";
 import { CRM_CONFIG } from "@/lib/crm/server";
+import { senderTitle } from "@/lib/crm/constants";
 import { renderTemplate, templateVars } from "@/lib/crm/template";
 
 let transport = null;
-
-// Modifiable sans redéploiement par la variable MAIL_SIGNATURE (« \n » = retour à la ligne).
-export const DEFAULT_SIGNATURE =
-  "Développeur chez Sirius\nhttps://sirius-mali.tech";
 
 export function mailConfigured() {
   return Boolean(process.env.SMTP_HOST && process.env.MAIL_FROM);
@@ -63,8 +60,10 @@ export async function sendToProspect(prospect, { subject, body, senderName }) {
   const finalSubject = renderTemplate(subject, vars).trim();
   const finalBody = renderTemplate(body, vars).trim();
 
-  // Signature : dit qui écrit et ce que fait Sirius (le nom vient du corps, {{expediteur}}).
-  const signature = (process.env.MAIL_SIGNATURE || DEFAULT_SIGNATURE).replace(/\\n/g, "\n");
+  // Signature : nom, titre, site. Le nom vient en général du corps ({{expediteur}}) ;
+  // on l'ajoute si le message ne se termine pas par lui.
+  const named = !senderName || finalBody.split("\n").pop().includes(senderName);
+  const signature = `${named ? "" : `\n${senderName}\n`}${senderTitle(prospect)}\nhttps://sirius-mali.tech`;
   const text = `${finalBody}\n${signature}\n\nSi ce n'est pas le sujet, répondez simplement « non » et je ne vous écrirai plus.\n`;
 
   const address = fromAddress();

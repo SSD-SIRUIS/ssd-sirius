@@ -9,7 +9,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import Icon from "@/components/Icon";
 import { getSupabaseBrowser } from "@/lib/supabase";
-import { ACTIVITY, RESULTS, emailStatus, formatDate, phoneList, relative, waLink, whatsappStatus } from "@/lib/crm/constants";
+import { ACTIVITY, CONSULTING_TAG, RESULTS, emailStatus, formatDate, phoneList, relative, waLink, whatsappStatus } from "@/lib/crm/constants";
 import { memberName, useRealtime, useTeam } from "@/lib/crm/client";
 import ProspectForm from "../../_components/ProspectForm";
 import WhatsappActions from "../../_components/WhatsappActions";
@@ -172,6 +172,7 @@ export default function ProspectPage() {
                           <strong>{def.label}</strong>
                           <span>{formatDate(a.occurred_at, true)}</span>
                           <span>{a.author_id ? memberName(team, a.author_id) : a.meta?.auto ? `E-mail ${a.meta.step} de la séquence` : "Automatique"}</span>
+                          {a.meta?.sender && <span>Signé {a.meta.sender}</span>}
                           {a.meta?.auto_reply && <span>Réponse automatique</span>}
                         </div>
                         {a.subject && <div style={{ marginTop: 4, fontSize: 13.5, color: "var(--text)" }}>{a.subject}</div>}
@@ -229,6 +230,26 @@ export default function ProspectPage() {
                   ))}
                 </select>
               </dd>
+              {isEmail && (
+                <>
+                  <dt>Signature</dt>
+                  <dd>
+                    <select
+                      aria-label="Signature"
+                      value={p.tags?.includes(CONSULTING_TAG) ? "cofondateur" : "dev"}
+                      onChange={(e) => {
+                        const others = (p.tags || []).filter((t) => t !== CONSULTING_TAG);
+                        update({ tags: e.target.value === "cofondateur" ? [...others, CONSULTING_TAG] : others });
+                      }}
+                      style={{ height: 32, padding: "0 8px", borderRadius: 6, border: "1px solid var(--line-2)", background: "var(--bg)", color: "var(--text)" }}
+                    >
+                      <option value="dev">Développeur (projet de dev)</option>
+                      <option value="cofondateur">Cofondateur (conseil)</option>
+                    </select>
+                    <p className="crm-hint">Le responsable signe. Une fois le premier e-mail parti, le nom ne change plus.</p>
+                  </dd>
+                </>
+              )}
               <dt>Ajouté</dt>
               <dd>{formatDate(p.created_at)}</dd>
             </dl>

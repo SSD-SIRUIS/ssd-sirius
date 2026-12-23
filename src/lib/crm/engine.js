@@ -38,6 +38,33 @@ async function closeWithoutReply(client, enr) {
   }
 }
 
+/**
+ * Qui signe les e-mails de ce prospect ? Celui qui a signé le précédent : un
+ * prospect ne voit jamais deux noms. Au premier e-mail, son responsable.
+ * (Les e-mails antérieurs à cette règle étaient tous signés MAIL_SENDER_NAME.)
+ */
+async function signerOf(client, prospect) {
+  const fallback = process.env.MAIL_SENDER_NAME || "";
+  const { data: last, error } = await client
+    .from("activities")
+    .select("meta")
+    .eq("prospect_id", prospect.id)
+    .eq("type", "email_out")
+    .order("occurred_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  if (last) return last.meta?.sender || fallback;
+  if (!prospect.owner_id) return fallback;
+  const { data: owner, error: e2 } = await client
+    .from("profiles")
+    .select("display_name")
+    .eq("user_id", prospect.owner_id)
+    .maybeSingle();
+  if (e2) throw new Error(e2.message);
+  return owner?.display_name || fallback;
+}
+
 function startOfDayUtc() {
   const d = new Date();
   d.setUTCHours(0, 0, 0, 0);
@@ -140,11 +167,8 @@ export async function runDueSequences(client) {
     if (!locked?.length) continue;
 
     try {
-      const sent = await sendToProspect(p, {
-        subject: step.subject,
-        body: step.body,
-        senderName: process.env.MAIL_SENDER_NAME || "",
-      });
+      const signer = await signerOf(client, p);
+      const sent = await sendToProspect(p, { subject: step.subject, body: step.body, senderName: signer });
       const now = new Date();
       const next = steps[enr.steps_sent + 1];
 
@@ -156,6 +180,7 @@ export async function runDueSequences(client) {
         author_id: null,
         meta: {
           auto: true,
+          sender: signer,
           message_id: sent.messageId,
           sequence_id: enr.sequence_id,
           sequence: enr.sequences?.name || "Séquence personnalisée",
@@ -407,6 +432,7 @@ export async function sendAlerts(client) {
     const excerpt = String(a.body || "").trim().slice(0, 1200);
 
     try {
+      const signer = a.type === "email_in" ? await signerOf(client, p) : "";
       await sendInternal({
         to,
         subject: `[CRM] ${title}`,
@@ -414,6 +440,7 @@ export async function sendAlerts(client) {
           title,
           "",
           `Responsable : ${nameOf(p.owner_id)}`,
+          signer ? `Répondre au nom de : ${signer} (il a signé nos e-mails)` : null,
           p.phone ? `Téléphone : ${p.phone}` : null,
           "",
           a.subject ? `Objet : ${a.subject}` : null,

@@ -11,6 +11,14 @@
 // J+0, J+3, J+7, J+12, J+20.
 export const IMPORT_DELAYS = [0, 3, 4, 5, 8];
 
+// Étiquette d'un prospect « conseil » : l'e-mail est signé « Cofondateur »
+// au lieu de « Développeur » (projets de développement, par défaut).
+export const CONSULTING_TAG = "consulting";
+
+export function senderTitle(prospect) {
+  return prospect?.tags?.includes(CONSULTING_TAG) ? "Cofondateur de Sirius" : "Développeur chez Sirius";
+}
+
 // Résultat posé à la main après une réponse ou un échange WhatsApp.
 export const RESULTS = [
   { stage: "rdv", label: "Intéressé", tone: "green" },

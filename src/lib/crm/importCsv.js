@@ -10,7 +10,7 @@
 //   source_contacts, presence_digitale, faiblesse_opportunite,
 //   angle_approche, score (sur 100), justification_score,
 //   message_whatsapp/message, objet_1 … objet_5, message_1 … message_5,
-//   etiquettes (ex. « a_verifier »)
+//   etiquettes (ex. « a_verifier » ; « consulting » = signé « Cofondateur »)
 //
 // Règle unique : une adresse e-mail -> liste « e-mail », séquence
 // programmée avec les objets/messages fournis (J+0, 3, 7, 12, 20) ;
@@ -107,7 +107,7 @@ export async function importProspectingCsv(supabase, file, team = []) {
   }
 
   // Doublons : contre la base entière, pas seulement l'écran.
-  const { data: known } = await supabase.from("prospects").select("name, email, website, company").limit(10000);
+  const { data: known } = await supabase.from("prospects").select("name, email, website, company, channel, owner_id").limit(10000);
   const emails = new Set(), sites = new Set(), names = new Set();
   for (const k of known || []) {
     if (k.email) emails.add(k.email.toLowerCase());
@@ -117,10 +117,20 @@ export async function importProspectingCsv(supabase, file, team = []) {
   }
 
   // Répartition entre les associés nommés seulement (pas le compte commun contact@).
-  const owners = team.filter((m) => m.display_name).map((m) => m.user_id);
+  // Chaque liste (e-mail, WhatsApp) est partagée à parts égales : le suivant va
+  // à celui qui en a le moins. Le responsable signe les e-mails.
+  const named = team.filter((m) => m.display_name);
+  const owners = named.map((m) => m.user_id);
+  const load = {};
+  const count = (channel, id) => load[`${channel}:${id}`] || 0;
+  const assign = (channel, id) => (load[`${channel}:${id}`] = count(channel, id) + 1);
+  for (const k of known || []) if (k.owner_id) assign(k.channel, k.owner_id);
+
+  // Un nom d'associé écrit en dur suivrait mal la répartition : on met la variable.
+  const fullNames = named.map((m) => m.display_name.trim()).filter((n) => n.includes(" "));
+  const neutral = (body) => fullNames.reduce((t, n) => t.replaceAll(n, "{{expediteur}}"), body);
   const batch = new Date().toISOString().slice(0, 10);
   const report = { created: 0, sequences: 0, whatsapp: 0, duplicates: [], errors: [] };
-  let turn = 0;
 
   for (const line of table.slice(1)) {
     const p = { source: "import", stage: "a_contacter", import_batch: batch, links: {}, tags: [] };
@@ -160,7 +170,7 @@ export async function importProspectingCsv(supabase, file, team = []) {
       continue;
     }
 
-    if (owners.length) p.owner_id = owners[turn++ % owners.length];
+    if (owners.length) p.owner_id = owners.reduce((a, b) => (count(p.channel, b) < count(p.channel, a) ? b : a));
 
     const { data: created, error } = await supabase.from("prospects").insert(p).select("id").single();
     if (error) {
@@ -168,6 +178,7 @@ export async function importProspectingCsv(supabase, file, team = []) {
       continue;
     }
     report.created++;
+    if (p.owner_id) assign(p.channel, p.owner_id);
     if (em) emails.add(em);
     if (site) sites.add(site);
     names.add(nm);
@@ -180,7 +191,7 @@ export async function importProspectingCsv(supabase, file, team = []) {
     const steps = [1, 2, 3, 4, 5]
       .map((n) => msgs[n])
       .filter((m) => m?.subject && m?.body)
-      .map((m, i) => ({ position: i + 1, delay_days: IMPORT_DELAYS[i] ?? 5, subject: m.subject, body: m.body }));
+      .map((m, i) => ({ position: i + 1, delay_days: IMPORT_DELAYS[i] ?? 5, subject: m.subject, body: neutral(m.body) }));
     if (!steps.length) continue;
 
     const { data: enr, error: e1 } = await supabase

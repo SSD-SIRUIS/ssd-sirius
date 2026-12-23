@@ -44,12 +44,9 @@ export async function POST(request) {
   const { data: prospect } = await client.from("prospects").select("*").eq("id", body.prospect_id).maybeSingle();
   if (!prospect) return NextResponse.json({ error: "Prospect introuvable." }, { status: 404 });
 
+  const senderName = profile.display_name || process.env.MAIL_SENDER_NAME || "";
   try {
-    const sent = await sendToProspect(prospect, {
-      subject,
-      body: text,
-      senderName: profile.display_name || process.env.MAIL_SENDER_NAME || "",
-    });
+    const sent = await sendToProspect(prospect, { subject, body: text, senderName });
     const now = new Date().toISOString();
     await client.from("activities").insert({
       prospect_id: prospect.id,
@@ -57,7 +54,7 @@ export async function POST(request) {
       subject: sent.subject,
       body: sent.body,
       author_id: user.id,
-      meta: { auto: false, message_id: sent.messageId },
+      meta: { auto: false, sender: senderName, message_id: sent.messageId },
     });
     await client
       .from("prospects")
