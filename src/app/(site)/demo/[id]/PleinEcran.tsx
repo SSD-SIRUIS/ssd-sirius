@@ -16,7 +16,7 @@ export default function PleinEcran({ id }: { id: IdDemo }) {
           </Link>
           <h1 className="mt-1 text-[26px] font-semibold tracking-[-0.03em]">{d.titre}</h1>
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex flex-wrap gap-1.5">
           {DEMOS.map((x) => (
             <Link
               key={x.id}

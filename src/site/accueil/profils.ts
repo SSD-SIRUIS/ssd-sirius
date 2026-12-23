@@ -5,20 +5,22 @@ export type IdProfil = "institution" | "entreprise" | "commerce";
 
 export const PROFILS: { id: IdProfil; label: string; demo: IdDemo; ligne: string }[] = [
   { id: "institution", label: "Une institution", demo: "institution", ligne: "Ministères, agences, ONG : vos services et vos programmes, suivis en ligne." },
-  { id: "entreprise", label: "Une entreprise", demo: "gestion", ligne: "Pharmacies, cliniques, PME : votre activité pilotée d'un coup d'œil." },
+  { id: "entreprise", label: "Une entreprise", demo: "gestion", ligne: "Pharmacies, cliniques, agences, PME : votre activité pilotée d'un coup d'œil." },
   { id: "commerce", label: "Un commerce", demo: "boutique", ligne: "Cafés, restaurants, boutiques : vos clients commandent et paient en ligne." },
 ];
 
 export type Cible = {
   slug: string;
   profil: IdProfil;
+  /** Démonstration à ouvrir, quand ce n'est pas celle du profil. */
+  demo?: IdDemo;
   debut: string;
   fin: string;
   titrePage: string;
   description: string;
 };
 
-export const ACCUEIL: Omit<Cible, "slug" | "profil"> = {
+export const ACCUEIL: Omit<Cible, "slug" | "profil" | "demo"> = {
   debut: "Des outils",
   fin: "qui travaillent.",
   titrePage: "",
@@ -27,6 +29,7 @@ export const ACCUEIL: Omit<Cible, "slug" | "profil"> = {
 
 export const CIBLES: Cible[] = [
   { slug: "pharmacie", profil: "entreprise", debut: "Votre pharmacie,", fin: "sous contrôle.", titrePage: "Logiciel de gestion pour pharmacie", description: "La vitrine où vos clients réservent, et le tableau de bord de la pharmacie : essayez la démonstration conçue par SSD Sirius." },
+  { slug: "agence-immobiliere", profil: "entreprise", demo: "immobilier", debut: "Vos maisons,", fin: "en ligne.", titrePage: "Site et outil de gestion pour agence immobilière", description: "Le site où vos clients trouvent leur maison, et l'agenda où leurs visites se rangent : essayez la démonstration conçue par SSD Sirius." },
   { slug: "entreprise", profil: "entreprise", debut: "Votre entreprise,", fin: "pilotée.", titrePage: "Logiciel de gestion sur mesure", description: "Stocks, ventes, encaissements : essayez un outil de gestion conçu par SSD Sirius." },
   { slug: "restaurant", profil: "commerce", debut: "Votre restaurant,", fin: "ouvert en ligne.", titrePage: "Commande en ligne pour restaurant", description: "La page où vos clients commandent, et les commandes qui arrivent en cuisine : essayez la démonstration." },
   { slug: "institution", profil: "institution", debut: "Vos services,", fin: "en ligne.", titrePage: "Plateformes web pour institutions", description: "Portails, tableaux de bord régionaux, traçabilité et rapports : essayez une plateforme conçue par SSD Sirius." },

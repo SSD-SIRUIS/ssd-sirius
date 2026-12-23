@@ -64,17 +64,19 @@ export default function Ouverture({
   debut,
   fin,
   profilInitial = "entreprise",
+  demoInitiale,
 }: {
   debut: string;
   fin: string;
   profilInitial?: IdProfil;
+  demoInitiale?: IdDemo;
 }) {
   const section = useRef<HTMLElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const fente = useRef<HTMLSpanElement>(null);
   const reduit = useReducedMotion();
   const [profil, setProfil] = useState<IdProfil>(profilInitial);
-  const [demo, setDemo] = useState<IdDemo>(PROFILS.find((p) => p.id === profilInitial)!.demo);
+  const [demo, setDemo] = useState<IdDemo>(demoInitiale ?? PROFILS.find((p) => p.id === profilInitial)!.demo);
 
   const choisirProfil = (p: IdProfil) => {
     setProfil(p);
