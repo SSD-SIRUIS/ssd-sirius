@@ -11,7 +11,7 @@ export default function PleinEcran({ id }: { id: IdDemo }) {
     <section className="flex min-h-svh flex-col bg-doux pt-14">
       <div className="conteneur flex flex-wrap items-center justify-between gap-3 py-4">
         <div>
-          <Link href="/#demos" className="inline-flex items-center gap-1.5 text-[13px] text-gris hover:text-encre">
+          <Link href="/realisations#demos" className="inline-flex items-center gap-1.5 text-[13px] text-gris hover:text-encre">
             <ArrowLeft className="size-3.5" /> Toutes les démonstrations
           </Link>
           <h1 className="mt-1 text-[26px] font-semibold tracking-[-0.03em]">{d.titre}</h1>

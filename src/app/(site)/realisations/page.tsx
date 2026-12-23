@@ -1,10 +1,12 @@
 import { balises } from "@/lib/seo";
 import type { Metadata } from "next";
+import { ArrowDown } from "lucide-react";
 import { SITE } from "@/data/site";
 import EnTetePage from "@/site/ui/EnTetePage";
 import Realisations from "@/site/accueil/Realisations";
 import ContactAccueil from "@/site/accueil/ContactAccueil";
 import Apparition from "@/site/ui/Apparition";
+import Demonstrations from "@/site/realisations/Demonstrations";
 import { chargerVitrine } from "@/site/realisations/vitrine";
 
 export const revalidate = 300;
@@ -30,9 +32,14 @@ export default async function PageRealisations() {
       <EnTetePage
         surtitre="Réalisations"
         titre={<>Nos <span className="text-bleu">réalisations.</span></>}
-        chapeau="Des sites et des applications livrés, en ligne aujourd'hui."
-      />
+        chapeau="Des sites et des applications livrés, en ligne aujourd'hui. Et des démonstrations à essayer."
+      >
+        <a href="#demos" className="lien-fleche mt-5 min-h-11 text-[17px]">
+          Essayer les démonstrations <ArrowDown className="size-4" />
+        </a>
+      </EnTetePage>
       <Realisations projets={projets} mode="page" />
+      <Demonstrations />
       <section className="bg-doux py-24 md:py-32">
         <div className="conteneur grid gap-10 md:grid-cols-2 md:items-end">
           <Apparition>
