@@ -107,7 +107,7 @@ export async function importProspectingCsv(supabase, file, team = []) {
   }
 
   // Doublons : contre la base entière, pas seulement l'écran.
-  const { data: known } = await supabase.from("prospects").select("name, email, website, company, channel, owner_id").limit(10000);
+  const { data: known } = await supabase.from("prospects").select("name, email, website, company, owner_id").limit(10000);
   const emails = new Set(), sites = new Set(), names = new Set();
   for (const k of known || []) {
     if (k.email) emails.add(k.email.toLowerCase());
@@ -117,14 +117,16 @@ export async function importProspectingCsv(supabase, file, team = []) {
   }
 
   // Répartition entre les associés nommés seulement (pas le compte commun contact@).
-  // Chaque liste (e-mail, WhatsApp) est partagée à parts égales : le suivant va
-  // à celui qui en a le moins. Le responsable signe les e-mails.
+  // Chaque import est partagé à parts égales, canal par canal (40 prospects :
+  // 20 chacun), quel que soit le passé. En cas d'égalité, le suivant va à celui
+  // qui a le moins de prospects au total. Le responsable signe les e-mails.
   const named = team.filter((m) => m.display_name);
   const owners = named.map((m) => m.user_id);
-  const load = {};
-  const count = (channel, id) => load[`${channel}:${id}`] || 0;
-  const assign = (channel, id) => (load[`${channel}:${id}`] = count(channel, id) + 1);
-  for (const k of known || []) if (k.owner_id) assign(k.channel, k.owner_id);
+  const total = Object.fromEntries(owners.map((id) => [id, (known || []).filter((k) => k.owner_id === id).length]));
+  const share = {};
+  const count = (channel, id) => share[`${channel}:${id}`] || 0;
+  const nextOwner = (channel) =>
+    [...owners].sort((a, b) => count(channel, a) - count(channel, b) || total[a] - total[b])[0];
 
   // Un nom d'associé écrit en dur suivrait mal la répartition : on met la variable.
   const fullNames = named.map((m) => m.display_name.trim()).filter((n) => n.includes(" "));
@@ -170,7 +172,7 @@ export async function importProspectingCsv(supabase, file, team = []) {
       continue;
     }
 
-    if (owners.length) p.owner_id = owners.reduce((a, b) => (count(p.channel, b) < count(p.channel, a) ? b : a));
+    if (owners.length) p.owner_id = nextOwner(p.channel);
 
     const { data: created, error } = await supabase.from("prospects").insert(p).select("id").single();
     if (error) {
@@ -178,7 +180,10 @@ export async function importProspectingCsv(supabase, file, team = []) {
       continue;
     }
     report.created++;
-    if (p.owner_id) assign(p.channel, p.owner_id);
+    if (p.owner_id) {
+      share[`${p.channel}:${p.owner_id}`] = count(p.channel, p.owner_id) + 1;
+      total[p.owner_id]++;
+    }
     if (em) emails.add(em);
     if (site) sites.add(site);
     names.add(nm);
