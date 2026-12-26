@@ -146,7 +146,7 @@ export const EXPERTISES: Expertise[] = [
       "Interfaces utilisables au comptoir comme au bureau",
     ],
     preuves: [
-      { label: "Démonstration : gestion de pharmacie", href: "/demo/gestion", nature: "demo" },
+      { label: "Démonstration : les demandes d'une pharmacie", href: "/demo/gestion", nature: "demo" },
     ],
     technologies: ["React", "TypeScript", "PostgreSQL"],
     principal: true,
@@ -170,7 +170,7 @@ export const EXPERTISES: Expertise[] = [
       },
       {
         question: "Peut-on essayer avant de se décider ?",
-        reponse: "Oui : notre démonstration de gestion de pharmacie montre un outil de ce type, avec des données fictives.",
+        reponse: "Oui : notre démonstration pour une pharmacie montre un outil de ce type, avec des données fictives.",
       },
     ],
     seo: {
